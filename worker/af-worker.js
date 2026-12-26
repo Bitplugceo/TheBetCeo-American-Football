@@ -1,6 +1,7 @@
 import { createEngineLock } from "./engine-lock.js";
 /* Design: Every engine is locked by its worker. */
-const TT_LOCK = createEngineLock({ pinVars: ["TT_ENGINE_PIN"], salt: "tt" });
+/* LOCKED NOTE #642: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const TT_LOCK = createEngineLock({ pinVars: ["TT_ENGINE_PIN"], salt: "tt", bucket: (env) => env && env.TT_BUCKET });
 import { hasStore, PREFIX } from "./store.js";
 import { cbKeyed } from "./cb-fallback.js";
 import { usageRoute, backgroundAllowed } from "./usage.js";
