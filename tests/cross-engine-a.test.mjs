@@ -40,7 +40,7 @@ function room({ idbData = {}, start = {}, quota = 1e9, holdTx = false, failTx = 
 /* the note says what stands in the large storage; what it does not name was deleted. Without any note (a phone that lost it) a value comes back, never the unlock */
 { const r = room({ idbData: { AF_LOCK_TOKEN_V3: "made-up", KEPT: "still here" } }); await r.window.phoneRoom.ready; await tick(); await r.window.phoneRoom.flush(); await tick();
   ok("6/10 no note at all: a value is kept, the unlock is not", r.ls.getItem("KEPT") === "still here" && r.ls.getItem("AF_LOCK_TOKEN_V3") === null && !("AF_LOCK_TOKEN_V3" in r.idbData), r.idbData); }
-{ const r = room({ start: { AF_PHONE_ROOM_V1: "{}" + " ".repeat(1498) }, idbData: { AF_LOCK_TOKEN_V3: "made-up", OLDKEY: "gone" } }); await r.window.phoneRoom.ready; await tick(); await r.window.phoneRoom.flush(); await tick();
+{ const r = room({ start: { AF_PHONE_ROOM_V1: '{"k":{},"d":{},"r":0}' + " ".repeat(1478) }, idbData: { AF_LOCK_TOKEN_V3: "made-up", OLDKEY: "gone" } }); await r.window.phoneRoom.ready; await tick(); await r.window.phoneRoom.flush(); await tick();
   ok("6/10 a value deleted before closing does not come back", r.ls.getItem("AF_LOCK_TOKEN_V3") === null && r.ls.getItem("OLDKEY") === null && !Object.keys(r.idbData).length, r.idbData); }
 { const r = room({ quota: 2000, holdTx: true }); await r.window.phoneRoom.ready; await tick();
   r.ls.setItem("BIGKEY", "x".repeat(3000)); const f1 = r.window.phoneRoom.flush(); await tick();
