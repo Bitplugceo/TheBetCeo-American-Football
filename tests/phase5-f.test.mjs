@@ -33,13 +33,13 @@ ok("249 no injury box or colour", !/injuryBox|injury-box|--injury-title/.test(ht
 
 /* 278: both slow last steps are named late (timers scaled) */
 {
-  const src = raid.match(/var finish = async function[^\n]*/)[0];
+  const src = raid.match(/var line = Promise\.resolve\(\), finish = async function[^\n]*/)[0];
   ok("278 page copy synced", html.includes(src));
   const rep = { late: [] }, SAVE_LIMIT = 30, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const step = async (one) => { await wait(one[1]); };
   const cfg = { last: [["a", 60], ["b", 60]] };
-  let finish; eval(src.replace("var finish =", "finish ="));
-  await finish();
+  let line, finish; eval(src.replace("var line =", "line =").replace(", finish =", "; finish ="));
+  await finish(); await line;
   ok("278 both slow last steps named late", rep.late.join() === "a,b", rep.late);
 }
 
