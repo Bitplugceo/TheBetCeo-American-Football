@@ -1,4 +1,21 @@
 /* Checks for the fixes made from the owner's list of 2,475 issues ("Audit issue N" in LOCKED-NOTES.md). Made-up data only, nothing is sent anywhere. */
+/* LOCKED NOTE #538 (LOCKED #538): issue 1045, the stored count of server requests. */
+/* LOCKED NOTE #537 (LOCKED #537): issue 1039, a list of the store that breaks off. */
+/* LOCKED NOTE #536 (LOCKED #536): issue 1033, a notice when every phone has it switched off. */
+/* LOCKED NOTE #535 (LOCKED #535): issue 1017, a word in the place of a grade. */
+/* LOCKED NOTE #534 (LOCKED #534): issue 1013, the league window opens at the league that is chosen. */
+/* LOCKED NOTE #533 (LOCKED #533): issue 967, the alarm button at the top when there is no alarm. */
+/* LOCKED NOTE #532 (LOCKED #532): issue 871, a double tap on the alarm button. */
+/* LOCKED NOTE #531 (LOCKED #531): issue 862, words like "token" in the list of messages. */
+/* LOCKED NOTE #530 (LOCKED #530): issue 850, a NO PLAY pick that goes away before the server heard of it. */
+/* LOCKED NOTE #529 (LOCKED #529): issue 845, many deletions while there is no network. */
+/* LOCKED NOTE #528 (LOCKED #528): issue 756, which button is chosen, for one who does not see the colour. */
+/* LOCKED NOTE #527 (LOCKED #527): issue 755, colours and sizes that were hard to read (issues 755, 964, 965, 987, 989 to 993). */
+/* LOCKED NOTE #526 (LOCKED #526): issue 754, a pick without a time. */
+/* LOCKED NOTE #525 (LOCKED #525): issue 748, the league window and the keyboard. */
+/* LOCKED NOTE #524 (LOCKED #524): issue 720, a new shared file that nobody names. */
+/* LOCKED NOTE #523 (LOCKED #523): issue 719, the rule about the marks in the code. */
+/* LOCKED NOTE #522 (LOCKED #522): issue 710, old words in the notes: four engines. */
 /* LOCKED NOTE #521 (LOCKED #521): issue 606, the start of the next hour when the files could not be fetched. */
 /* LOCKED NOTE #520 (LOCKED #520): issue 605, the check of the locked blocks on other branches. */
 /* LOCKED NOTE #519 (LOCKED #519): issue 604, 0 or a word as the number of games of a background run. */
@@ -598,7 +615,7 @@ if (there("worker/engine-lock.js")) { const { createEngineLock } = await import(
 { const f = there("worker/usage.js") ? file("worker/usage.js").replace(/export /g, "") : [file("new-worker.js")].map((w) => w.slice(w.indexOf("async function ihReadUsage("), w.indexOf("\nasync function ihUsageRoute("))).join(""), R = new Function("USAGE_CACHE_S", "FREE_DAILY", "IH_FREE_DAILY", f.replace(/^const (USAGE_CACHE_S|FREE_DAILY)[^\n]*$/gm, "") + "\nreturn " + (there("worker/usage.js") ? "readUsage" : "ihReadUsage") + ";")(300, 1e5, 1e5);
   const ask = (accounts, errors) => R({ CF_USAGE_TOKEN: "t", CF_USAGE_ACCOUNT: "a" }, async () => ({ status: 200, json: async () => ({ errors, data: { viewer: { accounts } } }) })), row = (n) => ({ sum: { requests: n }, dimensions: {} });
   same("an answer that is no count is told, a real one is counted", [(await ask([{ workersInvocationsAdaptive: [row(3), row(4)] }], null)).used, (await ask([{ workersInvocationsAdaptive: [] }])).used, (await ask([{}])).ok, (await ask([{ workersInvocationsAdaptive: [row(-1)] }])).ok, (await ask([{ workersInvocationsAdaptive: [row(3)] }], [{}])).ok], [7, 0, false, false, false]);
-  const src = there("worker/usage.js") ? file("worker/usage.js") : file("new-worker.js"); ok("the count of yesterday is not shown for today", /if \(h\.day === new Date\(\)\.toISOString\(\)\.slice\(0, 10\)\) return/.test(src)); }
+  const src = there("worker/usage.js") ? file("worker/usage.js") : file("new-worker.js"); ok("the count of yesterday is not shown for today", /if \(h && h\.ok === true && Number\(h\.used\) >= 0 && h\.day === new Date\(\)\.toISOString\(\)\.slice\(0, 10\)\) return/.test(src)); }
 { const L = await import("../tools/lock-inputs.mjs"), os = await import("node:os"), pathMod = await import("node:path"); ok("no lock note of today is unread", L.lockedFiles().every((f) => L.unread(f) === 0)); const name = "tests/.lock-try.js", full = new URL("../" + name, import.meta.url); void os; void pathMod;
   fs.writeFileSync(full, "x();\n/* LOCKED " + "INPUT made-up: words */\nfunction madeUp() {}\n"); try { ok("a lock note that can not be read is seen", L.unread(name) > 0); } finally { fs.unlinkSync(full); } }
 ok("keys and rented files never go into the repository", ["node_modules/", ".wrangler/", ".dev.vars*"].every((x) => file(".gitignore").split("\n").includes(x)));
@@ -648,4 +665,14 @@ if (there("tools/locked-notes.mjs")) { const N = await import("../tools/locked-n
   const now = Date.now(); same("a phone whose clock is ahead does not name the formula", L.playingVersion([{ mv: "old", at: now + 864e5 }, { mv: "new", at: now - 5 }]), "new");
   const src = file("worker/learn.js"); ok("the last change is looked at before the waiting", src.indexOf("prev.changedAt > 0 && !prev.rolledBack") < src.indexOf('status: "waiting " + n')); ok("what was learnt is not forgotten because its file can not be read", src.includes('throw new Error("store_corrupt:learn/thresholds.json")')); }
 { const B = await import("../worker/book.js"), s = (marketId, specifier) => ({ eventId: "sr:match:1", marketId, outcomeId: "12", specifier }); same("a double market in another way of writing is refused", [B.cleanSelections([s("225", "total=44.5"), s("0225", "total=44.50")]).error, !!B.cleanSelections([s("225", "total=44.5"), s("225", "total=45.5")]).selections], ["selection_1_duplicate_market", true]); }
+
+/* batch 15 */
+{ const f = ["tools/sync-formula.mjs", "tools/build.js", "tools/sync-inline-engine.js"].find(there); if (f) { const t = file(f), named = fs.readdirSync(new URL("../shared/", import.meta.url)).filter((n) => n.endsWith(".js")); ok("every shared file is named in " + f, named.every((n) => t.includes('"' + n + '"') || t.includes("shared/" + n))); ok("and one that is not stops the step", /not copied into index\.html/.test(t)); } }
+{ const f = there("worker/usage.js") ? "worker/usage.js" : "new-worker.js", t = file(f), i = t.indexOf("if (h && h.ok === true"), c = t.slice(i, t.indexOf(") return", i)), day = new Date().toISOString().slice(0, 10), real = new Function("h", "return !!(" + c.slice(4) + ");"); same("only a real count of today is used", [{ ok: true, used: 5, day }, { ok: false, used: 5, day }, { ok: true, day }, { ok: true, used: -1, day }, { ok: true, used: 5, day: "2020-01-01" }, null].map(real), [true, false, false, false, false, false]); }
+{ const f = there("worker/push.js") ? "worker/push.js" : "new-worker.js", t = file(f), i = t.indexOf("if (!res.length) return { sent: 0"); ok("nothing is written down when nobody is asked", i > 0 && i < t.indexOf("const gone = (s) => codes.get(s.endpoint) === 404", i) && t.indexOf("const gone = (s) => codes.get(s.endpoint) === 404", i) - i < 260); }
+if (has("lock-rank-v1")) { const line = html.split("\n").find((x) => x.includes("a word is not a grade")), g = new Function("var GR = { A: 3, B: 2, C: 1 };" + line + "\nreturn gradeRank;")(); same("a word is no grade", ["A", "b", "C+", "B-", "avoid", "blocked", "D", "", null].map(g), [3, 2, 1, 2, 0, 0, 0, 0, 0]); }
+if (/raidTap/.test(html)) ok("one tap on the alarm waits for the second", /clearTimeout\(raidTap\);\s*raidTap = setTimeout\(\(\) => triggerTrackerMilitaryRaid\(\), 300\)/.test(html));
+if (/LeagueModal"/.test(html) && there("shared/line-watch.js")) { ok("the league window gives the keyboard back", /if \(back && back\.focus\) back\.focus\(\{ preventScroll: true \}\);/.test(html)); ok("its state is told", /setAttribute\("aria-pressed", b\.className === "on"/.test(html) && /id="apStatus" role="status"/.test(html));
+  const L = (c) => { const r = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2]; }, C = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }, muted = /--muted: (#[0-9a-f]{6});/.exec(html)[1], green = /\.apTool\.pri\{background:(#[0-9a-f]{6})/.exec(html)[1]; ok("grey words and green buttons can be read", C(muted, "#ffffff") >= 4.5 && C(green, "#ffffff") >= 4.5);
+  if (/function isFullPlay/.test(html) && !/isFiniteVal\(p\.pSide\) && Number\(p\.pSide\) > 0/.test(html)) ok("a winner alone is never played", /=== "winner"\) return false; \/\* a winner alone is never played here \*\//.test(html)); }
 console.log(good + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);
