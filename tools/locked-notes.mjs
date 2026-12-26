@@ -15,6 +15,8 @@ export function weakNotes(notes = load()) {
 }
 /* only the head of a function: it can stand while the body is broken */
 const bare = (k) => /^\s*(export\s+)?(default\s+)?(async\s+)?function\s*\*?\s*[\w$]*\s*\([^)]*\)\s*\{?\s*$/.test(k) || /^\s*(export\s+)?(const|let|var)\s+[\w$]+\s*=\s*(async\s+)?(\([^)]*\)\s*=>\s*\{?\s*$|function\s*[\w$]*\s*\([^)]*\)\s*\{?\s*$)/.test(k);
+/* a text without its blanks, each one worked out once */
+const bareOf = new Map(), lean = (s) => { if (!bareOf.has(s)) bareOf.set(s, s.replace(/\s+/g, "")); return bareOf.get(s); };
 export function check(notes = load()) {
   const bad = [], files = new Map();
   const text = (f) => { if (!files.has(f)) files.set(f, fs.existsSync(at(f)) ? fs.readFileSync(at(f), "utf8") : null); return files.get(f); };
@@ -30,7 +32,8 @@ export function check(notes = load()) {
     /* LOCKED NOTE #514: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (Array.isArray(x.has) && x.has.length && x.has.every((k) => bare(String(k))) && !(x.gone || []).length && x.test == null) bad.push(`#${x.n} ${x.title}: the guard is only the head of a function and says nothing about what it does`);
     (x.has || []).forEach((k) => { if (!t.includes(k)) bad.push(`#${x.n} ${x.title}: the fix is no longer in ${x.file}: ${k.slice(0, 90)}`); });
-    (x.gone || []).forEach((k) => { if (t.includes(k)) bad.push(`#${x.n} ${x.title}: the old fault is back in ${x.file}: ${k.slice(0, 90)}`); });
+    /* LOCKED NOTE #600: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    (x.gone || []).forEach((k) => { if (t.includes(k) || lean(k).length > 7 && lean(t).includes(lean(k)) /* the same with other blanks is the same */) bad.push(`#${x.n} ${x.title}: the old fault is back in ${x.file}: ${k.slice(0, 90)}`); });
     if (x.test) { const tt = text(x.test); if (tt == null) bad.push(`#${x.n} ${x.title}: the behaviour test ${x.test} is missing`); else if (!tt.includes("LOCKED NOTE #" + x.n)) bad.push(`#${x.n} ${x.title}: ${x.test} does not name LOCKED NOTE #${x.n}`); }
   });
   return bad;
