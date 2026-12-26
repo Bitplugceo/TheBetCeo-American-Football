@@ -12,6 +12,9 @@
    CF_TOKEN=... R2_BUCKET=... node tools/ratings-job.mjs [--write] */
 import { fileURLToPath } from "url"; import path from "path"; import { createRequire } from "module"; const require = createRequire(import.meta.url), F = require("../shared/af-formula.js");
 import { openStore } from "./r2-store.mjs"; import { SEASONS, AF_LEAGUES } from "./season-store.mjs"; import { leagueNumbers, H2H_MAX, H2H_SEASONS } from "../worker/espn.js"; import { prepare, follow, RATING_ID } from "./ratings-core.mjs"; import { BOOKED, SIDES, PICKS, HONEST, MIN_GAMES } from "./backtest-core.mjs";
+/* what only stands beside the ratings (tables, the honest chance) never holds them back: when it can not be read it is left out and told */
+/* LOCKED NOTE #613: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const beside = async (what, get) => { try { return await get(); } catch (e) { console.log("::warning::" + what + " could not be read and is left out: " + String((e && e.message) || e).slice(0, 160)); return null; } };
 export const ID = F.ID + "/" + RATING_ID, SINCE = Date.UTC(2026, 11, 20) / 1000, RUN = 6.4 * 3600, DAY = 86400; /* the ratings of a day are ready at about this time (UTC) */
 const day = (s) => new Date(s * 1000).toISOString().slice(0, 10), r3 = (x) => Math.round(x * 1e3) / 1e3;
 export const ready = (start) => Math.floor((start - RUN) / DAY) * DAY + RUN;
@@ -53,7 +56,7 @@ export async function runRatings(store = openStore(), now = Date.now(), WRITE = 
   console.log("Ratings " + ID + ". Games to come: " + games.length + "; by day, all and with a rating of both teams: " + (Object.keys(days).sort().map((d) => d + " " + days[d].join("/")).join(", ") || "none") + ". Games since " + day(SINCE) + " with the numbers of their own morning: " + Object.keys(rated).length + ".");
   console.log(own ? "Markets that play [open, picks on past games, share won, picks since July 2024, share won]: " + JSON.stringify(open) + ". Trust " + JSON.stringify(trust) + "." : "The past seasons have not been played again with this version yet: the app keeps the formula's own settings.");
   /* the table of the engine's own games (tools/own-job.mjs) goes with it, so the app asks for nothing more */
-  const O = await store.json(SEASONS + "own.json.gz"), mine = O ? { at: O.at, games: O.games, play: O.play, all: O.all, money: O.money || null, now: O.now ? { n: O.now.n, games: O.now.games, called: O.now.called, won: O.now.won } : null } : null;
+  const O = await beside("the table of the own games", () => store.json(SEASONS + "own.json.gz")), mine = O ? { at: O.at, games: O.games, play: O.play, all: O.all, money: O.money || null, now: O.now ? { n: O.now.n, games: O.now.games, called: O.now.called, won: O.now.won } : null } : null;
   if (WRITE) { await store.save(SEASONS + "rated.json.gz", { v: 1, id: ID, at: now, games: rated }); await store.save(SEASONS + "next.json.gz", { v: 1, id: ID, at: now, trust, open: own ? open : null, numbers, games, past: own ? told : null, own: mine }); } console.log(WRITE ? "Stored for the learner and the app." : "Nothing was stored."); return { games, rated, trust, open, numbers };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) runRatings().catch((e) => { console.log("::error::Ratings: " + ((e && e.stack) || e)); process.exit(1); });

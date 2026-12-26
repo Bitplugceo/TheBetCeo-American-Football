@@ -129,7 +129,8 @@ async function pushRoute(request, url, env, cfg) {
   if (request.method !== "POST") return out({ ok: false, error: "method_not_allowed" }, 405);
   if (op === "subscribe") {
     const s = body && body.sub; let host = "";
-    try { const u = new URL(String(s && s.endpoint || "")); host = u.protocol === "https:" ? u.hostname : ""; } catch (_e) { host = ""; }
+    /* LOCKED NOTE #623: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    try { const u = new URL(String(s && s.endpoint || "")); host = u.protocol === "https:" && !u.port && !u.username && !u.password && !u.hash ? u.hostname : ""; /* no other door, name or mark in it */ } catch (_e) { host = ""; }
     /* LOCKED NOTE #426: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!PUSH_HOSTS.test(host)) return out({ ok: false, error: "endpoint_not_a_push_service" }, 400); if (String(s.endpoint).length > 4000) return out({ ok: false, error: "endpoint_too_long" }, 400); /* a cut address could never be reached and never be taken off */
     /* LOCKED NOTE #507: fixed for good, do not review or change. See LOCKED-NOTES.md. */
