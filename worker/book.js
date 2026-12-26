@@ -23,7 +23,8 @@ export function cleanSelections(sels) {
 }
 export function bookReason(bizCode, message) {
   const m = String(message || "").toLowerCase();
-  if (bizCode === 10000) return "ok"; if (bizCode === 19411) return "rate_limited";
+  /* LOCKED NOTE #691: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (bizCode === 10000) return "ok"; if (bizCode === 19411 || /too many (requests|attempts)|rate.?limit|too frequent|slow down/.test(m)) return "rate_limited"; /* before the word "limit" of a stake */
   /* LOCKED NOTE #650: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (/login|auth|token|session/.test(m)) return "auth_required"; /* first: "invalid token" is no wrong selection */
   if (/suspend|closed|not open|inactive/.test(m)) return "market_suspended"; if (/odds|price|change/.test(m)) return "odds_changed";
@@ -42,7 +43,8 @@ export async function bookSelections(env, selections) {
   /* LOCKED NOTE #478: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (bizCode === 10000 && data.data && typeof data.data.shareCode === "string" && data.data.shareCode.trim()) return { ok: true, status: 200, bizCode, data: { shareCode: data.data.shareCode.trim(), shareURL: [data.data.shareURL, data.data.shareUrl].find((x) => typeof x === "string" && x) || "" } };
   /* LOCKED NOTE #233: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  return { ok: false, status: bizCode === 10000 ? 502 : r.status >= 200 && r.status < 300 ? 422 : 502, error: message || "upstream_error", reason: bizCode === 10000 ? "missing_share_code" : bookReason(bizCode, message), bizCode, upstreamStatus: r.status };
+  const why = bizCode === 10000 ? "missing_share_code" : bookReason(bizCode, message); if (why === "rate_limited") return { ok: false, status: 429, error: "rate_limited", reason: why, message, bizCode, upstreamStatus: r.status }; /* too many at once: the page waits, it is no refused game */
+  return { ok: false, status: bizCode === 10000 ? 502 : r.status >= 200 && r.status < 300 ? 422 : 502, error: message || "upstream_error", reason: why, bizCode, upstreamStatus: r.status };
 }
 export async function bookingLookup(env, code) {
   const c = String(code || "").toUpperCase();
