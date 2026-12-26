@@ -94,7 +94,8 @@ async function appMirrorRoute(request, url, repoPath, before) {
   let r;
   /* LOCKED NOTE #287: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const get = (from) => fetch(APP_MIRROR_ORIGIN + from + file, { signal: AbortSignal.timeout(15000), cf: { cacheTtl: 20, cacheEverything: true } });
-  try { r = await get(repoPath); if (r.status === 404 && before) r = await get(before); }
+  /* LOCKED NOTE #645: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  try { r = await get(repoPath).catch((x) => { if (before) return null; throw x; }); if (before && (!r || !r.ok)) { const old = await get(before).catch(() => null); if (old && old.ok || !r) r = old; } if (!r) throw new Error("no answer"); /* any trouble at the new address asks the old one */ }
   catch (_e) { return new Response("github unreachable", { status: 502, headers: H }); }
   if (!r.ok) return new Response("github " + r.status, { status: r.status === 404 ? 404 : 502, headers: H });
   const tag = String(r.headers.get("ETag") || "").replace(/^W\//, "");

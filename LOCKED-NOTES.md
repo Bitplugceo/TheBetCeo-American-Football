@@ -251,7 +251,7 @@ Where: `CLAUDE.md`
 
 **#50 The repository has a new name**  
 Before: The repository was renamed, and GitHub sends no visitor on from the old page address. The server's second way to the app still read the old address, so an app on the home screen under the old name could get no new version.  
-Now: The server reads the new address, and the old one only while the new one does not have the file. So an app that was put on the home screen under the old name still gets its new versions. Basketball and baseball kept their names and do not need this.  
+Now: The server reads the new address, and the old one only while the new one does not have the file. So an app that was put on the home screen under the old name still gets its new versions. Basketball and baseball kept their names and do not need this. (Since 26 Dec 2026 any trouble at the new address asks the old one, issue 2071.)  
 Where: `worker/af-worker.js`
 
 **#51 Missing players count in the prediction, by themselves**  
@@ -1171,7 +1171,7 @@ Where: `worker/book.js`
 
 **#234 Audit issue 243: Locked-notes check rejects empty-has gone-only, throws on malformed**  
 Before: Line 15 tests '!(x.has || x.gone || []).length', so an empty has array (which is truthy) hides a non-empty gone list and the note is reported as needing "a text to check" even though it has one.  
-Now: Fixed in American football too (Phase 5 cross-engine fix of basketball audit issue 243): Executed real check: empty-has gone-only falsely bad, missing file threw path TypeError, has:"x" threw forEach, markdown printed Now: undefined. Fixed as basketball (tools/locked-notes.mjs:15,16, markdown now||"")  
+Now: Fixed in American football too (Phase 5 cross-engine fix of basketball audit issue 243): Executed real check: empty-has gone-only falsely bad, missing file threw path TypeError, has:"x" threw forEach, markdown printed Now: undefined. Fixed as basketball (tools/locked-notes.mjs:15,16, markdown now||"") (Since 26 Dec 2026 an empty file name prints nothing, issue 2133.)  
 Where: `tools/locked-notes.mjs`
 
 **#235 Audit issue 249: The two injury report boxes are filled but can never be seen**  
@@ -3213,3 +3213,73 @@ Where: `shared/brain-watch.js`
 Before: The lock was not told which storage it has. Since the lock lets nobody in when it can not count the tries, the right PIN was refused too and the background run could not predict.  
 Now: The lock gets the storage of this server by name. A test opens the real server with nothing but the storage its settings name. American football and baseball had the fault; football, tennis, basketball and ice hockey named their storage already.  
 Where: `worker/af-worker.js`
+
+**#643 Audit issue 1968: the badge of the data quality**  
+Before: True: a broken first note hides a good one behind it. No pick of now carries such a broken note.  
+Now: A note that can not be read hides no good one behind it.  
+Where: `shared/data-quality.js`
+
+**#644 Audit issue 1969: a backup of the Edge Lab**  
+Before: True: a backup row without a name is let in. Our own backup never makes such a row.  
+Now: A row without a name stays out. The other engines have no such file.  
+Where: `shared/edge-lab.js`
+
+**#645 Audit issue 2071: the new version of the app when GitHub is in trouble**  
+Before: The old address is asked only when the new one says "not there", not when GitHub has a hiccup; the app keeps its saved copy then.  
+Now: Any trouble at the new address asks the old one, not only a missing file. Basketball, baseball and football never had another address.  
+Where: `worker/af-worker.js`
+
+**#646 Audit issue 2086: a result typed in on a phone whose clock is ahead**  
+Before: A phone with a wrong clock can save a result with a date in the future; it is then sent at every sync.  
+Now: It gets the time of the server, so it is sent once and not at every sync. Basketball and ice hockey send the whole list; football has no typed results.  
+Where: `worker/picks.js`
+
+**#647 Audit issue 2090: a pause of a league without a date**  
+Before: A pause without a date would count the old plays; the date is always written.  
+Now: It begins now: old plays never end it. The other engines keep it in another way.  
+Where: `worker/league-trust.js`
+
+**#648 Audit issue 2092: a time of the last read that is still to come**  
+Before: A time stamp in the future stops one reading of the line recorder.  
+Now: It is no read, so the lines are asked for again. Basketball keeps no such list.  
+Where: `worker/lines.js`
+
+**#649 Audit issue 2094: a very long name in a notification**  
+Before: A notification with very long names could be too long to send.  
+Now: It is cut, so the message can be sent. Basketball and ice hockey cut it already.  
+Where: `worker/push.js`
+
+**#650 Audit issue 2098: a login message while booking**  
+Before: "Invalid token" is read as a wrong selection. Booking asks for no login today.  
+Now: It is called that, and not a wrong selection. Football books nothing.  
+Where: `worker/book.js`
+
+**#651 Audit issue 2118: the plus and minus of one single game**  
+Before: True, I ran it: with only one match the report shows "±0.0", as if it were certain. Only the text of the report.  
+Now: There is none: one game says nothing about how sure a number is. Football has no such sum.  
+Where: `tools/money-core.mjs`
+
+**#652 Audit issue 2119: a broken row among the recorded prices**  
+Before: True, I ran it: one broken price row stops the daily report. Our recorder does not write such rows.  
+Now: It is passed over. Football has no such sum.  
+Where: `tools/money-core.mjs`
+
+**#653 Audit issue 2126: a source that says no again and again**  
+Before: True: the counter of refusals never goes back, so after five refusals in one run the tool stops asking, even when good answers came between them.  
+Now: It is left alone after five times in a row, or 25 in one run. Basketball and baseball read their past games in another way.  
+Where: `tools/season-store.mjs`
+
+**#654 Audit issue 2128: a list of requests that is cut off**  
+Before: True: the usage report would miss rows above 1,000. With our engines there are about 100.  
+Now: It is no answer: the sum would be too small. Basketball and football have no such tool.  
+Where: `tools/room.mjs`
+
+**#655 Audit issue 2130: an empty file in the storage**  
+Before: True: an empty stored file stops the reader. The engine never writes an empty file.  
+Now: It holds nothing and stops no reader, and nothing is never saved.  
+Where: `tools/r2-store.mjs`
+
+**#656 Audit issue 2133: a locked note without a title or a file**  
+Before: True, I ran it: a note without a title prints "undefined". The check before it already refuses such a note.  
+Now: No word "undefined" is printed.  
+Where: `tools/locked-notes.mjs`
