@@ -3483,3 +3483,8 @@ Where: `tools/locked-notes.mjs`
 Before: True, I ran it: a note that points at a folder stops the check with an error. It still fails loudly, only less clearly.  
 Now: It is told like a missing file.  
 Where: `tools/locked-notes.mjs`
+
+**#697 The PIN is taken on the Cloudflare address of the engine**  
+Before: The check of note 589 knew only the GitHub address and the Worker's own copy. The owner opens the engines from their Cloudflare Pages address, so the right PIN was refused on the owner's own phone as soon as the last 12-hour unlock ended, in all six engines.  
+Now: The Cloudflare Pages address of each engine (and its previews) and the GitHub address are the engine's own page. Another website is still refused, also one whose name only looks like ours. The message names the address of the page, so a screenshot tells what is wrong.  
+Where: `worker/engine-lock.js`
