@@ -1,4 +1,5 @@
 /* LOCKED NOTE #221: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* LOCKED NOTE #1145 (LOCKED #1145): issue 2135. Fixed for good, see LOCKED-NOTES.md. */
 /* Phase 5 / audit issue 193 (LOCKED NOTE #221): behaviour tests for locked notes,
    run on the real functions. Made-up data only, no live services.
    A locked note that names this file in its "test" field is guarded by the behaviour
@@ -154,6 +155,7 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
     d.p.pick === "NO PLAY" && d.p.blockedPick === "OVER 44.5" && /TRUST NOT LOADED/.test(d.p.reason) && fetches >= 1, d.p);
   cx.__.trust = { leagues: { [lg.name]: { state: "paused", wins: 2, plays: 20, hit: .1, be: .55, score: -9, sincePlays: 0, sinceScore: 0 } } };
   d = cx.__.gate({ league: lg.name }, dec());
+  { const x = dec(); x.p.reason = "71% to win."; const y = cx.__.gate({ league: lg.name }, x).p.reason; ok("#2135 a paused league says so first, and the chance of the held pick stays behind it", /^LEAGUE PAUSED/.test(y) && y.endsWith(" 71% to win.") && !/undefined| $/.test(d.p.reason), [y, d.p.reason]); }
   ok("242 trust loaded, league paused: NO PLAY, held pick kept",
     d.p.pick === "NO PLAY" && d.p.blockedPick === "OVER 44.5" && /LEAGUE PAUSED/.test(d.p.reason), d.p);
   cx.__.trust = { leagues: {} };

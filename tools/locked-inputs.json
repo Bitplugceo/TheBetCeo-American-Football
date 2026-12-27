@@ -1,7 +1,7 @@
 {
  "index.html": {
   "leagueStats": "f3893a4d1a0ce1d0791d",
-  "fetchJson": "791ad3b51ad0d42bbc88",
+  "fetchJson": "c106866b2ba3c0ef29a4",
   "sportyTT": "4413732c91708ac55467",
   "afAddSportyId": "54e9ecb91f919e11ff51",
   "afSportyIdCandidates": "ad767fa32d0565bb1a21",
@@ -18,27 +18,27 @@
   "afVerifiedEventFromFixtureSnapshot": "fbb7d4fa842eee85f9c0",
   "afFetchHistory": "c5a27f55c6449cc66861",
   "afFetchH2H": "cd22c9217c4d5d05de44",
-  "loadFixtures": "8a8ff53087c7d8f7eba2",
+  "loadFixtures": "8e4f9d350030e5639bd8",
   "onFixtureSelect": "e2c2efcec3b2d8f62348",
-  "fetchStats": "0cd46ff69ffa6fe096fe",
+  "fetchStats": "d898ce0373b48ba2d021",
   "afLinesFromMarkets": "e3801c2ce958c6215c18",
   "fetchLines": "cbe612a31e823aec9c60",
   "afRefreshLinesBeside": "f301621dec7ba9438242",
   "fetchT": "adea08d4b060783055b3",
   "fetchFixtures": "362f43f632b5d4043f23",
-  "getLines": "f377585e1295b5ea642f",
+  "getLines": "78fff6c48ca89f62e84e",
   "afMarketLines": "2d0f38a421a7bac34715"
  },
  "worker/espn.js": {
   "whole file": "17a1b9fd13226746da86"
  },
  "worker/legacy.js": {
-  "whole file": "0e19247f819e8e1c2811"
+  "whole file": "23c115ce3fa781a630cc"
  },
  "worker/cb-fallback.js": {
-  "whole file": "08e2a674d8a0b0285526"
+  "whole file": "57100358fa40b764bfe7"
  },
  "worker/gate.js": {
-  "whole file": "b5478a421ad9967b7337"
+  "whole file": "3cf9c65c54ee8b7251c0"
  }
 }
