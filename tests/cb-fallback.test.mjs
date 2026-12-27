@@ -1,3 +1,4 @@
+/* LOCKED NOTE #916 (LOCKED #916): issue 898, LOCKED NOTE #919 (LOCKED #919): issue 1130, LOCKED NOTE #923 (LOCKED #923): issue 1274, LOCKED NOTE #924 (LOCKED #924): issue 1336, LOCKED NOTE #925 (LOCKED #925): issue 1413, LOCKED NOTE #928 (LOCKED #928): issue 1722, LOCKED NOTE #933 (LOCKED #933): issue 2303, LOCKED NOTE #935 (LOCKED #935): issue 2391. Fixed for good, see LOCKED-NOTES.md. */
 /* AF-CB-FALLBACK-V1: Cloudbet American football lines written as SportyBet events at all times, SportyBet never waited for
    (worker/cb-fallback.js + worker/legacy.js), without any network.
    Cloudbet answers: real, read 21 Dec 2026 (tests/fixtures/cloudbet-nfl-20261221.json, trimmed). Every real line was listed
@@ -137,5 +138,13 @@ ok(C.SB_FRESH_MS === 90 * 60e3 && C.REBUILD_MS === 10 * 60e3 && C.MAX_EVENT_READ
 const src = fs.readFileSync(new URL("../worker/cb-fallback.js", import.meta.url), "utf8");
 ok(!/sportybet\.com/i.test(src) && !/sbJson|sbGate/.test(src), "the backup never sends a request to SportyBet");
 
+/* weak tests of the list, part 10 */
+{ const j = JSON.stringify, H = 3600e3, one = Object.assign({}, comp, { events: comp.events.filter((e) => String(e.id) === g1.cbId) }), days = [], reads = async (p) => (/^\/competitions\//.test(p) ? { body: p.endsWith(comp.key || "\u0000") || true ? one : null } : { body: evFor(g1.cbId) }), P = (dt) => { const r = C.srPair(srGames, ev, KICK + dt); return r && r.g.id; };
+  ok(P(-3 * H) === 71516172 && P(3 * H) === 71516172 && P(-3 * H - 1) === null && P(3 * H + 1) === null, "#1130 three hours either way is the same game, more is none: " + j([-3, 3].map((h) => P(h * H))));
+  await C.buildSupplement(null, deps({ cbGet: reads, srDay: async (d) => { days.push(d); return srGames; } }), NOW); ok(j([...new Set(days)].sort()) === j([...new Set([-3, 0, 3].map((h) => new Date(KICK + h * H).toISOString().slice(0, 10)))].sort()) && days.length === new Set(days).size, "#1336 Sportradar is asked for the days the game can stand under, each once: " + days);
+  ok([sup, sup2, sup3, sup4, down].every((s) => s.n === s.events.length && new Set(s.events.map((e) => e.eventId)).size === s.n), "#898 #1722 the number is that of the list, and no game stands in it twice");
+  const odd = { id: "999", specifier: "total=1", status: 0, outcomes: [{ id: "12" }, { id: "13" }] }, at = (ms) => C.withSupplement([Object.assign({}, snapEv, { eventId: "sr:match:71516172", checkedAt: NOW - ms, markets: [odd] })], sup, snapEv.lk, NOW)[0].markets.some((m) => m.id === "999"); ok(at(C.SB_FRESH_MS) && !at(C.SB_FRESH_MS + 1), "#1274 ninety minutes old is fresh, one moment more is not");
+  const alone = C.withSupplement([snapEv], Object.assign({}, sup, { events: [], n: 0 }), snapEv.lk, NOW); ok(alone.length === 1 && alone[0].eventId === "sr:match:1" && alone[0].estimateStartTime === snapEv.estimateStartTime, "#2391 #2303 a game only SportyBet has stays, with its own start: " + j(alone.map((e) => [e.eventId, e.estimateStartTime])));
+  const now0 = await C.buildSupplement(null, deps(), KICK); ok(!now0.events.some((e) => e.cbId === g1.cbId) && now0.skipped.started >= 1, "#1413 a game that starts now is left out"); }
 console.log("american football cloudbet backup tests: " + pass + " passed, " + fail + " failed");
 if (fail) process.exit(1);
