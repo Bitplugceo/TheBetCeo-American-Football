@@ -38,7 +38,8 @@ export function check(notes = load()) {
     (x.has || []).forEach((k) => { if (!t.includes(k)) bad.push(`#${x.n} ${x.title}: the fix is no longer in ${x.file}: ${k.slice(0, 90)}`); });
     /* LOCKED NOTE #600: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     (x.gone || []).forEach((k) => { if (t.includes(k) || lean(k).length > 7 && lean(t).includes(lean(k)) /* the same with other blanks is the same */) bad.push(`#${x.n} ${x.title}: the old fault is back in ${x.file}: ${k.slice(0, 90)}`); });
-    if (x.test) { const tt = text(x.test); if (tt == null) bad.push(`#${x.n} ${x.title}: the behaviour test ${x.test} is missing`); else if (!tt.includes("LOCKED NOTE #" + x.n)) bad.push(`#${x.n} ${x.title}: ${x.test} does not name LOCKED NOTE #${x.n}`); }
+    /* LOCKED NOTE #1007: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (x.test != null) { const tt = /^tests\/[\w.-]+\.(mjs|cjs|js)$/.test(String(x.test)) /* only a file of tests: the list of notes itself names every note */ ? text(x.test) : null; if (tt == null) bad.push(`#${x.n} ${x.title}: the behaviour test ${x.test} is missing`); else if (!new RegExp("LOCKED NOTE #" + x.n + "\\b").test(tt) /* a test of note 12 does not count for note 1 */) bad.push(`#${x.n} ${x.title}: ${x.test} does not name LOCKED NOTE #${x.n}`); }
   });
   return bad;
 }

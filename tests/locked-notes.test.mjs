@@ -1,4 +1,6 @@
 /* Every fix behind a locked note must still stand, and LOCKED-NOTES.md must say the same as the list. */
+/* LOCKED NOTE #1010 (LOCKED #1010): issue 237, LOCKED NOTE #1020 (LOCKED #1020): issue 317, LOCKED NOTE #1109 (LOCKED #1109): issue 2120, LOCKED NOTE #1110 (LOCKED #1110): issue 2131. Fixed for good, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #1007 (LOCKED #1007): The test of note 12 does not count for note 1. */
 /* LOCKED NOTE #846 (LOCKED #846): issue 611, LOCKED NOTE #864 (LOCKED #864): issue 1353, LOCKED NOTE #878 (LOCKED #878): issue 2048, LOCKED NOTE #886 (LOCKED #886): issue 2474. Fixed for good, see LOCKED-NOTES.md. */
 import fs from "node:fs";
 import { check, load, markdown, weakNotes } from "../tools/locked-notes.mjs";
@@ -8,7 +10,7 @@ if (page !== markdown(notes)) bad.push("LOCKED-NOTES.md is not up to date: run n
 const known = new Set(notes.map((x) => x.n));
 for (const f of new Set(notes.map((x) => x.file))) for (const m of (fs.existsSync(new URL("../" + f, import.meta.url)) ? fs.readFileSync(new URL("../" + f, import.meta.url), "utf8") : "").matchAll(/LOCKED NOTE #(\d+)/g)) if (!known.has(Number(m[1]))) bad.push(`${f} names note #${m[1]}, which is not in the list`);
 /* notes whose snippet does not carry the behaviour: this list is pinned and may only shrink (give the note a behaviour-carrying snippet or a named behaviour test, then take its number out) */
-const WEAK = [5,33,44,46,49,61,69,75,76,77,79,84,85,88,89,91,93,95,104,105,108,110,112,119,121,122,130,133,138,141,142,143,145,146,147,148,149,151,152];
+const WEAK = [5,33,44,46,49,69,75,76,77,79,84,85,88,89,91,93,95,104,105,108,110,112,119,121,122,130,133,138,141,142,143,145,146,148,149,151,152];
 const weak = weakNotes(notes); if (JSON.stringify(weak) !== JSON.stringify(WEAK)) bad.push("weak locked notes changed: now " + weak.join(",") + " (a new weak note is not allowed; a strengthened one comes off the pinned list)");
 /* weak tests of the list, part 8 */
 { /* the whole engine is searched for marks, not only the files a note names */
@@ -16,10 +18,17 @@ const weak = weakNotes(notes); if (JSON.stringify(weak) !== JSON.stringify(WEAK)
   for (const [n, files] of marks) if (!known.has(n)) bad.push(`#611 #1353 ${[...files].join(", ")} names note #${n}, which is not in the list`);
   /* a mark in the code stands at least in the file its note names: two that changed places are seen */
   for (const x of notes) { const at = [...(marks.get(x.n) || [])].filter((f) => !f.startsWith("tests/")); if (at.length && !at.includes(x.file)) bad.push(`#2048 the mark of note #${x.n} stands in ${at.join(", ")}, not in ${x.file}`); }
-  const LEAST = 696; if (notes.length < LEAST || marks.size < 100) bad.push(`#611 only ${notes.length} notes and ${marks.size} marks are left; there were ${LEAST} notes when this was written, and a note is never taken away`);
+  const LEAST = 696; if (notes.length < LEAST || marks.size < 100) bad.push(`#237 #611 only ${notes.length} notes and ${marks.size} marks are left; there were ${LEAST} notes when this was written, and a note is never taken away`);
   /* the check itself, with a made-up note */
   const made = (x) => check([Object.assign({ n: 1, title: "made up", was: "a", now: "b", file: "tools/locked-notes.mjs", has: ["import fs from"] }, x)]), one = (n, x, re) => { const r = made(x); if (re ? !(r.length && r.every((t) => re.test(t))) : r.length) bad.push(n + ": " + JSON.stringify(r)); };
-  one("#2474 a note that stands gives nothing", {}); one("#2474 the old fault that is back is told", { gone: ["export function check("] }, /the old fault is back/); one("#2474 a fix that is gone is told", { has: ["this text stands nowhere: " + "really"] }, /the fix is no longer in/); one("#2474 a file that is gone is told", { file: "tools/none.mjs" }, /is missing/); one("#2474 a gap in the numbers is told", { n: 2 }, /without a gap/); }
+  one("#2474 a note that stands gives nothing", {}); one("#2474 the old fault that is back is told", { gone: ["export function check("] }, /the old fault is back/); one("#2474 a fix that is gone is told", { has: ["this text stands nowhere: " + "really"] }, /the fix is no longer in/); one("#2474 a file that is gone is told", { file: "tools/none.mjs" }, /is missing/); one("#2474 a gap in the numbers is told", { n: 2 }, /without a gap/);
+  if (!made({ has: [" "] }).some((t) => /a text to check is empty/.test(t))) bad.push("#317 an empty text guards nothing and is told"); { const far = notes.map((x) => x.test).find((f) => { const t = typeof f === "string" && fs.existsSync(new URL(f, root)) ? fs.readFileSync(new URL(f, root), "utf8") : ""; return /LOCKED [#]1\d/.test(t) && !/LOCKED [#]1\b/.test(t); }); if (!far) bad.push("#317 no test file to try the number with"); else one("#317 a test that names note 12 does not count for note 1", { test: far }, /(no longer names LOCKED|does not name LOCKED NOTE) #1$/); } }
+/* weak tests of the list, part 41 */
+{ /* what a note may name as its test, and notes whose text says what the fix does */
+  const M2 = await import("../tools/locked-notes.mjs"), say = (test) => M2.check([{ n: 1, title: "made up", was: "a", now: "b", file: "tools/locked-notes.mjs", has: ["import fs from"], test }]).some((b) => /the behaviour test .* is missing/.test(b)); const no = ["tools/locked-notes.json", "LOCKED-NOTES.md", "tools/locked-notes.mjs", "index.html", "", 5, "tests/fixtures", "tests/../LOCKED-NOTES.md"].filter((t) => !say(t)); if (no.length) bad.push("#2120 a note may name only a file of tests: " + JSON.stringify(no));
+  const text2 = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), stands = (title, f, a, b) => { const x = notes.find((y) => y.title === title); if (!x) return; const t = text2(f); if (!t.includes(a)) { bad.push("#2131 the text to break is not there: " + title); return; } const broken = t.split(a).join(b); if ((x.has || []).every((k) => broken.includes(k))) bad.push("#2131 the note stays green with its fix taken out: " + title); };
+  { const own = text2("index.html").includes('data-required="10"'); stands("The meeting boxes count to ten", "index.html", own ? 'data-required="10"' : '"data-required", "10"', own ? 'data-required="6"' : '"data-required", "6"'); } for (const n of ["Refresh every 30 minutes", "Refresh every 30 and 20 minutes"]) { stands(n, "shared/brain-watch.js", "EVERY = 30 * 6e4", "EVERY = 60 * 6e4"); stands(n, "shared/brain-watch.js", "< EVERY - AGAIN", "< EVERY"); }
+  stands("A button pressed twice", "shared/edge-lab.js", "b.textContent = old;", ""); stands("A button pressed twice", "shared/edge-lab.js", 'b.getAttribute("data-label") || b.textContent', "b.textContent"); { const x = notes.find((y) => y.title === "The lock script that is tested is the one that runs"); if (x && x.test !== "tests/lock-behaviour-page.test.mjs") bad.push("#2131 the note of the lock script does not name the test that compares it with the page"); } }
 bad.forEach((b) => console.error("FAIL " + b));
 console.log(`locked notes: ${notes.length} checked, ${bad.length} failed`);
 process.exit(bad.length ? 1 : 0);
