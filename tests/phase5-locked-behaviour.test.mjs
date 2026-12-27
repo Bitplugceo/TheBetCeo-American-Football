@@ -144,7 +144,7 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
     fetch: async () => { fetches++; throw new Error("offline"); },
     AF_ACTIVE_MARKETS: ["ft"], AF_MARKETS: { ft: { label: "Total Points" } },
     AF_MODEL_VERSION: "v-test", AF_SAVED_MAX_AGE_MS: 6 * 3600000,
-    afSavedMap: () => saved, engineRule: { tag: () => "m-test" },
+    afSavedMap: () => saved, afRatings: { games: () => null }, engineRule: { tag: () => "m-test" },
     effectiveEdge: () => 3, afPickText: (mk, side, line) => side + " " + line, afHalfLeg: () => null });
   vm.runInContext(trustSeg + "\n" + savedSeg +
     "\nglobalThis.__={set trust(v){g_afTrust=v},gate:afLeaguePauseGate,savedRows:afSavedRowsFor};", cx);

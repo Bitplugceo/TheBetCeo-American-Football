@@ -129,6 +129,8 @@ jobs:
           node tests/slate-report.test.mjs || bad="$bad slate-report.test.mjs"
           node tests/config-lab.test.mjs || bad="$bad config-lab.test.mjs"
           node tests/meetings-gap-page.test.mjs || bad="$bad meetings-gap-page.test.mjs"
+          node tests/games-used.test.mjs || bad="$bad games-used.test.mjs"
+          node tests/games-used-page.test.mjs || bad="$bad games-used-page.test.mjs"
           node tests/twin-health-page.test.mjs || bad="$bad twin-health-page.test.mjs"
           node tests/ratings-page.test.mjs || bad="$bad ratings-page.test.mjs"
           node tests/decided.test.mjs || bad="$bad decided.test.mjs"

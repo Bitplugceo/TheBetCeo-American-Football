@@ -1,7 +1,7 @@
 /* Design: The numbers of the coming football games, made anew every day from every past game. For both leagues all games are followed in order of time
    (tools/ratings-core.mjs), and two files come out: the coming games, for the app, and the games since the lines are recorded, with the numbers as they
    stood on the morning of the game, for the learner. It asks the storage directly and uses none of the Worker's daily requests.
-     af/v1/seasons/next.json.gz    { v, id, at, trust, open, numbers, games: [[game, start (s), home, away, league, total, margin, 1 neutral, earlier games
+     af/v1/seasons/next.json.gz    { v, id, at, trust, open, numbers, names: { team: name } of all in the last ten, games: [[game, start (s), home, away, league, total, margin, 1 neutral, earlier games
                                    of the team that has fewer, home's last ten games, away's, last meetings]], past }
                                    a last game: [game, start (s), opponent, 1 home + 2 neutral ground, for, against, first half for, against]
                                    a meeting: [game, start (s), points of the coming game's home side, of its away side, first half home, away]
@@ -42,13 +42,15 @@ export function rateNext(file, now) {
   const next = (file.next || []).filter((g) => g[1] * 1000 > now - 6 * 36e5); if (!next.length) return []; const P = prepare(file), K = follow(P), { last, met } = lastGames(file, now / 1000); if (!K.until(now / 1000)) return [];
   return next.map((g) => { const team = (id) => { const i = P.team.get(P.key(id, g[7])); return i === undefined ? -1 : i; }, x = { t: g[1], a: team(g[2]), b: team(g[3]), neutral: g[6], season: P.season.has(g[7]) ? P.season.get(g[7]) : P.season.size }, small = [g[2], g[3]].some((id) => P.key(id, g[7]) !== id), r = K.rate(x); return [g[0], g[1], g[2], g[3], file.lk, r.t, r.d, g[6], small ? 0 : K.games(x), last(g[2]), last(g[3]), met(g[2], g[3])]; });
 }
+/* the names of the teams the last ten games were played against, for the list of used games in the app */
+export const namesOf = (games, names) => Object.fromEntries([...new Set(games.flatMap((g) => [...(g[9] || []), ...(g[10] || [])].map((x) => String(x[2]))))].filter((k) => names && names[k]).map((k) => [k, String(names[k]).slice(0, 40)]));
 /* the games of a league since a day, each with what was known on its own morning */
 export function rateSince(file, since = SINCE) { const P = prepare(file), K = follow(P), out = {}; for (const g of P.rows) if (g.t >= since && K.until(ready(g.t))) { const r = K.rate(g); out[g.id] = [r.t, r.d, r.h, g.small ? 0 : K.games(g), file.lk]; } return out; }
 
 export async function runRatings(store = openStore(), now = Date.now(), WRITE = process.argv.includes("--write")) {
-  const past = await store.json(SEASONS + "backtest.json.gz"), own = past && past.formula === F.ID && past.ratings === RATING_ID ? past : null, games = [], rated = {}, trust = { part: F.TRUST.part }, open = {}, numbers = {}, told = {};
+  const past = await store.json(SEASONS + "backtest.json.gz"), own = past && past.formula === F.ID && past.ratings === RATING_ID ? past : null, games = [], rated = {}, trust = { part: F.TRUST.part }, open = {}, numbers = {}, told = {}, names = {};
   for (const L of AF_LEAGUES) {
-    const file = await store.json(SEASONS + L.key + ".json.gz"); if (!file || !file.games.length) throw new Error(L.name + ": no past seasons are stored"); games.push(...rateNext(file, now)); Object.assign(rated, rateSince(file)); numbers[L.key] = numbersOf(file, now); const b = own && own.leagues[L.key]; trust[L.key] = b ? { t: b.trust.t, d: b.trust.d } : F.TRUST[L.key]; if (!b) continue; open[L.key] = openOf(b);
+    const file = await store.json(SEASONS + L.key + ".json.gz"); if (!file || !file.games.length) throw new Error(L.name + ": no past seasons are stored"); const N = rateNext(file, now); games.push(...N); Object.assign(names, namesOf(N, file.names)); Object.assign(rated, rateSince(file)); numbers[L.key] = numbersOf(file, now); const b = own && own.leagues[L.key]; trust[L.key] = b ? { t: b.trust.t, d: b.trust.d } : F.TRUST[L.key]; if (!b) continue; open[L.key] = openOf(b);
     /* the ratings have to be nearer to the results than the last ten games were, in the full game and in the handicap */
     for (const m of ["ft", "hcp"]) if (!(b.since[m].loss[0] < b.since[m].loss[1])) throw new Error(L.name + ": the ratings are no longer nearer than the last ten games; nothing is stored"); told[L.key] = { games: b.judged, from: b.from, to: b.to, miss: Object.fromEntries(Object.entries(b.since).map(([m, x]) => [m, [x.miss[0], x.miss[1], x.miss[3]]])) };
   }
@@ -57,6 +59,6 @@ export async function runRatings(store = openStore(), now = Date.now(), WRITE = 
   console.log(own ? "Markets that play [open, picks on past games, share won, picks since July 2024, share won]: " + JSON.stringify(open) + ". Trust " + JSON.stringify(trust) + "." : "The past seasons have not been played again with this version yet: the app keeps the formula's own settings.");
   /* the table of the engine's own games (tools/own-job.mjs) goes with it, so the app asks for nothing more */
   const O = await beside("the table of the own games", () => store.json(SEASONS + "own.json.gz")), mine = O ? { at: O.at, games: O.games, play: O.play, all: O.all, money: O.money || null, now: O.now ? { n: O.now.n, games: O.now.games, called: O.now.called, won: O.now.won } : null } : null;
-  if (WRITE) { await store.save(SEASONS + "rated.json.gz", { v: 1, id: ID, at: now, games: rated }); await store.save(SEASONS + "next.json.gz", { v: 1, id: ID, at: now, trust, open: own ? open : null, numbers, games, past: own ? told : null, own: mine }); } console.log(WRITE ? "Stored for the learner and the app." : "Nothing was stored."); return { games, rated, trust, open, numbers };
+  if (WRITE) { await store.save(SEASONS + "rated.json.gz", { v: 1, id: ID, at: now, games: rated }); await store.save(SEASONS + "next.json.gz", { v: 1, id: ID, at: now, trust, open: own ? open : null, numbers, names, games, past: own ? told : null, own: mine }); } console.log(WRITE ? "Stored for the learner and the app." : "Nothing was stored."); return { games, rated, trust, open, numbers };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) runRatings().catch((e) => { console.log("::error::Ratings: " + ((e && e.stack) || e)); process.exit(1); });
