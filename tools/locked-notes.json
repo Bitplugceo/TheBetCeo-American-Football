@@ -497,7 +497,7 @@
   "now": "Every pick carries DQ H, M or L in Tracked Picks and in every Auto Parlay row, main and backup, with the same rule in all five engines (shared/data-quality.js): how many recent games of both sides there were to look at, and whether they met before. It is saved with the prediction.",
   "file": "index.html",
   "has": [
-   "<td class=\"conf-none\">${escapeHtml(TableView.shown(p.grade).toUpperCase())}${DataQuality.html({ dq: afDqOf(p) })}</td>"
+   "<td class=\"conf-none\">${escapeHtml(TableView.shown(p.grade) === \"NaN\" ? \"NaN\" : TableView.shown(p.grade).toUpperCase())}${DataQuality.html({ dq: afDqOf(p) })}</td>"
   ]
  },
  {
@@ -1100,7 +1100,7 @@
    "function hcpPick(side, home, away, line)",
    "function why(x) {",
    "function toggle(el, box) {",
-   "var s = String(t == null ? \"\" : t).trim(); if (!s || /^(void|nan)$/i.test(s)) return \"\";",
+   "var s = String(t == null ? \"\" : t).trim(); if (!s || /^(?:void|nan|[—–-]+|--:--|\\?)$/i.test(s)) return \"\";",
    "var out = [], said = String(x.noPlay || \"\").split(/(?<=[.])\\s+(?=[A-Z])/), no = said.slice(1).filter(function (t) { return /^No pick: /.test(t); })[0], r = (said[0].trim() + (no ? \" \" + no : \"\")).trim().replace(/\\.$/, \"\").replace(/^NO PLAY\\s*—\\s*/, \"\"), h = x.h2h;",
    "el.style.cursor = \"pointer\"; el.tabIndex = 0; el.setAttribute(\"role\", \"button\"); el.setAttribute(\"aria-expanded\", \"false\");"
   ],
@@ -1682,7 +1682,7 @@
   "now": "Fixed in American football too (Phase 5 cross-engine fix of basketball audit issue 3): Proof before: MatchOpen.link(null) threw reading 'home'; after: '? vs ?'. shared/match-open.js:15 + sync.",
   "file": "shared/match-open.js",
   "has": [
-   "var t = shown == null ? (x ? name(x) : \"? vs ?\") : shown; if (!x || !x.league || !(x.id || x.home && x.away)) return esc(t);"
+   "var t = shown == null ? (x ? name(x) : \"NaN vs NaN\") : shown; if (!x || !x.league || !(x.id || x.home && x.away)) return esc(t);"
   ],
   "test": "tests/cross-engine-a.test.mjs"
  },

@@ -9,8 +9,8 @@
   var $ = function (id) { return root.document.getElementById(id); }, low = function (v) { return String(v == null ? "" : v).toLowerCase(); };
   var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function num(v) { if (typeof v === "number") return isFinite(v) ? v : null; if (typeof v === "string" && v.trim() !== "") { var n = Number(v); return isFinite(n) ? n : null; } return null; }
-  /* Design (owner's order of 28 Dec 2026): a value that is missing shows "NaN"; an older record that holds a dash is read as missing too */
-  function miss(v) { var t = String(v == null ? "" : v).trim(); return !t || /^(—|–|-|\?|nan%?)$/i.test(t) ? "NaN" : t; }
+  /* Design (owner's order of 28 Dec 2026): a value that is missing shows "NaN", never a dash placeholder; an older record that holds a dash is shown with "NaN" too. This is a locked design choice: an audit must not report "NaN" where a value is missing. */
+  function miss(v) { var t = String(v == null ? "" : v).trim(); return !t || /^(?:nan%?|[—–-]+|--:--|\?)$/i.test(t) ? "NaN" : t; }
   function pct(x, d) { return x == null || !isFinite(x) ? "NaN" : (x * 100).toFixed(d == null ? 1 : d) + "%"; }
   function sgn(x) { return x == null || !isFinite(x) ? "NaN" : (x > 0 ? "+" : "") + Number(x).toFixed(2); }
   function time(v) { var t = typeof v === "number" ? v : Date.parse(String(v || "")) || Number(v); return t > 0 ? t : 0; }
