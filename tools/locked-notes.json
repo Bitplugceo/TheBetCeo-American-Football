@@ -647,10 +647,10 @@
   "n": 57,
   "title": "The meeting boxes count to ten",
   "was": "Up to ten meetings are read and used, but the label counted to five.",
-  "now": "The label of every meeting box counts to ten, as in basketball.",
+  "now": "The label of every meeting box counts to ten, as in basketball. Since the owner's order of 28 December 2026 a missing value here shows \"NaN\" (#1160).",
   "file": "index.html",
   "has": [
-   "<label id=\"useFTH2HLabel\" for=\"aFTH2H\">H2H Home Points <span class=\"last5-label-note\" data-count-for=\"aFTH2H\" data-required=\"10\">—</span></label>"
+   "<label id=\"useFTH2HLabel\" for=\"aFTH2H\">H2H Home Points <span class=\"last5-label-note\" data-count-for=\"aFTH2H\" data-required=\"10\">NaN</span></label>"
   ],
   "gone": [
    "data-required=\"5\""
@@ -1022,10 +1022,10 @@
   "n": 92,
   "title": "The copied slip shows the chance of the table",
   "was": "The copied text showed another percentage than the table.",
-  "now": "Both show the same win chance.",
+  "now": "Both show the same win chance. Since the owner's order of 28 December 2026 a missing value here shows \"NaN\" (#1160).",
   "file": "index.html",
   "has": [
-   "+ '<td class=\"apWin\">' + (fin(b.win) ? Math.round(Number(b.win) * 100) + '%' : '—') + '</td></tr>';"
+   "+ '<td class=\"apWin\">' + (fin(b.win) ? Math.round(Number(b.win) * 100) + '%' : 'NaN') + '</td></tr>';"
   ]
  },
  {
@@ -6653,10 +6653,10 @@
   "n": 605,
   "title": "Audit issue 1631: a win chance that is no number in the copied slip",
   "was": "The copied slip could show \"NaN%\". The table shows a dash.",
-  "now": "It shows a line, never NaN%. Football copies its slip in another way.",
+  "now": "It shows \"NaN\", never NaN%. Football copies its slip in another way. Since the owner's order of 28 December 2026 a missing value here shows \"NaN\" (#1160).",
   "file": "index.html",
   "has": [
-   "(fin(b.win) ? Math.round(Number(b.win) * 100) + \"%\" : \"—\")"
+   "(fin(b.win) ? Math.round(Number(b.win) * 100) + \"%\" : \"NaN\")"
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -9140,10 +9140,10 @@
   "n": 831,
   "title": "Audit issue 1810: why",
   "was": "I dropped the guard for a strange grade and the test stayed green (15 of 15).",
-  "now": "The test sees it now: why.",
+  "now": "The test sees it now: why. Since the owner's order of 28 December 2026 a missing value here shows \"NaN\" (#1160).",
   "file": "tests/table-view.test.mjs",
   "has": [
-   "#1810 why: a grade nobody knows is a dash, no chance is no chance"
+   "#1810 why: a grade nobody knows is NaN, no chance is no chance"
   ],
   "test": "tests/table-view.test.mjs"
  },
@@ -12746,12 +12746,23 @@
  },
  {
   "n": 1159,
-  "title": "No cell shows the word \"NaN\"",
-  "was": "Beside NO PLAY stood the word \"NaN\".",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.",
+  "title": "A cell without a value shows \"NaN\"",
+  "was": "Beside NO PLAY stood a dash where the grade was missing, and older records that held the word \"NaN\" were shown with a dash too (the order of 27 December 2026).",
+  "now": "Owner's order of 28 December 2026: \"NaN\" everywhere a value is missing, amending this note. A cell without a value shows \"NaN\". An older record that holds a dash, or the word itself, is shown as \"NaN\" too, and both forms are still read as missing wherever the page checks for a missing value.",
   "file": "shared/table-view.js",
   "has": [
-   "var NONE = \"—\""
+   "var NONE = \"NaN\""
+  ],
+  "test": "tests/table-view.test.mjs"
+ },
+ {
+  "n": 1160,
+  "title": "\"NaN\" everywhere a value is missing",
+  "was": "Missing values in the Edge Lab and on the page showed a dash, an en dash or a question mark, each place in its own way.",
+  "now": "Owner's order of 28 December 2026: \"NaN\" everywhere a value is missing. The table view, the Edge Lab and the page itself show \"NaN\" for a missing number, grade, league, team, line, time or result. Older records that hold a dash are still read as missing, so both forms count as no value; words that explain a state (NO PLAY, VOID, not yet available) and the empty score a settled pick carries inside stay as they are.",
+  "file": "shared/edge-lab.js",
+  "has": [
+   "function pct(x, d) { return x == null || !isFinite(x) ? \"NaN\""
   ],
   "test": "tests/table-view.test.mjs"
  }

@@ -286,7 +286,7 @@ Where: `index.html`
 
 **#57 The meeting boxes count to ten**  
 Before: Up to ten meetings are read and used, but the label counted to five.  
-Now: The label of every meeting box counts to ten, as in basketball.  
+Now: The label of every meeting box counts to ten, as in basketball. Since the owner's order of 28 December 2026 a missing value here shows "NaN" (#1160).  
 Where: `index.html`
 
 **#58 No code of other sports in the notifications**  
@@ -461,7 +461,7 @@ Where: `index.html`
 
 **#92 The copied slip shows the chance of the table**  
 Before: The copied text showed another percentage than the table.  
-Now: Both show the same win chance.  
+Now: Both show the same win chance. Since the owner's order of 28 December 2026 a missing value here shows "NaN" (#1160).  
 Where: `index.html`
 
 **#93 A league that does not load is told**  
@@ -3026,7 +3026,7 @@ Where: `index.html`
 
 **#605 Audit issue 1631: a win chance that is no number in the copied slip**  
 Before: The copied slip could show "NaN%". The table shows a dash.  
-Now: It shows a line, never NaN%. Football copies its slip in another way.  
+Now: It shows "NaN", never NaN%. Football copies its slip in another way. Since the owner's order of 28 December 2026 a missing value here shows "NaN" (#1160).  
 Where: `index.html`
 
 **#606 Audit issue 1632: a pick without a day**  
@@ -4156,7 +4156,7 @@ Where: `tests/table-view.test.mjs`
 
 **#831 Audit issue 1810: why**  
 Before: I dropped the guard for a strange grade and the test stayed green (15 of 15).  
-Now: The test sees it now: why.  
+Now: The test sees it now: why. Since the owner's order of 28 December 2026 a missing value here shows "NaN" (#1160).  
 Where: `tests/table-view.test.mjs`
 
 **#832 Audit issue 1811: level is less than a twentieth**  
@@ -5794,7 +5794,12 @@ Before: The boxes held scores only: not against whom, when, that overtime was le
 Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).  
 Where: `index.html`
 
-**#1159 No cell shows the word "NaN"**  
-Before: Beside NO PLAY stood the word "NaN".  
-Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.  
+**#1159 A cell without a value shows "NaN"**  
+Before: Beside NO PLAY stood a dash where the grade was missing, and older records that held the word "NaN" were shown with a dash too (the order of 27 December 2026).  
+Now: Owner's order of 28 December 2026: "NaN" everywhere a value is missing, amending this note. A cell without a value shows "NaN". An older record that holds a dash, or the word itself, is shown as "NaN" too, and both forms are still read as missing wherever the page checks for a missing value.  
 Where: `shared/table-view.js`
+
+**#1160 "NaN" everywhere a value is missing**  
+Before: Missing values in the Edge Lab and on the page showed a dash, an en dash or a question mark, each place in its own way.  
+Now: Owner's order of 28 December 2026: "NaN" everywhere a value is missing. The table view, the Edge Lab and the page itself show "NaN" for a missing number, grade, league, team, line, time or result. Older records that hold a dash are still read as missing, so both forms count as no value; words that explain a state (NO PLAY, VOID, not yet available) and the empty score a settled pick carries inside stay as they are.  
+Where: `shared/edge-lab.js`
