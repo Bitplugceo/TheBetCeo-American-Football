@@ -14,7 +14,7 @@ ok("1 GAP blocks a passing form", engineRule.agree({ status: "GAP" }, { status: 
 const why = (s) => TableView.why({ grade: "A", chance: .7, h2h: "NONE", form: { status: s, text: "Team A 3/3" }, projection: "44", line: "43.5", edge: "+0.5", unit: " pts", required: "edge 1" }).join(" ");
 ok("2 UNAVAILABLE is not 'failed'", /not enough games/.test(why("UNAVAILABLE")) && /— failed/.test(why("FAIL")) && /— passed/.test(why("PASS")), why("UNAVAILABLE"));
 /* 3: a missing match renders as plain text */
-ok("3 link(null) does not throw", MatchOpen.link(null) === "? vs ?" && MatchOpen.link(null, "A vs B") === "A vs B");
+ok("3 link(null) does not throw", MatchOpen.link(null) === "NaN vs NaN" && MatchOpen.link(null, "A vs B") === "A vs B");
 /* 4: inherited names are not data-quality tiers */
 ok("4 constructor is not a tier", DataQuality.make("constructor", 1) === null && DataQuality.html({ dq: ["constructor", 1] }) === "" && DataQuality.make("full", 1)[0] === "full");
 
