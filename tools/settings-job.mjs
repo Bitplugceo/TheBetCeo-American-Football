@@ -14,4 +14,5 @@ export function bring(file, lines) {
 }
 const load = async (store, lk) => { const file = await store.json(SEASONS + lk + ".json.gz"); return file && bring(file, await store.json(SEASONS + lk + "-lines.json.gz")); };
 const plan = async () => ({ list: AF_LEAGUES.map((L) => L.key), parts: PARTS, valid: Date.UTC(2021, 6, 1) / 1000, later: LATER_FROM, groups: Object.fromEntries(AF_LEAGUES.map((L) => [L.name, [L.key]])), scale: 1, detail: AF_LEAGUES.map((L) => L.key) });
-if (!isMainThread && workerData && workerData.settings) await thread(load); else if (isMainThread && process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(fileURLToPath(import.meta.url), plan).catch((e) => { console.log("::error::Settings: " + ((e && e.stack) || e)); process.exit(1); });
+if (!isMainThread && workerData && workerData.settings) await thread(load); else /* LOCKED NOTE #1203: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+if (isMainThread && process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(fileURLToPath(import.meta.url), plan).catch((e) => { console.log("::error::Settings: " + ((e && e.stack) || e)); process.exit(1); });

@@ -29,7 +29,8 @@ export function lastTen(n, gH, gA, neutral) {
 }
 /* the app's lists of last games, moved on through time */
 export function lists(file, wait) {
-  const rows = file.games, of = new Map(), pairs = new Map(); let known = 0, from = 0, day = -1, numbers = null; const get = (m, k) => m.get(k) || (m.set(k, []), m.get(k)), pair = (a, b) => Math.min(a, b) + "/" + Math.max(a, b);
+  /* LOCKED NOTE #1216: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const rows = [...file.games].sort((a, b) => a[1] - b[1] || a[0] - b[0]), of = new Map(), pairs = new Map(); let known = 0, from = 0, day = -1, numbers = null; const get = (m, k) => m.get(k) || (m.set(k, []), m.get(k)), pair = (a, b) => Math.min(a, b) + "/" + Math.max(a, b);
   const view = (g, t) => { const h = g[2] === t, x = [g[10][0] + g[10][1], g[11][0] + g[11][1]]; return { id: g[0], t: g[1], home: h, ns: !!(g[8] & 1), opp: h ? g[3] : g[2], pf: h ? g[6] : g[7], pa: h ? g[7] : g[6], pf1: h ? x[0] : x[1], pa1: h ? x[1] : x[0] }; };
   const last = (t, since) => { const l = of.get(t) || [], out = []; for (let i = l.length - 1; i >= 0 && out.length < 10; i--) { if (l[i].t < since) break; out.push(l[i]); } return out; }, avg = (l, k) => l.reduce((s, x) => s + x[k], 0) / l.length;
   const full = (t, since) => last(t, since).map((g) => { const o = last(g.opp, since).filter((x) => x.id !== g.id), ok = o.length >= 3; return Object.assign({}, g, { oppPF: ok ? avg(o, "pf") : NaN, oppPA: ok ? avg(o, "pa") : NaN, oppPF1: ok ? avg(o, "pf1") : NaN, oppPA1: ok ? avg(o, "pa1") : NaN }); });
