@@ -1,4 +1,5 @@
 /* LOCKED NOTES: LOCKED NOTE #1220 (LOCKED #1220), LOCKED NOTE #1221 (LOCKED #1221), LOCKED NOTE #1222 (LOCKED #1222), LOCKED NOTE #1223 (LOCKED #1223), LOCKED NOTE #1224 (LOCKED #1224), LOCKED NOTE #1225 (LOCKED #1225), LOCKED NOTE #1226 (LOCKED #1226), LOCKED NOTE #1227 (LOCKED #1227), LOCKED NOTE #1228 (LOCKED #1228), LOCKED NOTE #1229 (LOCKED #1229), LOCKED NOTE #1230 (LOCKED #1230) */
+/* LOCKED NOTE #1233 (LOCKED #1233) */
 /* The checks for the owner's order of 29 December 2026. Each one runs the engine's own code on made-up data; nothing is fetched. */
 import fs from "node:fs";
 const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), page = file("index.html");
@@ -47,4 +48,6 @@ await group("LOCKED #1228: a wide range is a line", async () => { let v = ""; co
 same("LOCKED #1229 stands as the owner chose it", file("index.html").split("freshCfg() { return { legs: 8,").length > 1, true);
 await group("issue 165", async () => { const C = await import("../tools/players-core.mjs"), { looksOf } = await import("../tools/players-job.mjs"); same("only new games make a new look", [looksOf(undefined, 5), looksOf({ n: 5, k: 3 }, 5), looksOf({ n: 5, k: 3 }, 6), looksOf({}, 6)], [{ n: 5, k: 1 }, { n: 5, k: 3 }, { n: 6, k: 4 }, { n: 6, k: 1 }]); same("and the limit rises with them", /const bar = 2 \+ Math\.log10\(Math\.max\(1, looks\)\);/.test(C.judge.toString()), true); });
 /* CHECKS */
+await group("the lines of all open picks", async () => { const { createRequire } = await import("node:module"), W = createRequire(import.meta.url)("../shared/line-watch.js"), on = [], P = (step) => W.page({ picks: () => [{ id: 1 }, { id: 2 }], open: step, move: () => {}, hold: (v) => on.push(v), quiet: () => false, start: () => 0, off: () => false, ids: () => [], market: () => "ft", side: () => "over", line: () => 1, at: () => 0, steps: () => [1], newest: () => null, now: () => null, drop: () => {}, save: () => {} });
+  P(() => false).follow(); same("the page may weigh its lists once for all picks", on, [true, false]); on.length = 0; let threw = false; try { P(() => { throw new Error("x"); }).follow(); } catch (_e) { threw = true; } same("and never keeps them after a fault", [threw, on], [true, [true, false]]); });
 console.log("the order of 29 December: " + good + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

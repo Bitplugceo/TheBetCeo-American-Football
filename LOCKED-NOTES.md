@@ -6163,3 +6163,8 @@ Where: `worker/engine-lock.js`
 Before: A phone that held any saved unlock, also a made-up one, opened the app at once, also without the server. Somebody with the open phone in the hand could see what is saved on it. On a server without a PIN the page opened by itself.  
 Now: At each start the PIN screen stands over the app with "Checking your unlock…" until the server has said yes, usually well under a second. While the server can not be reached the app stays shut, the unlock is kept, and it is asked again by itself (after 3, 6, 12, 24, then every 30 seconds, and as soon as the phone is online). An unlock from another tab is asked for too. A server without a PIN opens nothing. The owner knows and accepts that the app does not open while the server is down. All six engines the same.  
 Where: `tools/engine-lock.client.js`
+
+**#1233 The round over all open picks can weigh the predictions once**  
+Before: The shared file asked the page's lists again for each open pick.  
+Now: The page can keep its lists for the round (hold in shared/line-watch.js, the same text in five engines); they are let go after it, also after a fault. Basketball uses it. The other cures of 29 December 2026 against a slow app (saving, joining and learning in short pieces) belong to basketball and ice hockey: this engine does not have that heavy work and had no frozen picture when it was measured.  
+Where: `shared/line-watch.js`
