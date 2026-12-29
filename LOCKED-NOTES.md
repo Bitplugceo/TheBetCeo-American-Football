@@ -6144,9 +6144,9 @@ Before: A line typed as a range, such as 34.5-54.5, was thrown away without a wo
 Now: Owner's order of 29 December 2026: a range, however wide, is no reason for NO PLAY. The middle of it is the line, and the projection and the needed edge decide. The bookmakers' own lines come in as one number, so this is about typed lines only.  
 Where: `index.html`
 
-**#1229 Design choice of the owner: a slip starts with eight legs and shows no price**  
+**#1229 Not decided by the owner, left as it is: a slip starts with eight legs and shows no price**  
 Before: Reviews wanted fewer legs at the start, and the joint chance, price and return on the slip.  
-Now: The owner read this in full on 29 December 2026 and ordered no change. Eight legs stay the start, the owner can choose any number, and no price is shown.  
+Now: It stood in the list the owner got on 29 December 2026. The owner's order did not name it, so nothing was changed; the owner has not decided on it and still can. Eight legs stay the start, the owner can choose any number, and no price is shown.  
 Where: `index.html`
 
 **#1230 Basketball round 2 issue 756: the proof of the absences counts its looks**  
