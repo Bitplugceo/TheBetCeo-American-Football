@@ -6148,3 +6148,8 @@ Where: `index.html`
 Before: Reviews wanted fewer legs at the start, and the joint chance, price and return on the slip.  
 Now: The owner read this in full on 29 December 2026 and ordered no change. Eight legs stay the start, the owner can choose any number, and no price is shown.  
 Where: `index.html`
+
+**#1230 Basketball round 2 issue 756: the proof of the absences counts its looks**  
+Before: The proof was looked at again after every new game with the same limit of two standard errors. With 120 looks luck alone passes it 11 times in 100.  
+Now: The limit rises with the number of looks: luck passes it 2 to 3 times in 100. Nothing was proven yet, so no number of today changes.  
+Where: `tools/players-core.mjs`
