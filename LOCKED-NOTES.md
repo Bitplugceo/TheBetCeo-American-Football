@@ -6093,3 +6093,8 @@ Where: `index.html`
 Before: White on those colours was too weak to read well.  
 Now: The greens and the orange behind white words are darker; their meaning is the same.  
 Where: `index.html`
+
+**#1219 The hourly robots may read the server's answers**  
+Before: Since only the engines' own pages may read them, the hourly robots, which open the page on their own machine (127.0.0.1), were shut out and could predict nothing.  
+Now: A page on 127.0.0.1 counts as our own; every other page stays shut out.  
+Where: `worker/af-worker.js`
