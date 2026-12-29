@@ -29,7 +29,7 @@ export function leagueOf(t, ev) {
 }
 
 /* Design: lines only. SportyBet's side prices are read once, here, to mark the most balanced line of each market as the
-   main one (favourite 1), and are then dropped: nothing after this point holds a price */
+   main one (favourite 1), and go on only as `paid`, for the engine: no page shows them */
 export function linesOnly(markets) {
   const best = {}, own = {}, P = (o) => Number(o && o.odds);
   /* SportyBet marks its main line itself: that mark stays. Only a market without one gets it from the two prices. */
@@ -41,7 +41,7 @@ export function linesOnly(markets) {
   return markets.map((m, i) => {
     /* LOCKED NOTE #23: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const k = String(m && m.id), o = Object.assign({}, m); if (best[k] && !own[k]) o.favourite = best[k].i === i ? 1 : 0;
-    if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.odds; delete y.probability; return y; });
+    if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.odds; delete y.probability; if (P(x) > 1 && Number(x.isActive) === 1) y.paid = P(x); return y; });
     return o;
   });
 }

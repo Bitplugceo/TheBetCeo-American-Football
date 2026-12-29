@@ -62,6 +62,7 @@ jobs:
           node tests/app-light-open.test.mjs || bad="$bad app-light-open.test.mjs"
           node tests/list-fixes.test.mjs || bad="$bad list-fixes.test.mjs"
           node tests/round2.test.mjs || bad="$bad round2.test.mjs"
+          node tests/order2.test.mjs || bad="$bad order2.test.mjs"
           node tests/season-store.test.mjs || bad="$bad season-store.test.mjs"
           node tests/settings.test.mjs || bad="$bad settings.test.mjs"
           node tests/meetings-rule.test.mjs || bad="$bad meetings-rule.test.mjs"

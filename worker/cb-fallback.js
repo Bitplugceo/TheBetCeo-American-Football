@@ -51,6 +51,8 @@ const kv = (s) => { const o = {}, per = []; String(s || "").split("&").forEach((
 const num = (v) => { if (v == null || (typeof v === "string" && !v.trim())) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
 const fmt = (x) => String(Number(x) + 0);
 const open = (s) => !!s && s.status === "SELECTION_ENABLED";
+/* the price of an open side, for the engine only */
+const paidOf = (s) => (open(s) && Number(s.price) > 1 ? { paid: Number(s.price) } : {});
 const imbalance = (a, b) => (open(a) && open(b) && Number(a.price) > 1 && Number(b.price) > 1 ? Math.abs(1 / Number(a.price) - 1 / Number(b.price)) : null);
 
 /* a time in the future says nothing about the age: what carries it is read again (a minute is left for clocks that differ) */
@@ -140,13 +142,13 @@ export function sbMarketsFromCloudbet(ev, swapped, names) {
           if (!g.h || !g.a) return;
           const hcp = swapped ? -x + 0 : x, sbHome = swapped ? g.a : g.h, sbAway = swapped ? g.h : g.a, ph = open(sbHome), pa = open(sbAway);
           out.push({ id: sbId, specifier: "hcp=" + fmt(hcp), desc: cfg.desc() + " " + fmt(hcp), name: cfg.desc(), status: ph && pa ? 0 : 2, favourite: fav, src: "cloudbet",
-            outcomes: [{ id: "1714", isActive: ph ? 1 : 0, desc: "Home (" + (hcp > 0 ? "+" : "") + fmt(hcp) + ")" }, { id: "1715", isActive: pa ? 1 : 0, desc: "Away (" + (-hcp > 0 ? "+" : "") + fmt(-hcp) + ")" }] });
+            outcomes: [{ id: "1714", isActive: ph ? 1 : 0, desc: "Home (" + (hcp > 0 ? "+" : "") + fmt(hcp) + ")", ...paidOf(sbHome) }, { id: "1715", isActive: pa ? 1 : 0, desc: "Away (" + (-hcp > 0 ? "+" : "") + fmt(-hcp) + ")", ...paidOf(sbAway) }] });
           return;
         }
         if (!g.o || !g.u || !(x > 0)) return;
         const po = open(g.o), pu = open(g.u), d = cfg.desc(teamName);
         out.push({ id: sbId, specifier: "total=" + key, desc: d + " " + key, name: d, status: po && pu ? 0 : 2, favourite: fav, src: "cloudbet",
-          outcomes: [{ id: "12", isActive: po ? 1 : 0, desc: "Over " + key }, { id: "13", isActive: pu ? 1 : 0, desc: "Under " + key }] });
+          outcomes: [{ id: "12", isActive: po ? 1 : 0, desc: "Over " + key, ...paidOf(g.o) }, { id: "13", isActive: pu ? 1 : 0, desc: "Under " + key, ...paidOf(g.u) }] });
       });
     });
   });
