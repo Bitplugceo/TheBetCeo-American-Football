@@ -1,3 +1,4 @@
+import "./no-pin-open.mjs";
 /* Book on SportyBet and booking-code lookup on the American football worker (worker/book.js): one request each through the
    gate's booking lane, as the engine that the gate knows as "tt" when no name is given. Run: node tests/book.test.mjs */
 globalThis.__TN_GATE_GAP_MS = 0;

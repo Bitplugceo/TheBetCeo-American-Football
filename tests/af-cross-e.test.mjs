@@ -1,3 +1,4 @@
+import "./no-pin-open.mjs";
 /* Cross-engine fixes (basketball audit issues 201-243) that stand in American football too, plus the ones already guarded here. Made-up data only, no network. */
 /* Phase 5 locked notes guarded by this file (audit issue 193): LOCKED NOTE #223, LOCKED NOTE #224, LOCKED NOTE #225, LOCKED NOTE #226, LOCKED NOTE #227, LOCKED NOTE #228, LOCKED NOTE #229, LOCKED NOTE #230, LOCKED NOTE #231, LOCKED NOTE #232, LOCKED NOTE #233, LOCKED NOTE #234 — the checks below named by audit issue are their behaviour tests. */
 import fs from "fs"; import os from "os"; import path from "path"; import { execFileSync } from "child_process"; import { createRequire } from "module";

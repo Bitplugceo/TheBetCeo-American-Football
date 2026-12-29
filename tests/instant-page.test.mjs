@@ -23,7 +23,7 @@ const json = (r, b, status = 200) => r.fulfill({ status, contentType: "applicati
 await page.route("**/*", async (r) => {
   const u = r.request().url(); if (u.startsWith("file:")) return r.continue();
   const p = new URL(u).pathname; calls.push(p);
-  if (p.includes("/lock/v1/")) return json(r, { ok: true, locked: false });
+  if (p.includes("/lock/v1/")) return json(r, { ok: true, configured: true, valid: true });
   if (/\/list$/.test(p)) return json(r, { bizCode: 10000, data: [{ id: "", key: "nfl", name: "NFL", categoryName: "USA", at: Date.now(), events: [event] }] });
   if (p === "/af/ratings") { if (slow) await new Promise((s) => setTimeout(s, slow)); return r.fulfill({ status: 200, contentType: "application/gzip", headers: { "access-control-allow-origin": "*" }, body: ratings }); }
   if (p === "/af/history") { if (slow) await new Promise((s) => setTimeout(s, slow)); return json(r, { ok: true, home: games(27, 19), away: games(18, 24), opponents: {}, numbers: { n: 200, first: Date.now() - 100 * DAY, last: Date.now() - DAY, avgTotal: 44, sdTotal: 13.5, avgH1: 21.5, sdH1: 9.5, avgTeam: 22, sdTeam: 9.5, avgTeamH1: 10.75, sdTeamH1: 6.5, sdMargin: 13.5, sdMarginH1: 9, homeEdge: 2, homeEdgeH1: 1 } }); }

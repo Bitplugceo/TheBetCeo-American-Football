@@ -2011,7 +2011,7 @@ Where: `worker/store.js`
 
 **#402 Audit issue 2040: unlocked in another tab**  
 Before: True and still live, but small: when you unlock the engine in one tab, another tab that stands on the PIN screen stays there until you load it again. Their text only says how to test it.  
-Now: A tab that stands on the PIN screen opens too.  
+Now: A tab that stands on the PIN screen opens too. Since the owner's order of 29 December 2026 (#1232) it asks the server first.  
 Where: `tools/engine-lock.client.js`
 
 **#403 Audit issue 2089: the bounds a league is judged on**  
@@ -3046,7 +3046,7 @@ Where: `shared/edge-lab.js`
 
 **#609 Audit issue 1646: a PIN that is set while the app stands open**  
 Before: If you switch the PIN on for the first time while the app is open, the open page does not ask for it.  
-Now: The app asks for it at the next request.  
+Now: The app asks for it at the next request. Since the owner's order of 29 December 2026 (#1232) a page never stands open without an unlock.  
 Where: `tools/engine-lock.client.js`
 
 **#610 Audit issue 1643: a list of locked notes that is no list, or names a file outside**  
@@ -3301,7 +3301,7 @@ Where: `tools/engine-lock.client.js`
 
 **#660 Audit issue 2291: an error page that says there is no PIN**  
 Before: True in the code, but harmless: every answer that says "not locked" opens the screen, whatever the HTTP number. The data stay closed, because the server checks each request by itself.  
-Now: Only a good answer opens the engine without a PIN.  
+Now: Since the owner's order of 29 December 2026 (#1232) no answer opens the engine without a PIN; the page says that none is saved.  
 Where: `tools/engine-lock.client.js`
 
 **#661 Audit issue 2293: an unlock on a phone with a wrong clock**  
@@ -6144,12 +6144,22 @@ Before: A line typed as a range, such as 34.5-54.5, was thrown away without a wo
 Now: Owner's order of 29 December 2026: a range, however wide, is no reason for NO PLAY. The middle of it is the line, and the projection and the needed edge decide. The bookmakers' own lines come in as one number, so this is about typed lines only.  
 Where: `index.html`
 
-**#1229 Not decided by the owner, left as it is: a slip starts with eight legs and shows no price**  
+**#1229 Decided by the owner: a slip starts with eight legs and shows no price**  
 Before: Reviews wanted fewer legs at the start, and the joint chance, price and return on the slip.  
-Now: It stood in the list the owner got on 29 December 2026. The owner's order did not name it, so nothing was changed; the owner has not decided on it and still can. Eight legs stay the start, the owner can choose any number, and no price is shown.  
+Now: The owner decided it on 29 December 2026: eight legs stay the start (yes to keep eight), and no joint chance, price or return is shown (no). The owner can still choose any number of legs.  
 Where: `index.html`
 
 **#1230 Basketball round 2 issue 756: the proof of the absences counts its looks**  
 Before: The proof was looked at again after every new game with the same limit of two standard errors. With 120 looks luck alone passes it 11 times in 100.  
 Now: The limit rises with the number of looks: luck passes it 2 to 3 times in 100. Nothing was proven yet, so no number of today changes.  
 Where: `tools/players-core.mjs`
+
+**#1231 Owner's order of 29 December 2026: a server without a PIN locks itself**  
+Before: When the PIN was taken off the server, every question about data was answered to anybody.  
+Now: Without a PIN nothing is answered but the lock's own two questions and the sign of life. No PIN and no made-up unlock opens it. All six engines the same. The tests of other parts run a server without a PIN; they set a mark inside their own process, which no setting, address or request can do, and which never opens a server that has a PIN.  
+Where: `worker/engine-lock.js`
+
+**#1232 Owner's order of 29 December 2026: the app opens only when the server has said that the unlock counts**  
+Before: A phone that held any saved unlock, also a made-up one, opened the app at once, also without the server. Somebody with the open phone in the hand could see what is saved on it. On a server without a PIN the page opened by itself.  
+Now: At each start the PIN screen stands over the app with "Checking your unlock…" until the server has said yes, usually well under a second. While the server can not be reached the app stays shut, the unlock is kept, and it is asked again by itself (after 3, 6, 12, 24, then every 30 seconds, and as soon as the phone is online). An unlock from another tab is asked for too. A server without a PIN opens nothing. The owner knows and accepts that the app does not open while the server is down. All six engines the same.  
+Where: `tools/engine-lock.client.js`

@@ -1,3 +1,4 @@
+import { serverSaysUnlocked } from "./page-unlocked.mjs";
 /* LOCKED NOTE #816 (LOCKED #816): issue 825, LOCKED NOTE #817 (LOCKED #817): issue 826, LOCKED NOTE #819 (LOCKED #819): issue 958, LOCKED NOTE #821 (LOCKED #821): issue 1314, LOCKED NOTE #826 (LOCKED #826): issue 1493, LOCKED NOTE #827 (LOCKED #827): issue 1494, LOCKED NOTE #828 (LOCKED #828): issue 1495, LOCKED NOTE #833 (LOCKED #833): issue 1816, LOCKED NOTE #834 (LOCKED #834): issue 1817, LOCKED NOTE #839 (LOCKED #839): issue 1920, LOCKED NOTE #840 (LOCKED #840): issue 1921. Fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #1019 (LOCKED #1019): issue 262. Fixed for good, see LOCKED-NOTES.md. */
 /* Windows and buttons of the page: one booking at a time, a refresh that fails says so, every window keeps its place, both days can be tapped, CUSTOM has room. Made-up data, nothing leaves the
@@ -6,6 +7,7 @@ import { createRequire } from "node:module"; import fs from "node:fs"; const { c
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " — " + JSON.stringify(x))); } };
 const file = new URL("../index.html", import.meta.url), browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 393, height: 800 }, hasTouch: true, isMobile: true }), said = [], errs = []; page.on("pageerror", (e) => errs.push(String(e)));
 page.on("dialog", (d) => { said.push(d.message()); d.accept().catch(() => {}); });
+await page.addInitScript(serverSaysUnlocked, true);
 await page.route("**/*", (r) => { const u = r.request().url(); if (u.startsWith("file:")) return r.continue(); return u.includes("/lock/v1/") ? r.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "application/json", body: '{"ok":true,"configured":false,"locked":false}' }) : r.abort(); });
 await page.goto(file.href); await page.waitForFunction(() => window.__v4Fullscreen && (window.BBAutoParlay || window.TTAutoParlay || window.IHAutoParlay)); await page.waitForTimeout(1500); await page.evaluate(() => { const o = document.getElementById("engineLockOverlay"); if (o) o.remove(); window.__v4Fullscreen.check(); });
 let r = await page.evaluate(async () => {

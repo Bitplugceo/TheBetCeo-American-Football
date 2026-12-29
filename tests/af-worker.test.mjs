@@ -1,3 +1,4 @@
+import "./no-pin-open.mjs";
 /* AF-ENGINE-V1: the American football worker core (worker/espn.js + worker/legacy.js) without any network.
    ESPN answers: the real NFL scoreboard of 14 Dec 2026 (tests/fixtures/espn-nfl-20261214.json) plus rows built from it.
    SportyBet answer: the factsCenter pcUpcomingEvents shape the basketball and table tennis workers read every day
