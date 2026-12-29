@@ -1,4 +1,4 @@
-/* LOCKED NOTES: LOCKED NOTE #1220 (LOCKED #1220), LOCKED NOTE #1221 (LOCKED #1221), LOCKED NOTE #1222 (LOCKED #1222), LOCKED NOTE #1223 (LOCKED #1223), LOCKED NOTE #1224 (LOCKED #1224), LOCKED NOTE #1225 (LOCKED #1225), LOCKED NOTE #1226 (LOCKED #1226), LOCKED NOTE #1227 (LOCKED #1227), LOCKED NOTE #1228 (LOCKED #1228) */
+/* LOCKED NOTES: LOCKED NOTE #1220 (LOCKED #1220), LOCKED NOTE #1221 (LOCKED #1221), LOCKED NOTE #1222 (LOCKED #1222), LOCKED NOTE #1223 (LOCKED #1223), LOCKED NOTE #1224 (LOCKED #1224), LOCKED NOTE #1225 (LOCKED #1225), LOCKED NOTE #1226 (LOCKED #1226), LOCKED NOTE #1227 (LOCKED #1227), LOCKED NOTE #1228 (LOCKED #1228), LOCKED NOTE #1229 (LOCKED #1229) */
 /* The checks for the owner's order of 29 December 2026. Each one runs the engine's own code on made-up data; nothing is fetched. */
 import fs from "node:fs";
 const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), page = file("index.html");
@@ -44,5 +44,6 @@ await group("the price on the page, American football", async () => { const { cr
   const F = await import("../worker/learn.js"); same("the saved prediction carries it", [F.cleanFinal({ line: 44.5, paid: 1.85 }).paid, "paid" in F.cleanFinal({ line: 44.5 }), "paid" in F.cleanFinal({ line: 44.5, paid: "x" })], [1.85, false, false]); void C; void R; });
 await group("LOCKED #1228: a wide range is a line", async () => { let v = ""; const F = new Function("document", "AF_LINE_IDS", "afIsHcp", "NaNv", cut("afReadLine", page) + ";return afReadLine;")({ getElementById: () => ({ value: v }) }, { ft: ["x"], hcp: ["y"] }, (m) => m === "hcp", NaN), go = (x, m) => { v = x; return F(m || "ft"); };
   same("the middle is the line", ["34.5-54.5", "54.5 \u2013 34.5", "44.5-45", "44.5", "abc", "0-5"].map((x) => { const n = go(x); return Number.isNaN(n) ? "none" : n; }), [44.5, 44.5, 45, 44.5, "none", "none"]); same("a handicap is a plain number", [go("-3.5", "hcp"), Number.isNaN(go("1-2", "hcp"))], [3.5, true]); });
+same("LOCKED #1229 stands as the owner chose it", file("index.html").split("freshCfg() { return { legs: 8,").length > 1, true);
 /* CHECKS */
 console.log("the order of 29 December: " + good + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);
