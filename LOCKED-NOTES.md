@@ -5791,7 +5791,7 @@ Where: `index.html`
 
 **#1158 The list "Games used" under the boxes**  
 Before: The boxes held scores only: not against whom, when, that overtime was left out, or which meetings were left out and why.  
-Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).  
+Now: The list was taken off the page again by the owner's order of 29 December 2026 (#1220). The function still gathers the games for the engine.  
 Where: `index.html`
 
 **#1159 A cell without a value shows "NaN"**  
@@ -5846,7 +5846,7 @@ Where: `index.html`
 
 **#1169 Basketball round 2, issue 865: The hidden screens of the siren are written on the page**  
 Before: Only a mouse could see that two taps open more.  
-Now: A small line under the title says it.  
+Now: The line was taken away again by the owner's order of 29 December 2026 (#1221).  
 Where: `index.html`
 
 **#1170 Basketball round 2, issue 908: A market without a win has an empty bar**  
@@ -6098,3 +6098,18 @@ Where: `index.html`
 Before: Since only the engines' own pages may read them, the hourly robots, which open the page on their own machine (127.0.0.1), were shut out and could predict nothing.  
 Now: A page on 127.0.0.1 counts as our own; every other page stays shut out.  
 Where: `worker/af-worker.js`
+
+**#1220 Design choice of the owner: no list "Games used" on the page**  
+Before: The list of the games behind the numbers stood under the boxes.  
+Now: It is not shown in any engine. The engine still knows the games: the rest days, the count beside a box and the test "has a team played since" work as before.  
+Where: `shared/games-used.js`
+
+**#1221 Design choice of the owner: no line about the siren under "Tracked Picks"**  
+Before: A small line said what one, two and three taps on the siren do.  
+Now: The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.  
+Where: `index.html`
+
+**#1222 A prediction run that was shut out and predicted nothing ends red on GitHub**  
+Before: Basketball's robot was shut out by its own server for hours, predicted nothing and still showed a green mark.  
+Now: When at least half of its questions to the engine's own server are refused or lost and no game gets a usable prediction, the run ends as failed and says why. A quiet day stays green.  
+Where: `tools/run-end.js`
