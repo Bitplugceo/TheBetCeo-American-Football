@@ -6118,3 +6118,8 @@ Where: `tools/run-end.js`
 Before: One page of lines was asked for every 30 minutes for all pages together, so a line could be hours old, and after refusals the wait grew to four hours.  
 Now: One page is asked for every ten minutes, so every page is new within 30 minutes to an hour; after refusals the wait is 30 minutes at most.  
 Where: `worker/gate.js`
+
+**#1224 The recent form counts games of this season and the last one, nothing older**  
+Before: The last ten games were filled up from any older season.  
+Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.  
+Where: `index.html`
