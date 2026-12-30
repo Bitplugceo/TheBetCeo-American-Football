@@ -272,7 +272,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 160 | `.github/workflows/backtest.yml` | 84 |  | 122, 124, 125, 130, 132, 137, 139, 142, 146, 148 | open |
 | 161 | `.github/workflows/brain.yml` | 38 |  | 123, 124 | open |
 | 162 | `.github/workflows/clock.yml` | 83 |  | 123, 124, 126, 132, 142 | open |
-| 163 | `.github/workflows/deploy-af-worker.yml` | 135 |  | 124 | open |
+| 163 | `.github/workflows/deploy-af-worker.yml` | 134 |  | 124 | open |
 | 164 | `.github/workflows/locked-inputs.yml` | 19 |  | 124 | open |
 | 165 | `.github/workflows/shadow-run.yml` | 93 |  | 124, 126, 128, 158, 159 | open |
 | 166 | `.github/workflows/tests.yml` | 173 |  | 124 | open |
