@@ -31,7 +31,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 7 | `parts/04-data-sources/01-fetch-stats.js` 🔒 | 50 | fetchStats | 4, 11, 14, 17, 21, 22, 35, 49, 58, 89 | open |
+| 7 | `parts/04-data-sources/01-fetch-stats.js` 🔒 | 50 | fetchStats | 4, 11, 14, 17, 21, 22, 35, 49, 58, 87 | open |
 
 ## 05. Games of the day and betting lines
 
@@ -57,26 +57,26 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 16 | `parts/08-engine/01-ratings.js` | 62 | afRatingsInstall, pull, ready, later, take, fresh, row, find and 4 more | 8, 14, 18, 22, 34, 35, 37, 46, 59, 80 | open |
 | 17 | `parts/08-engine/02-request-run.js` | 51 | afHomeEligible, afRequestRun, relabel, afBoundNames, afInvalidateMatchup, g_afLoad, AF_RUN_WAIT_MS, g_afFetchBound and 1 more | 4, 7, 11, 21, 22, 23, 25, 36, 58, 89 | open |
-| 18 | `parts/08-engine/03-predict-legs.js` 🔒 | 123 | effectiveEdge, afEdgeText, afProjText, afGradeOf, evaluate, afExpectedOpenTotalMarketIssues, afRunBlockReason, afRefreshLinesBeside and 5 more | 12, 22, 25, 34, 35, 36, 46, 58, 81, 89 | open |
+| 18 | `parts/08-engine/03-predict-legs.js` 🔒 | 123 | effectiveEdge, afEdgeText, afProjText, afGradeOf, evaluate, afExpectedOpenTotalMarketIssues, afRunBlockReason, afRefreshLinesBeside and 5 more | 11, 12, 22, 25, 34, 35, 36, 46, 58, 81 | open |
 
 ## 09. Predict page: from the numbers to the pick
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 19 | `parts/09-predict/01-page-league-section.html` | 135 | #leagueSection, #leagueSelect, #fixtureSection, #fixtureToolbar, #fixturesTodayBtn, #fixturesTomorrowBtn, #fixtureSelectLabel, #fixtureSelect and 53 more | 86, 89, 96 | open |
+| 19 | `parts/09-predict/01-page-league-section.html` | 135 | #leagueSection, #leagueSelect, #fixtureSection, #fixtureToolbar, #fixturesTodayBtn, #fixturesTomorrowBtn, #fixtureSelectLabel, #fixtureSelect and 53 more | 86, 96 | open |
 | 20 | `parts/09-predict/02-page-h2h-1-h-section.html` | 132 | #useFTH2HLabel, #aFTH2H, #useFTH2HAllowedLabel, #bFTH2H, #h2h1HSection, #use1HH2HLabel, #a1HH2H, #use1HH2HAllowedLabel and 17 more | 89, 92, 96 | open |
 | 21 | `parts/09-predict/03-make-sections-collapsible.js` | 57 | normName, afTok, afFoldTok, statsSig, wilson, setVal, setTag, fmtDT and 15 more | 4, 7, 11, 12, 13, 17, 22, 25, 26, 58 | open |
-| 22 | `parts/09-predict/04-run-engine.js` | 67 | runEngine, afH2HFromInputs, __afLastModel, __afHeld, afRatingsCame | 3, 4, 7, 12, 16, 18, 21, 34, 58, 89 | open |
-| 23 | `parts/09-predict/05-render-rows.js` | 65 | explainDetails, afLockHistory, afLockOldChoose, afLockRankChoose, renderRows, g_tracker | 4, 17, 18, 21, 26, 34, 54, 58, 89, 96 | open |
+| 22 | `parts/09-predict/04-run-engine.js` | 67 | runEngine, afH2HFromInputs, __afLastModel, __afHeld, afRatingsCame | 3, 4, 7, 12, 16, 17, 18, 21, 34, 58 | open |
+| 23 | `parts/09-predict/05-render-rows.js` | 65 | explainDetails, afLockHistory, afLockOldChoose, afLockRankChoose, renderRows, g_tracker | 4, 17, 18, 21, 22, 26, 34, 54, 58, 96 | open |
 
 ## 10. Tracked Picks page
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 24 | `parts/10-tracked-picks/01-page-tracker-analytics-panel.html` | 100 | #trackedPicksWrap, #trackerAnalyticsPanel, #trackerEmpty, #trackedPicksTable, #trackedPicksBody, #trackerDeleteConfirm, #trackerDeleteConfirmText, #trackerDeleteCancelBtn and 21 more | 89, 96, 122 | open |
+| 24 | `parts/10-tracked-picks/01-page-tracker-analytics-panel.html` | 100 | #trackedPicksWrap, #trackerAnalyticsPanel, #trackerEmpty, #trackedPicksTable, #trackedPicksBody, #trackerDeleteConfirm, #trackerDeleteConfirmText, #trackerDeleteCancelBtn and 21 more | 96, 122 | open |
 | 25 | `parts/10-tracked-picks/02-one-pick.js` | 105 | afMainLineOnly, trackerParse, trackerJoinUnread, trackerLoad, afEventTimeMs, archiveOldTrackedPicks, trackerSave, watDayKey and 5 more | 4, 18, 21, 26, 27, 28, 29, 35, 58, 87 | open |
 | 26 | `parts/10-tracked-picks/03-track-picks.js` | 53 | trackPicks, afPickFingerprint, afAckSyncedPicks, afDelOut, afSendDeleted, afNoteDeleted, afSyncRetrySoon, syncPicksToWorker and 5 more | 4, 8, 21, 23, 25, 27, 28, 33, 34, 58 | open |
-| 27 | `parts/10-tracked-picks/04-pull-worker-picks.js` | 117 | scheduleLiveClockPoll, pollLiveGameClocks, afLivePull, afLiveRow, afLiveBlockHtml, raidLog, afReconcileBuckets, afPurgeZombieKeys and 3 more | 4, 8, 25, 26, 28, 31, 32, 58, 89, 92 | open |
+| 27 | `parts/10-tracked-picks/04-pull-worker-picks.js` | 117 | scheduleLiveClockPoll, pollLiveGameClocks, afLivePull, afLiveRow, afLiveBlockHtml, raidLog, afReconcileBuckets, afPurgeZombieKeys and 3 more | 4, 8, 21, 25, 26, 28, 31, 32, 58, 92 | open |
 | 28 | `parts/10-tracked-picks/05-render-tracker.js` | 86 | afRestorePicks, afResolveRenderedPick, renderTracker, g_trackerRendered, __afAutoFilter, __trackerRenderLimit | 4, 25, 26, 27, 31, 38, 58, 59, 85, 96 | open |
 | 29 | `parts/10-tracked-picks/06-tracker-text.js` | 34 | trackerText, copyText, saveTrackerTextFile, openTrackerExportChooser, g_scrollLockY | 4, 23, 25, 33, 52, 58 | open |
 | 30 | `parts/10-tracked-picks/07-tracker-fullscreen.js` | 148 | cs, alphaOf, isOpenStyle, stillOpen, sheetOf, opaque, isFullOverlay, lockedY and 16 more | 89, 122 | open |
@@ -94,37 +94,37 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 34 | `parts/12-learner/01-take-thresholds.js` | 47 | noPlay, readTeam, computeModel, afShutWhy, afSoon, afTakeThresholds, loadWorkerThresholds, AF_MODEL_VERSION and 6 more | 4, 18, 22, 23, 35, 36, 37, 38, 58, 81 | open |
-| 35 | `parts/12-learner/02-learn-record.js` | 64 | afEdgeBase, afLearnLoad, afLearnRecord, afSavedMap, afNewestSaved, afDqOf, afSavedPut, pullSavedPredictions and 4 more | 4, 7, 18, 25, 34, 36, 42, 58, 86, 89 | open |
-| 36 | `parts/12-learner/03-league-trust-html.js` | 108 | afSavedRowsFor, afFinalOf, loadLeagueTrust, afTrustReady, afHoldOver, afTrustCame, afLeaguePausedWhy, afLeaguePauseGate and 9 more | 4, 8, 12, 18, 34, 35, 38, 58, 89, 96 | open |
+| 35 | `parts/12-learner/02-learn-record.js` | 64 | afEdgeBase, afLearnLoad, afLearnRecord, afSavedMap, afNewestSaved, afDqOf, afSavedPut, pullSavedPredictions and 4 more | 4, 7, 8, 18, 25, 34, 36, 42, 58, 86 | open |
+| 36 | `parts/12-learner/03-league-trust-html.js` | 108 | afSavedRowsFor, afFinalOf, loadLeagueTrust, afTrustReady, afHoldOver, afTrustCame, afLeaguePausedWhy, afLeaguePauseGate and 9 more | 4, 8, 12, 17, 18, 34, 35, 38, 58, 96 | open |
 | 37 | `parts/12-learner/04-change-log-html.js` | 26 | configText, changeLogHtml, brainHtml, ownGamesHtml, AF_MK_NAME | 4, 16, 18, 34, 38, 55, 58, 59, 82, 96 | open |
-| 38 | `parts/12-learner/05-config-page-html.js` | 80 | debugHtml, healthHtml, afLearnRefresh, configPageHtml, g_afLearn | 5, 28, 34, 36, 37, 58, 59, 85, 89, 96 | open |
+| 38 | `parts/12-learner/05-config-page-html.js` | 80 | debugHtml, healthHtml, afLearnRefresh, configPageHtml, g_afLearn | 5, 8, 28, 34, 36, 37, 58, 59, 85, 96 | open |
 
 ## 14. Auto Parlay
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 39 | `parts/14-auto-parlay/01-page-ap-modal.html` | 134 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 51 more | 41, 89 | open |
+| 39 | `parts/14-auto-parlay/01-page-ap-modal.html` | 134 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 51 more | 41 | open |
 | 40 | `parts/14-auto-parlay/02-load.js` | 152 | $, sleep, esc, fin, clampInt, withTimeout, dayKeyOf, keyToOffset and 23 more | 41, 42, 43, 44, 46, 47, 49, 52, 53, 58 | open |
 | 41 | `parts/14-auto-parlay/03-draw-leagues-all.js` | 157 | candFromPick, bestOfGame, dirOfCand, leagueTier, candKey, pickLabel, marketLabel, fmtPct and 15 more | 40, 42, 43, 45, 48, 49, 52, 53, 56, 58 | open |
-| 42 | `parts/14-auto-parlay/04-discover.js` | 120 | discover, afDiagnostic, setErr, afBookAt, afPublishLegs, afSavedAtOf, afTrackedResult, afLinesOfState and 1 more | 1, 35, 40, 41, 43, 45, 47, 52, 58, 89 | open |
-| 43 | `parts/14-auto-parlay/05-predict-one-once.js` 🔒 | 152 | predictOneOnce, apWaitAgain, predictOne, fillReady, fillSoon, normGrade, candidateKey, edgePct and 10 more | 40, 41, 42, 44, 46, 47, 52, 53, 58, 89 | open |
+| 42 | `parts/14-auto-parlay/04-discover.js` | 120 | discover, afDiagnostic, setErr, afBookAt, afPublishLegs, afSavedAtOf, afTrackedResult, afLinesOfState and 1 more | 1, 23, 35, 40, 41, 43, 45, 47, 52, 58 | open |
+| 43 | `parts/14-auto-parlay/05-predict-one-once.js` 🔒 | 152 | predictOneOnce, apWaitAgain, predictOne, fillReady, fillSoon, normGrade, candidateKey, edgePct and 10 more | 22, 40, 41, 42, 44, 46, 47, 52, 53, 58 | open |
 | 44 | `parts/14-auto-parlay/06-scan-day.js` | 149 | leagueCacheFresh, autoMarketCacheKey, autoFixtureFromGame, startAutoMarketPreflight, takeAutoMarketPreflight, prefetchAutoMarketsAhead, autoTotalMarketStatus, filterTotalMarketFixtures and 5 more | 8, 10, 12, 40, 41, 42, 43, 45, 46, 58 | open |
-| 45 | `parts/14-auto-parlay/07-seed-available-games.js` 🔒 | 142 | seedAvailableGames, afLeaguesForDay, fetchFixtures, afSamePlayer, afMatchIdentity, getLines, histFor, guard and 3 more | 8, 9, 10, 11, 25, 41, 42, 46, 58, 89 | open |
+| 45 | `parts/14-auto-parlay/07-seed-available-games.js` 🔒 | 142 | seedAvailableGames, afLeaguesForDay, fetchFixtures, afSamePlayer, afMatchIdentity, getLines, histFor, guard and 3 more | 8, 9, 10, 11, 12, 25, 41, 42, 46, 58 | open |
 | 46 | `parts/14-auto-parlay/08-predict-core.js` 🔒 | 141 | afH2HEvidence, afH2HGateReason, afFormEvidence, afDecideLeg, afPredictCore, afAvail, afMarketLines, autoAvailableMarketLabel and 5 more | 18, 40, 43, 44, 45, 47, 48, 49, 53, 58 | open |
 | 47 | `parts/14-auto-parlay/09-render.js` | 208 | acquireWake, releaseWake, sigOfData, sigChanged, recheckSaved, lane, runLoop, pauseRun and 5 more | 35, 40, 41, 42, 43, 45, 46, 48, 52, 53 | open |
 | 48 | `parts/14-auto-parlay/10-render-all-games.js` | 160 | lineOf, renderAllGames, _moved, candidates, addCandidate, availableMarketRows, isLocked, row and 1 more | 10, 12, 40, 41, 46, 49, 50, 51, 58, 89 | open |
-| 49 | `parts/14-auto-parlay/11-render-book.js` | 139 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 12 more | 40, 41, 46, 48, 50, 51, 52, 53, 89, 96 | open |
+| 49 | `parts/14-auto-parlay/11-render-book.js` | 139 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 12 more | 40, 41, 46, 48, 50, 51, 52, 53, 92, 96 | open |
 | 50 | `parts/14-auto-parlay/12-book-slip-now.js` | 145 | bookSafe, postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow and 12 more | 40, 41, 43, 48, 49, 51, 52, 53, 87, 95 | open |
 | 51 | `parts/14-auto-parlay/13-run-split.js` | 115 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 12 more | 40, 41, 48, 49, 50, 52, 87, 95, 96 | open |
 | 52 | `parts/14-auto-parlay/14-run-random.js` | 143 | runRandom, bindMulti, copyText, fallback, availableMap, openLeagues, closeLeagues, drawLeagues and 9 more | 8, 40, 41, 42, 43, 47, 49, 50, 51, 53 | open |
-| 53 | `parts/14-auto-parlay/15-bind.js` | 186 | apAskNotifyOnce, apNotifyDone, openPanel, closePanel, clearAll, forgetAll, bind, setLegs and 9 more | 11, 40, 41, 43, 46, 47, 49, 50, 52, 89 | open |
+| 53 | `parts/14-auto-parlay/15-bind.js` | 186 | apAskNotifyOnce, apNotifyDone, openPanel, closePanel, clearAll, forgetAll, bind, setLegs and 9 more | 11, 21, 40, 41, 43, 46, 47, 49, 50, 52 | open |
 | 54 | `parts/14-auto-parlay/16-lock-rank.js` | 146 | gradeRank, outcome, prob, newStats, slot, addRow, buildStats, score and 8 more | 23, 35, 42, 46, 81, 85, 86, 89, 91, 93 | open |
 
 ## 15. Results by match and reports
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 55 | `parts/15-results-and-reports/01-report-html.js` | 52 | reportHtml, _sevClass | 21, 25, 28, 31, 34, 37, 58, 59, 89, 96 | open |
+| 55 | `parts/15-results-and-reports/01-report-html.js` | 52 | reportHtml, _sevClass | 21, 25, 28, 31, 34, 37, 38, 58, 59, 96 | open |
 | 56 | `parts/15-results-and-reports/02-results-by-match-1.js` | 157 | gradeScore, winOf, cmpPick, dayKey, dayLabel, badge, install, allRows and 10 more | 40, 41, 42, 43, 45, 46, 57, 81, 89, 96 | open |
 | 57 | `parts/15-results-and-reports/03-results-by-match-2.js` | 39 | actualText, winPct, rows | 23, 28, 32, 38, 41, 55, 56, 58, 59, 96 | open |
 
@@ -133,13 +133,13 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 58 | `parts/16-debug/01-engine-debug.js` 🔒 | 91 | isFiniteVal, afIsHcp, afHcpText, afLineText, afTableText, afPickText, afSideOfPick, trackerDebug and 37 more | 4, 18, 22, 25, 27, 28, 34, 35, 38, 45 | open |
-| 59 | `parts/16-debug/02-debug-panel.js` | 81 | configHtml, log, clear, toggleFilter, copy, _render, open, close and 21 more | 1, 4, 8, 28, 38, 55, 58, 81, 89, 96 | open |
+| 59 | `parts/16-debug/02-debug-panel.js` | 81 | configHtml, log, clear, toggleFilter, copy, _render, open, close and 21 more | 1, 4, 8, 16, 28, 38, 55, 58, 81, 96 | open |
 
 ## 17. Phone app: messages, storage, refresh, cloud copy
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 60 | `parts/17-phone-app/01-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 89, 92, 96 | open |
+| 60 | `parts/17-phone-app/01-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 92, 96 | open |
 | 61 | `parts/17-phone-app/02-app-notify.js` | 128 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 14 more | 23, 41, 49, 59, 85, 87, 89, 95, 96 | open |
 | 62 | `parts/17-phone-app/03-app-fullbleed.js` | 32 | solid, bgOf, overlayAt, check, soon, start |  | open |
 | 63 | `parts/17-phone-app/04-refresh-on-open.js` | 114 | touched, busy, held, offer, typing, reloadOnce, askWorker, check and 1 more | 40, 53, 87, 89, 92, 122 | open |
@@ -148,8 +148,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 64 | `parts/18-look/01-engine-1-ffffff-dark-mode.css` | 323 |  | 41, 89, 96 | open |
-| 65 | `parts/18-look/02-engine-2-dark-mode-autocomplete-list.css` | 326 |  | 89, 96 | open |
+| 64 | `parts/18-look/01-engine-1-ffffff-dark-mode.css` | 323 |  | 41, 96 | open |
+| 65 | `parts/18-look/02-engine-2-dark-mode-autocomplete-list.css` | 326 |  | 96 | open |
 | 66 | `parts/18-look/03-engine-3-edge-lab-tracked-picks-table.css` | 327 |  | 41, 96, 122 | open |
 | 67 | `parts/18-look/04-engine-4-engine-alert-dark-mode.css` | 333 |  | 41, 96 | open |
 | 68 | `parts/18-look/05-engine-5-tracker-analytics-table-tracker-gods-eye.css` | 328 |  | 41 | open |
@@ -162,7 +162,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 75 | `parts/18-look/12-phone-chrome-style.css` | 10 |  |  | open |
 | 76 | `parts/18-look/13-bottom-gap-of-the-phone.js` | 26 | isStandalone, measureBottomGap, measureTopRed, toggleTop, all, init | 89, 96 | open |
 | 77 | `parts/18-look/14-copy-confirm.js` | 12 |  |  | open |
-| 78 | `parts/18-look/15-tracker-fullscreen.css` | 30 |  | 89, 96 | open |
+| 78 | `parts/18-look/15-tracker-fullscreen.css` | 30 |  | 96 | open |
 | 79 | `parts/18-look/16-touch-area.css` | 27 |  | 89 | open |
 
 ## 20. Files that all six engines share
@@ -171,21 +171,21 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 80 | `shared/absences.js` | 38 | pull, ready, id, find, ABSENCES_CFG, engineAbsences | 1, 14, 16, 85, 87, 92, 96 | open |
 | 81 | `shared/af-formula.js` | 119 | fin, mean, sd, weights, spread, scores, part, halfOf and 16 more | 18, 25, 34, 40, 59, 116, 117, 130, 140, 142 | open |
-| 82 | `shared/brain-watch.js` | 36 | pull, rows, BRAIN_WATCH_CFG, engineBrain | 1, 37, 38, 81, 87, 89 | open |
+| 82 | `shared/brain-watch.js` | 36 | pull, rows, BRAIN_WATCH_CFG, engineBrain | 1, 37, 38, 81, 87 | open |
 | 83 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 18, 28, 41, 48, 85, 86 | open |
 | 84 | `shared/decided.js` | 65 | num, grade, sure, forget, again, wait, game, Decided | 27, 32, 59, 81, 85, 95 | open |
 | 85 | `shared/edge-lab.js` | 150 | num, miss, pct, sgn, time, played, tally, clv and 30 more | 12, 18, 22, 28, 38, 81, 86, 87, 89, 96 | open |
 | 86 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 14, 15, 16, 19, 35, 43, 54, 55, 81, 85 | open |
 | 87 | `shared/line-watch.js` | 192 | hard, half, noWhole, judge, open, stand, text, firstOf and 27 more | 2, 4, 7, 8, 25, 28, 85, 92, 95, 96 | open |
-| 88 | `shared/look.css` | 153 |  | 41, 89, 96 | open |
-| 89 | `shared/look.js` | 307 | $, esc, get, put, chosen, phoneDark, isDark, mark and 57 more | 1, 11, 38, 48, 54, 55, 56, 63, 85, 90 | open |
+| 88 | `shared/look.css` | 82 |  | 41, 96 | open |
+| 89 | `shared/look.js` | 205 | $, esc, get, put, chosen, phoneDark, isDark, mark and 35 more | 1, 11, 48, 54, 56, 63, 85, 90, 92, 96 | open |
 | 90 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 28, 48, 53, 89 | open |
 | 91 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 25, 26, 35, 36, 38, 40, 41, 42, 43, 45 | open |
 | 92 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 17, 20, 25, 27, 28, 49, 80, 81, 87, 89 | open |
 | 93 | `shared/price-rule.js` | 27 | price, shut, keeps, key, list, of, PriceRule | 12, 18, 54, 81 | open |
-| 94 | `shared/raid.js` | 77 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 27, 89 | open |
+| 94 | `shared/raid.js` | 77 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 27 | open |
 | 95 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 26, 33, 34, 36, 49, 50, 51, 52, 87, 96 | open |
-| 96 | `shared/table-view.js` | 79 | shown, num, edge, hcp, team, hcpPick, side, margin and 11 more | 11, 23, 28, 31, 36, 37, 49, 56, 59, 89 | open |
+| 96 | `shared/table-view.js` | 79 | shown, num, edge, hcp, team, hcpPick, side, margin and 11 more | 11, 23, 28, 31, 36, 37, 38, 49, 56, 59 | open |
 
 ## 21. Server: its other files
 
@@ -226,7 +226,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 119 | `tools/build.mjs` | 37 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 115 | open |
 | 120 | `tools/clock-jobs.mjs` | 4 | HOUR, JOBS | 121, 153 | open |
 | 121 | `tools/clock.mjs` | 23 | late, main | 120, 155, 158 | open |
-| 122 | `tools/engine-lock.client.js` | 172 | load, tok, save, clearTok, until, newer, open, css and 26 more | 1, 24, 30, 41, 49, 52, 63, 66, 74, 89 | open |
+| 122 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 24, 30, 41, 49, 52, 63, 66, 74, 89 | open |
 | 123 | `tools/honest-core.mjs` | 61 | honestAt, solve, walk, mean, score, report, table, RULE and 7 more | 130 | open |
 | 124 | `tools/lines-core.mjs` | 201 | goOn, sportyRow, sportyMarkets, packSporty, packCloudbet, packScores, fairLine, look and 24 more | 107, 125, 126 | open |
 | 125 | `tools/lines-job.mjs` | 52 | trouble, readScores, main, HOUR, scoreDays | 107, 124, 126, 138, 153, 155 | open |
