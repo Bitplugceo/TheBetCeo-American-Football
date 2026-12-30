@@ -3,3 +3,5 @@ node_modules/
 .dev.vars*
 .env*
 !.env.example
+# joined from parts/ by node tools/build.mjs
+/index.html

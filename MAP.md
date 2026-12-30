@@ -224,7 +224,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 117 | `tools/backtest-core.mjs` | 117 | leagueNumbers, rate, lastTen, lists, decideOld, truster, judge, replay and 19 more | 81, 118, 137, 142, 144, 147, 151 | open |
 | 118 | `tools/backtest-job.mjs` | 32 | run, day, addBook, share, store | 81, 117, 140, 142, 147, 149, 155 | open |
 | 119 | `tools/brain-open.mjs` | 44 | ROOT, odd, store, me, key, ssh, there, closed and 1 more | 140, 156, 157 | open |
-| 120 | `tools/build.mjs` | 37 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 116 | open |
+| 120 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 116, 155, 156, 157, 158, 159, 160, 161 | open |
 | 121 | `tools/clock-jobs.mjs` | 4 | HOUR, JOBS | 122, 155 | open |
 | 122 | `tools/clock.mjs` | 23 | late, main | 121, 157, 160 | open |
 | 123 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 24, 30, 41, 49, 52, 63, 87, 89, 97 | open |
@@ -264,13 +264,13 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 155 | `.github/workflows/backtest.yml` | 77 |  | 118, 121, 127, 132, 134, 137, 141, 143, 144, 145 | open |
-| 156 | `.github/workflows/brain.yml` | 36 |  | 119 | open |
-| 157 | `.github/workflows/clock.yml` | 80 |  | 119, 122, 127, 137 | open |
-| 158 | `.github/workflows/deploy-af-worker.yml` | 131 |  |  | open |
-| 159 | `.github/workflows/locked-inputs.yml` | 17 |  |  | open |
-| 160 | `.github/workflows/shadow-run.yml` | 91 |  | 122, 124, 153, 154 | open |
-| 161 | `.github/workflows/tests.yml` | 162 |  |  | open |
+| 155 | `.github/workflows/backtest.yml` | 79 |  | 118, 120, 121, 127, 132, 134, 137, 141, 143, 144 | open |
+| 156 | `.github/workflows/brain.yml` | 38 |  | 119, 120 | open |
+| 157 | `.github/workflows/clock.yml` | 83 |  | 119, 120, 122, 127, 137 | open |
+| 158 | `.github/workflows/deploy-af-worker.yml` | 133 |  | 120 | open |
+| 159 | `.github/workflows/locked-inputs.yml` | 19 |  | 120 | open |
+| 160 | `.github/workflows/shadow-run.yml` | 93 |  | 120, 122, 124, 153, 154 | open |
+| 161 | `.github/workflows/tests.yml` | 166 |  | 120 | open |
 
 ## The paths between the files
 
