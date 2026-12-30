@@ -8,7 +8,7 @@ import { picksGet, picksPost, settlePicks, SETTLE_EVERY_MIN } from "./picks.js";
 import { legacyRoute, legacyCron } from "./legacy.js";
 import { espnCron } from "./espn.js";
 import { linesRound, linesPage } from "./lines.js";
-import { pushRoute, pushSettled } from "./push.js";
+import { pushRoute, pushRenew, pushRetry, pushSettled } from "./push.js";
 import { learnPost, settleLearn, tuneThresholds, thresholdsGet, savedPredictions, leagueTrustPass, leagueTrustGet } from "./learn.js";
 const TT_PUSH_CFG = { engine: "af", name: "American Football", subject: "https://bitplugceo.github.io/TheBetCeo-American-Football/" };
 export { SbGate as TtGate } from "./gate.js";
@@ -36,6 +36,7 @@ const engine = {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     try {
       { const u0 = new URL(request.url); const lr = await TT_LOCK.route(request, env, u0); if (lr) return lr;
+        const rn = await pushRenew(request, u0, env); if (rn) return rn; /* a phone with a new address: tells it with the app closed, proves itself with its old one */
         const g = await TT_LOCK.gate(request, env, u0); if (g.response) return g.response; request = g.request; }
       const p = new URL(request.url).pathname;
       if (p === "/usage/v1") return usageRoute(env, json);
@@ -64,6 +65,7 @@ const engine = {
     const at = (event && event.scheduledTime) || Date.now();
     const bg = await backgroundAllowed(env);
     if (!bg.ok) { console.log("background paused: account used " + bg.used + " of the " + bg.cap + " background share today"); return; }
+    if (hasStore(env)) ctx.waitUntil(pushRetry(env, TT_PUSH_CFG).then((r) => { if (r) console.log("push again", JSON.stringify(r)); }));
     if (hasStore(env) && new Date(at).getUTCMinutes() % SETTLE_EVERY_MIN === 0) ctx.waitUntil(settlePicks(env, at).then(async (r) => { const items = r.notify || []; delete r.notify; if (items.length) r.push = await pushSettled(env, TT_PUSH_CFG, items); console.log("settle", JSON.stringify(r)); }).catch((e) => console.log("settle failed", String(e && e.message || e))));
     { const _d = new Date(at), _m = _d.getUTCMinutes();
       if (hasStore(env) && _m % 10 === 5) ctx.waitUntil(settleLearn(env, at).then((r) => console.log("learn settle", JSON.stringify(r))).catch((e) => console.log("learn settle failed", String(e && e.message || e))));
