@@ -234,7 +234,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 127 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 24, 30, 41, 49, 52, 63, 87, 89, 98 | open |
 | 128 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 165 | open |
 | 129 | `tools/honest-core.mjs` | 61 | honestAt, solve, walk, mean, score, report, table, RULE and 7 more | 137 | open |
-| 130 | `tools/lines-check.mjs` | 34 | gameOf, table, run, num, eventsIn | 103, 160 | open |
+| 130 | `tools/lines-check.mjs` | 39 | unpacked, gameOf, table, run, num, eventsIn | 103, 160 | open |
 | 131 | `tools/lines-core.mjs` | 158 | sportyRow, sportyMarkets, packSporty, packBook, packScores, fairLine, look, turn and 20 more | 104, 112, 132 | open |
 | 132 | `tools/lines-job.mjs` | 52 | trouble, readScores, main, HOUR, scoreDays | 104, 112, 131, 133, 145, 160, 162 | open |
 | 133 | `tools/lines-names.mjs` | 7 | sportyHealth | 117, 132 | open |
