@@ -23,7 +23,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 16 | **Debug** | [`parts/16-debug`](parts/16-debug) | 2 |
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 16 |
-| 20 | **Files that all six engines share** | [`shared`](shared) | 19 |
+| 20 | **Files that all six engines share** | [`shared`](shared) | 20 |
 | 21 | **Server: its other files** | [`worker`](worker) | 20 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 40 |
@@ -201,7 +201,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>20. Files that all six engines share</b> (19)</summary>
+<summary><b>20. Files that all six engines share</b> (20)</summary>
 
 - [shared/absences.js](shared/absences.js)
 - [shared/af-formula.js](shared/af-formula.js)
@@ -221,6 +221,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [shared/push-all.js](shared/push-all.js)
 - [shared/raid.js](shared/raid.js)
 - [shared/slip-book.js](shared/slip-book.js)
+- [shared/slip-mix.js](shared/slip-mix.js)
 - [shared/table-view.js](shared/table-view.js)
 
 </details>
