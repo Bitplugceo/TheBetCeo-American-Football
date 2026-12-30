@@ -142,7 +142,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 60 | `parts/17-phone-app/01-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 92, 96 | open |
 | 61 | `parts/17-phone-app/02-app-notify.js` | 128 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 14 more | 23, 41, 49, 59, 85, 87, 89, 95, 96 | open |
 | 62 | `parts/17-phone-app/03-app-fullbleed.js` | 32 | solid, bgOf, overlayAt, check, soon, start |  | open |
-| 63 | `parts/17-phone-app/04-refresh-on-open.js` | 114 | touched, busy, held, offer, typing, reloadOnce, askWorker, check and 1 more | 40, 53, 87, 89, 92, 122 | open |
+| 63 | `parts/17-phone-app/04-refresh-on-open.js` | 115 | touched, busy, held, offer, typing, reloadOnce, askWorker, check and 1 more | 40, 53, 87, 89, 92, 122 | open |
 
 ## 18. Look: colours, sizes, places
 
@@ -177,8 +177,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 85 | `shared/edge-lab.js` | 150 | num, miss, pct, sgn, time, played, tally, clv and 30 more | 12, 18, 22, 28, 38, 81, 86, 87, 89, 96 | open |
 | 86 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 14, 15, 16, 19, 35, 43, 54, 55, 81, 85 | open |
 | 87 | `shared/line-watch.js` | 192 | hard, half, noWhole, judge, open, stand, text, firstOf and 27 more | 2, 4, 7, 8, 25, 28, 85, 92, 95, 96 | open |
-| 88 | `shared/look.css` | 82 |  | 41, 96 | open |
-| 89 | `shared/look.js` | 212 | $, esc, get, put, chosen, phoneDark, isDark, mark and 36 more | 1, 11, 48, 54, 56, 63, 85, 90, 92, 96 | open |
+| 88 | `shared/look.css` | 87 |  | 41, 96, 122 | open |
+| 89 | `shared/look.js` | 215 | $, esc, get, put, chosen, phoneDark, isDark, mark and 36 more | 1, 11, 48, 54, 56, 63, 85, 90, 92, 96 | open |
 | 90 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 28, 48, 53, 89 | open |
 | 91 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 25, 26, 35, 36, 38, 40, 41, 42, 43, 45 | open |
 | 92 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 17, 20, 25, 27, 28, 49, 80, 81, 87, 89 | open |
