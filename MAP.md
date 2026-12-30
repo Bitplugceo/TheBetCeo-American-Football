@@ -196,14 +196,14 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 99 | `worker/af-worker.js` | 118 | ownPagesOnly, ratingsRoute, appMirrorRoute, TT_LOCK, TT_PUSH_CFG, BUILD, CORS, json and 4 more | 102, 103, 105, 106, 107, 109, 110, 112, 113, 114 | open |
 | 100 | `worker/book.js` | 56 | cleanSelections, bookReason, bookSelections, bookingLookup, MAX_BOOK_SELECTIONS, gateRefusal | 107, 110 | open |
 | 101 | `worker/books-sport.js` | 9 | OU, PREFIX, MARKETS, FULL, SUPER | 102 | open |
-| 102 | `worker/books.js` | 146 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 17 more | 99, 101, 130 | open |
+| 102 | `worker/books.js` | 177 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 22 more | 99, 101, 109, 130, 135 | open |
 | 103 | `worker/cb-fallback.js` 🔒 | 257 | snapshotAgeMs, cbNames, srNames, nameSim, teamSim, srCompactDay, srPair, sbMarketsFromCloudbet and 20 more | 99, 106, 110, 116, 131 | open |
 | 104 | `worker/config-lab.js` | 14 | configLab, LAB, range, ruleName | 109 | open |
 | 105 | `worker/engine-lock.js` | 108 | sha256Hex, hmacHex, sameHex, shortText, callerOf, soundCount, createEngineLock, key and 7 more | 99 | open |
 | 106 | `worker/espn.js` 🔒 | 221 | normTeam, teamNames, rowsOf, validFinal, espnJson, fetchDay, fetchWeek, mergeRows and 35 more | 99, 103, 110, 115, 116, 147, 152 | open |
 | 107 | `worker/gate.js` 🔒 | 175 | ownerOf, turnHolder, limitedAnswer, cleanState, gatePlace, gateStub, gateMode, sbGate and 20 more | 99, 100, 110 | open |
 | 108 | `worker/league-trust.js` | 72 | wilson, tally, leagueStats, evaluateLeagues, leaguePaused, LEAGUE_TRUST_RULES, R, r3 | 109 | open |
-| 109 | `worker/learn.js` | 215 | cleanDq, cleanFinal, cleanLearnRow, learnPost, savedPredictions, playedLine, settleLearn, scoreAt and 21 more | 99, 104, 108, 113, 115, 116 | open |
+| 109 | `worker/learn.js` | 221 | cleanDq, cleanFinal, cleanLearnRow, learnPost, savedPredictions, playedLine, settleLearn, scoreAt and 22 more | 99, 102, 104, 108, 113, 115, 116 | open |
 | 110 | `worker/legacy.js` 🔒 | 277 | leagueOfName, leagueOf, linesOnly, compactUpcoming, getText, putText, pageSizeFor, learnPageSize and 36 more | 99, 100, 103, 106, 107, 116 | open |
 | 111 | `worker/lines-sport.js` | 22 | PREFIX, MAIN, READS, BLOCKED, SPORTY, CLOUD, SIDED, ENDED | 112, 129, 130, 135 | open |
 | 112 | `worker/lines.js` | 68 | linesPath, linesNext, cloudbet, linesPage, linesTick, linesRound, HOUR, piece and 1 more | 99, 111 | open |
@@ -239,7 +239,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 132 | `tools/lock-inputs.mjs` 🔒 | 30 | read, lockedFiles, unread, check, root, sha, skip |  | open |
 | 133 | `tools/locked-notes.mjs` | 62 | check, markdown, ROOT, at, load, bare, bareOf |  | open |
 | 134 | `tools/money-core.mjs` | 44 | priceAt, moneyOf, priceRule, readDays, MONEY_DAYS, dayOf, paidFor, chanceOf and 2 more | 135 | open |
-| 135 | `tools/own-job.mjs` | 22 | betsOf, run, LEARN | 81, 111, 115, 128, 134, 143, 152, 158 | open |
+| 135 | `tools/own-job.mjs` | 22 | betsOf, run, LEARN | 81, 102, 111, 115, 128, 134, 143, 152, 158 | open |
 | 136 | `tools/past-lines-ask.mjs` | 7 | source | 140 | open |
 | 137 | `tools/past-lines-job.mjs` | 14 | runLines | 138, 143, 152, 158 | open |
 | 138 | `tools/past-lines.mjs` | 60 | side, rowOf, readLines, listed, readGames, joinGames, CORE, num and 8 more | 137, 140 | open |
@@ -270,10 +270,10 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 158 | `.github/workflows/backtest.yml` | 79 |  | 121, 123, 124, 130, 135, 137, 140, 144, 146, 147 | open |
 | 159 | `.github/workflows/brain.yml` | 38 |  | 122, 123 | open |
 | 160 | `.github/workflows/clock.yml` | 83 |  | 122, 123, 125, 130, 140 | open |
-| 161 | `.github/workflows/deploy-af-worker.yml` | 134 |  | 123 | open |
+| 161 | `.github/workflows/deploy-af-worker.yml` | 135 |  | 123 | open |
 | 162 | `.github/workflows/locked-inputs.yml` | 19 |  | 123 | open |
 | 163 | `.github/workflows/shadow-run.yml` | 93 |  | 123, 125, 127, 156, 157 | open |
-| 164 | `.github/workflows/tests.yml` | 170 |  | 123 | open |
+| 164 | `.github/workflows/tests.yml` | 173 |  | 123 | open |
 
 ## The paths between the files
 
