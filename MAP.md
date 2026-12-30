@@ -178,7 +178,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 86 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 14, 15, 16, 19, 35, 43, 54, 55, 81, 85 | open |
 | 87 | `shared/line-watch.js` | 192 | hard, half, noWhole, judge, open, stand, text, firstOf and 27 more | 2, 4, 7, 8, 25, 28, 85, 92, 95, 96 | open |
 | 88 | `shared/look.css` | 82 |  | 41, 96 | open |
-| 89 | `shared/look.js` | 205 | $, esc, get, put, chosen, phoneDark, isDark, mark and 35 more | 1, 11, 48, 54, 56, 63, 85, 90, 92, 96 | open |
+| 89 | `shared/look.js` | 212 | $, esc, get, put, chosen, phoneDark, isDark, mark and 36 more | 1, 11, 48, 54, 56, 63, 85, 90, 92, 96 | open |
 | 90 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 28, 48, 53, 89 | open |
 | 91 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 25, 26, 35, 36, 38, 40, 41, 42, 43, 45 | open |
 | 92 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 17, 20, 25, 27, 28, 49, 80, 81, 87, 89 | open |
