@@ -13,7 +13,6 @@ export function wilson(w, n, z) {
 }
 function tally(rows) {
   const n = rows.length, w = rows.filter((x) => x.win).length, m = R.MIN_WIN_RATE;
-  /* LOCKED NOTE #339: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { n, w, hit: n ? w / n : 0, score: Math.round((w * (1 - m) / m - (n - w)) * 1e9) / 1e9 /* 11 of 20 is exactly 55%, not a hair under it */, be: m };
 }
 export function leagueStats(plays) {
@@ -37,19 +36,14 @@ export function evaluateLeagues(rows, prev, now) {
     if (!x || !x.play || (x.win !== true && x.win !== false) || !x.lg || !(Number(x.t) >= from) || !(Number(x.t) <= now)) return;
     if (!by.has(x.lg)) by.set(x.lg, []); by.get(x.lg).push({ t: Number(x.t), win: x.win });
   });
-  /* LOCKED NOTE #206: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const old = (prev && prev.leagues) || {}, leagues = Object.create(null), log = ((prev && prev.log) || []).slice();
   const names = new Set([...by.keys(), ...Object.keys(old).filter((k) => old[k] && (old[k].state === "paused" || old[k].state === "probation"))]);
   names.forEach((lg) => {
     const plays = (by.get(lg) || []).sort((a, b) => a.t - b.t), st = leagueStats(plays), was = old[lg] || { state: "new", since: 0 };
-    /* LOCKED NOTE #621: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #647: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     let state = was.state || "new", since = Math.min(Number(was.since) || 0, now) /* never a moment that is still to come */, why = ""; if ((state === "paused" || state === "probation") && !(since > 0)) since = now; /* a pause without a date begins now: old plays never end it */
     const after = plays.filter((p) => p.t > since), aft = tally(after);
     /* a league that earned its way back is judged on what it did since then: its old losses were paid for by the pause */
-    /* LOCKED NOTE #399: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const rel = Math.min(Number(was.releasedAt) || 0, now), js = rel ? leagueStats(plays.filter((p) => p.t > rel)) : st, J = js.raw;
-    /* LOCKED NOTE #403: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const losing = js.plays >= R.MIN_JUDGE && J.score < 0 && J.hi < J.be;
     const collapse = J.recent.n >= R.RECENT && J.recent.hit <= J.recent.be - R.COLLAPSE + 1e-9 && J.recent.score <= -R.RECENT_SCORE + 1e-9;
     if (state === "paused") {
@@ -66,7 +60,6 @@ export function evaluateLeagues(rows, prev, now) {
     else state = "ok";
     if (state !== was.state) {
       if (state === "paused" || state === "probation") since = now;
-      /* LOCKED NOTE #392: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (why || state === "trusted" || was.state === "trusted" || state === "new" && was.state) log.unshift({ at: now, lg, from: was.state || "new", to: state, why: why || (state === "trusted" ? "consistent and winning: " + st.wins + "/" + st.plays + ", " + st.score + " points, " + Math.round((st.blockScore || 0) * 100) + "% of 10-play blocks at or above the line" : state === "new" ? "only " + st.plays + " plays left in the days that count: too few to judge" : "no longer consistent enough to be trusted"), plays: st.plays, score: st.score });
     }
     const held = state === "paused" || state === "probation", aftNow = since === Number(was.since) ? aft : tally(plays.filter((p) => p.t > since));

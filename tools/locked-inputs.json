@@ -1,44 +1,44 @@
 {
  "index.html": {
   "leagueStats": "f3893a4d1a0ce1d0791d",
-  "fetchJson": "c106866b2ba3c0ef29a4",
+  "fetchJson": "3df9dab1ea45dc86c493",
   "sportyTT": "4413732c91708ac55467",
   "afAddSportyId": "54e9ecb91f919e11ff51",
   "afSportyIdCandidates": "ad767fa32d0565bb1a21",
   "afSportyBookEventRef": "06579314e4a6c178c037",
   "afUpcomingFixture": "5484ed8609e74f0c2000",
-  "afSportyPrematchStatus": "0a6226635509ae67e8e2",
+  "afSportyPrematchStatus": "0dad5e4d74b6f05b1b5a",
   "afVerifiedSamePlayer": "261eb3ee3bc19e78af28",
   "afSportyParticipants": "faf3ade7b4527772ceeb",
   "afSportyParticipantIds": "22366017b7bf8a18f595",
-  "afFetchVerifiedPrematchEvent": "a9d84b7d815a2c4c1c9a",
+  "afFetchVerifiedPrematchEvent": "200f2d9099154af32d97",
   "afFixtureFromEvent": "7c510f1ce6d24dc545fa",
-  "afSportyListRows": "5389a95cb3236c5a3d5a",
+  "afSportyListRows": "bb66b5a2bae8d66a0d4d",
   "afVerifiedEventFromRawListMarkets": "6dba734e474da17b0785",
   "afVerifiedEventFromFixtureSnapshot": "fbb7d4fa842eee85f9c0",
   "afFetchHistory": "c5a27f55c6449cc66861",
-  "afFetchH2H": "cd22c9217c4d5d05de44",
-  "loadFixtures": "8e4f9d350030e5639bd8",
+  "afFetchH2H": "c7661139917ba323d7df",
+  "loadFixtures": "8a6d0c1559e7133368d1",
   "onFixtureSelect": "e2c2efcec3b2d8f62348",
-  "fetchStats": "de4b3a7a1828392ff285",
+  "fetchStats": "e62f35cadef84a40995a",
   "afLinesFromMarkets": "e3801c2ce958c6215c18",
   "fetchLines": "cbe612a31e823aec9c60",
   "afRefreshLinesBeside": "f301621dec7ba9438242",
   "fetchT": "adea08d4b060783055b3",
   "fetchFixtures": "362f43f632b5d4043f23",
-  "getLines": "78fff6c48ca89f62e84e",
+  "getLines": "e26adc2cce5dfb31ad18",
   "afMarketLines": "2d0f38a421a7bac34715"
  },
  "worker/espn.js": {
-  "whole file": "17a1b9fd13226746da86"
+  "whole file": "97b97466ada49c50983f"
  },
  "worker/legacy.js": {
-  "whole file": "7c205bb9060578cf0e52"
+  "whole file": "fa8c0c0803c02de0afcd"
  },
  "worker/cb-fallback.js": {
-  "whole file": "7fcff8f9831d76137813"
+  "whole file": "bce3265f24f74ac77adf"
  },
  "worker/gate.js": {
-  "whole file": "025e91a4e697dc63a4f1"
+  "whole file": "150731ff7f9bb5e91f2f"
  }
 }

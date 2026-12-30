@@ -1,5 +1,3 @@
-/* LOCKED NOTE #916 (LOCKED #916): issue 898, LOCKED NOTE #919 (LOCKED #919): issue 1130, LOCKED NOTE #923 (LOCKED #923): issue 1274, LOCKED NOTE #924 (LOCKED #924): issue 1336, LOCKED NOTE #925 (LOCKED #925): issue 1413, LOCKED NOTE #928 (LOCKED #928): issue 1722, LOCKED NOTE #933 (LOCKED #933): issue 2303, LOCKED NOTE #935 (LOCKED #935): issue 2391. Fixed for good, see LOCKED-NOTES.md. */
-/* LOCKED NOTE #1021 (LOCKED #1021): issue 318. Fixed for good, see LOCKED-NOTES.md. */
 /* AF-CB-FALLBACK-V1: Cloudbet American football lines written as SportyBet events at all times, SportyBet never waited for
    (worker/cb-fallback.js + worker/legacy.js), without any network.
    Cloudbet answers: real, read 21 Dec 2026 (tests/fixtures/cloudbet-nfl-20261221.json, trimmed). Every real line was listed

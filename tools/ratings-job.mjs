@@ -13,7 +13,6 @@
 import { fileURLToPath } from "url"; import path from "path"; import { createRequire } from "module"; const require = createRequire(import.meta.url), F = require("../shared/af-formula.js");
 import { openStore } from "./r2-store.mjs"; import { SEASONS, AF_LEAGUES } from "./season-store.mjs"; import { leagueNumbers, H2H_MAX, H2H_SEASONS } from "../worker/espn.js"; import { prepare, follow, RATING_ID } from "./ratings-core.mjs"; import { BOOKED, SIDES, PICKS, HONEST, MIN_GAMES } from "./backtest-core.mjs";
 /* what only stands beside the ratings (tables, the honest chance) never holds them back: when it can not be read it is left out and told */
-/* LOCKED NOTE #613: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const beside = async (what, get) => { try { return await get(); } catch (e) { console.log("::warning::" + what + " could not be read and is left out: " + String((e && e.message) || e).slice(0, 160)); return null; } };
 export const ID = F.ID + "/" + RATING_ID, SINCE = Date.UTC(2026, 11, 20) / 1000, RUN = 6.4 * 3600, DAY = 86400; /* the ratings of a day are ready at about this time (UTC) */
 const day = (s) => new Date(s * 1000).toISOString().slice(0, 10), r3 = (x) => Math.round(x * 1e3) / 1e3;

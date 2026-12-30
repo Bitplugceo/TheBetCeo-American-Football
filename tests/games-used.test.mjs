@@ -1,4 +1,3 @@
-/* LOCKED NOTE #1155 (LOCKED #1155), LOCKED NOTE #1156 (LOCKED #1156), LOCKED NOTE #1157 (LOCKED #1157), LOCKED NOTE #1158 (LOCKED #1158), LOCKED NOTE #1159 (LOCKED #1159). Fixed for good, see LOCKED-NOTES.md. */
 /* The rules behind the list of used games: rest days, "has a team played since", the season a game belongs to, the words beside a box. The same text in every engine. */
 import { createRequire } from "node:module"; const G = createRequire(import.meta.url)("../shared/games-used.js"), H = 36e5, D = 864e5, now = Date.now(), start = now + 5 * H;
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " — " + JSON.stringify(x))); } }, same = (n, a, b) => ok(n, JSON.stringify(a) === JSON.stringify(b), { got: a, want: b });

@@ -39,7 +39,6 @@ export function linesOnly(markets) {
     const d = Math.abs(1 / P(a) - 1 / P(b)), k = String(m.id); if (!best[k] || d < best[k].d - 1e-9) best[k] = { d, i };
   });
   return markets.map((m, i) => {
-    /* LOCKED NOTE #23: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const k = String(m && m.id), o = Object.assign({}, m); if (best[k] && !own[k]) o.favourite = best[k].i === i ? 1 : 0;
     if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.odds; delete y.probability; if (P(x) > 1 && Number(x.isActive) === 1) y.paid = P(x); return y; });
     return o;
@@ -64,7 +63,6 @@ export function learnPageSize(caps, asked, rows, total) {
   if (!caps || caps.upcomingPageSize || asked !== BIG_PAGE) return;
   if (rows > 100) caps.upcomingPageSize = BIG_PAGE; else if (total > 100) caps.upcomingPageSize = 100;
 }
-/* LOCKED NOTE #220: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const eventsOf = (t) => (t && typeof t === "object" && Array.isArray(t.events) ? t.events.filter((e) => e && typeof e === "object") : []);
 const rowsOf = (body) => tournamentsOf(body).reduce((n, t) => n + eventsOf(t).length, 0);
 export const upcomingPath = (page, size) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent(SPORT) + "&marketId=" + LIST_MARKETS + "&pageSize=" + (size || 100) + "&pageNum=" + page;
@@ -78,12 +76,10 @@ export function mergeUpcoming(snap, body, page, at, pageSize) {
     s.tids[L.key + "|" + (t.categoryName || "") + " - " + (t.name || "")] = String(t.id || "");
     if (ev && ev.eventId) events.push(Object.assign(compactUpcoming(ev, t), { lk: L.key }));
   }));
-  /* LOCKED NOTE #170: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const reportedTotal = Number(body && body.data && body.data.totalNum) || 0;
   /* an empty later page that reports no total says nothing about the pages already held: keep them */
   if (reportedTotal > 0 || page === 1) s.totalNum = reportedTotal;
   s.nPages = Math.max(1, Math.min(MAX_WINDOW_PAGES, Math.ceil(s.totalNum / (pageSize || 100))));
-  /* LOCKED NOTE #1126: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   s.pages[page] = { at, events, other };
   Object.keys(s.pages).forEach((p) => { if (Number(p) > s.nPages) delete s.pages[p]; });
   /* every page held counts once, however often it was read */
@@ -198,7 +194,6 @@ async function listRoute(url, env) {
   const texts = (await Promise.all(lksOf(url).map((k) => getText(env, K.list(k))))).filter(Boolean);
   if (!texts.length) return jres({ ok: false, error: "snapshot_not_built_yet", message: "The worker has not built its fixture list yet; it refreshes every few minutes." }, 503);
   /* stored text is checked before it is spliced into the answer: one corrupt list is a retryable error, never a broken reply */
-  /* LOCKED NOTE #217: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const text of texts) { let v = null; try { v = JSON.parse(text); } catch (_e) {} if (!v || typeof v !== "object" || Array.isArray(v)) return jres({ ok: false, error: "snapshot_unreadable", retryable: true }, 503); }
   return textRes('{"ok":true,"bizCode":10000,"data":{"tournaments":[' + texts.join(",") + "]}}");
 }
@@ -217,7 +212,6 @@ async function eventRoute(url, env) {
 async function historyRoute(url, env) {
   const L = LEAGUE_BY_KEY[String(url.searchParams.get("league") || "")], home = String(url.searchParams.get("home") || ""), away = String(url.searchParams.get("away") || "");
   const before = beforeOf(url), n = Math.max(1, Math.min(15, Number(url.searchParams.get("n")) || 10));
-  /* LOCKED NOTE #185: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (before === null) return jres({ ok: false, error: "before_must_be_a_moment" }, 400);
   if (!L || !home || !away || home === away) return jres({ ok: false, error: "league_home_away_required" }, 400);
   const finals = await loadFinals(env, L.key), st = await espnState(env), ls = (st.leagues || {})[L.key] || {};

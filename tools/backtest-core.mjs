@@ -29,7 +29,6 @@ export function lastTen(n, gH, gA, neutral) {
 }
 /* the app's lists of last games, moved on through time */
 export function lists(file, wait) {
-  /* LOCKED NOTE #1216: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const rows = [...file.games].sort((a, b) => a[1] - b[1] || a[0] - b[0]), of = new Map(), pairs = new Map(); let known = 0, from = 0, day = -1, numbers = null; const get = (m, k) => m.get(k) || (m.set(k, []), m.get(k)), pair = (a, b) => Math.min(a, b) + "/" + Math.max(a, b);
   const view = (g, t) => { const h = g[2] === t, x = [g[10][0] + g[10][1], g[11][0] + g[11][1]]; return { id: g[0], t: g[1], home: h, ns: !!(g[8] & 1), opp: h ? g[3] : g[2], pf: h ? g[6] : g[7], pa: h ? g[7] : g[6], pf1: h ? x[0] : x[1], pa1: h ? x[1] : x[0] }; };
   const last = (t, since) => { const l = of.get(t) || [], out = []; for (let i = l.length - 1; i >= 0 && out.length < 10; i--) { if (l[i].t < since) break; out.push(l[i]); } return out; }, avg = (l, k) => l.reduce((s, x) => s + x[k], 0) / l.length;
@@ -93,7 +92,6 @@ export function replay(file, lines, part = 0, parts = 1, each = null) {
     n++; const rated = K0.until(p.t), g = raw.get(p.id); L.until(p.t);
     for (; done < open.length && open[done].t + P.wait <= p.t; done++) { const o = open[done]; o.at.forEach((l, w) => { if (l) { T.learn("t", w, o.x.t - l.ft, o.y[0] - l.ft); T.learn("d", w, o.x.d - l.hcp, o.y[1] - l.hcp); } }); }
     if (!p.small && rated && K0.games(p) >= MIN_GAMES) { const at = linesOf(p.id); if (at[0] || at[1]) open.push({ t: p.t, x: K0.rate(p), y: p.y, at }); }
-    /* LOCKED NOTE #376: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (Math.floor(p.t / (7 * DAY)) % parts !== part || p.small || !rated || K0.games(p) < MIN_GAMES) continue; const [far, near] = linesOf(p.id); if (!near) continue;
     const N = L.numbers(p.t), any = L.at(g, 1e9), ten = N.n >= OLD.minLeagueGames ? lastTen(N, any.gH, any.gA, p.neutral) : null; if (!ten || any.gH.length < 10 || any.gA.length < 10) continue;
     const own = K0.rate(p), M = K0.M, real = { h: g[6], a: g[7], T: g[6] + g[7], D: g[6] - g[7], half: g[10][0] + g[10][1] + g[11][0] + g[11][1] }, block = p.t >= LATER_FROM ? 1 : 0, now = { [lk]: T.all(), part: F.TRUST.part };

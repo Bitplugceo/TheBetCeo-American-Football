@@ -1,6 +1,5 @@
 import { createEngineLock } from "./engine-lock.js";
 /* Design: Every engine is locked by its worker. */
-/* LOCKED NOTE #642: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const TT_LOCK = createEngineLock({ pinVars: ["TT_ENGINE_PIN"], salt: "tt", bucket: (env) => env && env.TT_BUCKET });
 import { hasStore, PREFIX } from "./store.js";
 import { cbKeyed } from "./cb-fallback.js";
@@ -18,9 +17,7 @@ export const BUILD = "af-worker-v1.0.0";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-AF-Admin, X-AF-Key, X-TT-Admin, X-TT-Key, X-Engine-Proxy-Token" };
 const json = (body, status) => new Response(JSON.stringify(body), { status: status || 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, CORS) });
 
-/* LOCKED NOTE #1214: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* in a browser only the engines' own pages may read the answers; the public copy of the app stays open to all */
-/* LOCKED NOTE #1219: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const OWN_PAGE = /^https:\/\/(([a-z0-9-]+\.)?thebetceo-(basketball|ice-hockey|american-football|tennis|baseball|football)\.pages\.dev|bitplugceo\.github\.io)$|^http:\/\/127\.0\.0\.1(:\d+)?$/; /* 127.0.0.1: the hourly robots open the page on their own machine */
 export function ownPagesOnly(request, res) {
   const from = request.headers.get("Origin");
@@ -92,7 +89,6 @@ async function ratingsRoute(request, env) {
 /* Design: The page is also served by this worker, so the Home Screen app updates without a VPN. */
 const APP_MIRROR_ORIGIN = "https://bitplugceo.github.io";
 const APP_MIRROR_TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json", webmanifest: "application/manifest+json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", css: "text/css; charset=utf-8" };
-/* LOCKED NOTE #50: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* Design: GitHub sends no visitor on from the page address of a renamed repository. An app that was put on the home screen under the old name gets its new versions here, from the new
    address; before is the old one, asked only while the new one does not have the file. */
 async function appMirrorRoute(request, url, repoPath, before) {
@@ -104,12 +100,9 @@ async function appMirrorRoute(request, url, repoPath, before) {
   if (!/^[A-Za-z0-9._\/-]{0,200}$/.test(rel) || rel.indexOf("..") >= 0 || rel.indexOf("//") >= 0) return new Response("bad path", { status: 400, headers: H });
   const file = rel === "" || rel.endsWith("/") ? rel + "index.html" : rel;
   const ext = (/\.([a-z0-9]+)$/i.exec(file) || [])[1] || "";
-  /* LOCKED NOTE #211: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!Object.prototype.hasOwnProperty.call(APP_MIRROR_TYPES, ext.toLowerCase())) return new Response("not served", { status: 404, headers: H });
   let r;
-  /* LOCKED NOTE #287: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const get = (from) => fetch(APP_MIRROR_ORIGIN + from + file, { signal: AbortSignal.timeout(15000), cf: { cacheTtl: 20, cacheEverything: true } });
-  /* LOCKED NOTE #645: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   try { r = await get(repoPath).catch((x) => { if (before) return null; throw x; }); if (before && (!r || !r.ok)) { const old = await get(before).catch(() => null); if (old && old.ok || !r) r = old; } if (!r) throw new Error("no answer"); /* any trouble at the new address asks the old one */ }
   catch (_e) { return new Response("github unreachable", { status: 502, headers: H }); }
   if (!r.ok) return new Response("github " + r.status, { status: r.status === 404 ? 404 : 502, headers: H });

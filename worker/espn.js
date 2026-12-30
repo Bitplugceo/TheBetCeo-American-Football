@@ -13,8 +13,6 @@ export const LEAGUE_BY_KEY = Object.fromEntries(AF_LEAGUES.map((l) => [l.key, l]
 export const KEEP_DAYS = 120, DAY = 864e5;
 export const RECENT_EVERY = 20 * 60e3, WEEK_EVERY = 60 * 60e3, BACKFILL_PER_RUN = 6;
 
-/* LOCKED NOTE #180: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-/* LOCKED NOTE #209: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const num = (v) => { if (v == null || typeof v === "boolean" || (typeof v === "string" && !v.trim())) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
 export const ymd = (ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, "");
 export const usDay = (ms) => ymd(ms - 5 * 3600e3);
@@ -22,7 +20,6 @@ export const usDay = (ms) => ymd(ms - 5 * 3600e3);
 export function normTeam(s) {
   return String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[.'’]/g, "")
     .replace(/[^a-z0-9]+/g, " ").replace(/\bst\b(?=\s*$)/, "state").replace(/\s+/g, " ").trim()
-    /* LOCKED NOTE #267: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     .replace(/^la (?=rams$|chargers$)/, "los angeles ").replace(/^ny (?=giants$|jets$)/, "new york ");
 }
 export function teamNames(t) {
@@ -53,9 +50,7 @@ export function rowsOf(body, day) {
   return out;
 }
 export function validFinal(r) {
-  /* LOCKED NOTE #187: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!r || !r.done || r.void || !Number.isSafeInteger(r.hs) || !Number.isSafeInteger(r.as) || r.hs < 0 || r.as < 0 || !Array.isArray(r.q) || r.q.length !== 4 || r.q.some((x) => !x)) return false;
-  /* LOCKED NOTE #179: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (r.q.some((x) => !Number.isSafeInteger(x[0]) || !Number.isSafeInteger(x[1]) || x[0] < 0 || x[1] < 0)) return false;
   return !!(r.qt && r.qt[0] === r.hs && r.qt[1] === r.as);
 }
@@ -75,11 +70,9 @@ export async function fetchDay(L, day, fetchImpl) { const r = await espnJson(day
 export async function fetchWeek(L, fetchImpl) { const r = await espnJson(weekUrl(L), fetchImpl); return r.body ? { rows: rowsOf(r.body, null) } : { rows: [], error: r.error }; }
 
 const K = { finals: (lk) => "espn/" + lk + "/finals.json", sched: (lk) => "espn/" + lk + "/sched.json", state: "espn/state.json" };
-/* LOCKED NOTE #208: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const cleanRows = (v) => (Array.isArray(v) ? v.filter((r) => r && typeof r === "object" && !Array.isArray(r) && typeof r.id === "string" && r.id) : []);
 export function mergeRows(finals, sched, rows, now) {
   const F = new Map(cleanRows(finals).map((r) => [r.id, r])), S = new Map(cleanRows(sched).map((r) => [r.id, r]));
-  /* LOCKED NOTE #182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   cleanRows(rows).forEach((r) => { if (validFinal(r)) { F.set(r.id, r); S.delete(r.id); } else if (r.void) { F.delete(r.id); if (!r.done) S.set(r.id, r); else S.delete(r.id); } else if (!r.done) S.set(r.id, r); else S.delete(r.id); });
   const keepFrom = now - KEEP_DAYS * DAY;
   const f = [...F.values()].filter((r) => r.t >= keepFrom).sort((a, b) => a.t - b.t);
@@ -178,7 +171,6 @@ async function cachedJson(url, ttlS, fetchImpl, usable) {
   if (cache) { try { const hit = await cache.match(ck); if (hit) { const body = await hit.json(); if (!usable || usable(body)) return { body, cached: true }; } } catch (_e) {} }
   const r = await espnJson(url, fetchImpl, 15000);
   /* an answer that can not be used is never put away: the next try asks again instead of reading the same bad answer for weeks */
-  /* LOCKED NOTE #178: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (r.body && cache && (!usable || usable(r.body))) { try { await cache.put(ck, new Response(JSON.stringify(r.body), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + ttlS } })); } catch (_e) {} }
   return r;
 }
@@ -210,19 +202,16 @@ export async function headToHead(env, L, homeId, awayId, before, fetchImpl) {
   const errors = []; let requests = 0;
   for (let s = seasonOf(before), i = 0; i < H2H_SEASONS && meetings.length < H2H_MAX; i++, s--) {
     /* the source hands out the regular season (2) and the games after it (3) apart */
-    /* LOCKED NOTE #132: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const url = ESPN_BASE + L.espn + "/teams/" + encodeURIComponent(homeId) + "/schedule?season=" + s + "&seasontype=", ids = [], events = [];
     for (const r of await Promise.all([2, 3].map((k) => cachedJson(url + k, s < seasonOf(before) ? 7 * 86400 : 6 * 3600, fetchImpl, (b) => !!(b && Array.isArray(b.events)))))) { if (!r.cached) requests++; if (r.body && Array.isArray(r.body.events)) events.push(...r.body.events); else errors.push(s + ": " + (r.error || "espn_schedule_unusable")); }
     events.forEach((e) => { const c = e && e.competitions && e.competitions[0]; if (!c || !(Date.parse(e.date) < before) || seen.has(String(e.id)) || ids.includes(String(e.id))) return; if ((c.competitors || []).some((x) => String(x.team && x.team.id) === String(awayId))) ids.push(String(e.id)); });
     for (const id of ids) {
       if (meetings.length >= H2H_MAX) break;
       const usableSummary = (b) => { const row = summaryRow(b, id), pair = row && new Set([row.h.id, row.a.id]); return !!(row && pair.has(String(homeId)) && pair.has(String(awayId)) && (row.void || !row.done || validFinal(row))); };
-      /* LOCKED NOTE #177: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       const sr = await cachedJson(ESPN_BASE + L.espn + "/summary?event=" + encodeURIComponent(id), 30 * 86400, fetchImpl, usableSummary); if (!sr.cached) requests++;
       if (!sr.body) { errors.push(id + ": " + sr.error); continue; }
       const row = summaryRow(sr.body, id);
       /* a meeting whose report came in but can not be used is a gap, not a meeting that never was; a cancelled or unfinished one is neither */
-      /* LOCKED NOTE #251: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (!row || (row.done && !row.void && row.ty !== 1 && row.t < before && (!validFinal(row) || !(new Set([row.h.id, row.a.id]).has(String(homeId)) && new Set([row.h.id, row.a.id]).has(String(awayId)))))) { if (await h2hStillMissing(env, id)) errors.push(id + ": espn_summary_unusable"); continue; }
       add(row);
     }

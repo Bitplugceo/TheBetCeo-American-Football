@@ -43,7 +43,6 @@ export async function learnPost(request, env, now) {
   const byDay = new Map(); let bad = Math.max(0, body.rows.length - 400); /* over the cap is refused, never silently dropped */
   raw.forEach((x) => { const r = cleanLearnRow(x, now); if (!r) { bad++; return; } const d = dayOf(r.t); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r); });
   /* a good row of a game more than eight days away is not lost: the page keeps it and sends it again */
-  /* LOCKED NOTE #300: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const later = raw.filter((x) => x && Number(x.t) > now + 8 * DAY && cleanLearnRow(x, Number(x.t) - DAY)).map((x) => x.id + "|" + x.mk);
   let added = 0, updated = 0;
   for (const [d, rows] of byDay) {
@@ -68,7 +67,6 @@ export async function savedPredictions(env, now) {
 }
 
 /* Design: a whole-number line is played with the half point in the pick's favour (OVER 44 as 43.5, UNDER 44 as 44.5), so it is graded there; else only wins would be left out as returned stakes */
-/* LOCKED NOTE #487: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function playedLine(side, line) { const n = Number(line); return line !== null && line !== "" && typeof line !== "boolean" && Number.isInteger(n) ? n + (side === "OVER" ? -0.5 : 0.5) : line; }
 export async function settleLearn(env, now) {
   now = now || Date.now();
@@ -105,14 +103,12 @@ export function pairedGain(rows, b, a) {
   const d = rows.map((r) => rowRet(r, b) - rowRet(r, a)), n = d.length;
   if (!n) return { n: 0, mean: 0, p: 1 };
   const m = d.reduce((x, y) => x + y, 0) / n, v = n > 1 ? d.reduce((x, y) => x + (y - m) * (y - m), 0) / (n - 1) : 0, se = Math.sqrt(v / n);
-  /* LOCKED NOTE #482: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const z = se > 0 ? m / se : m > 0 ? Infinity : m < 0 ? -Infinity : 0, p = 0.5 * erfc(z / Math.SQRT2);
   return { n, mean: Math.round(m * 10000) / 10000, p: Math.round(p * 10000) / 10000 };
 }
 function erfc(x) { const t = 1 / (1 + 0.5 * Math.abs(x)), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : 2 - y; }
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 /* the value that was taken back: it is not tried again on the same games, only after as many new plays as it took to take it back */
-/* LOCKED NOTE #420: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const backed = (set, prev, R) => (prev && prev.rolledBack === true && Number.isFinite(prev.prev) && scoreAt(set.filter((r) => r.t > Number(prev.changedAt)), prev.prev).k < R.rollbackAfter ? prev.prev : null);
 export function tuneOne(rows, prev, now, R) {
   R = R || LEARN_RULES;
@@ -122,7 +118,6 @@ export function tuneOne(rows, prev, now, R) {
   const clamp = (v) => Math.round(Math.min(hi, Math.max(lo, v)) * 100) / 100;
   const cur = prev && Number.isFinite(prev.v) ? prev.v : clamp(median(set.slice(-20).map((r) => r.thr)));
   const state = Object.assign({}, prev || {}, { v: cur, n, plays, noPlays: n - plays, checkedAt: now });
-  /* LOCKED NOTE #252: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (prev && Number.isFinite(prev.prev) && Number.isFinite(prev.changedAt) && prev.changedAt > 0 && !prev.rolledBack) {
     const after = set.filter((r) => r.t > prev.changedAt), nw = scoreAt(after, cur), old = scoreAt(after, prev.prev);
     if (nw.k >= R.rollbackAfter) {
@@ -131,7 +126,6 @@ export function tuneOne(rows, prev, now, R) {
           log: { action: "rollback", from: cur, to: prev.prev, reason: `next ${nw.k} plays at ${cur}: ${nw.w}W ${nw.k - nw.w}L (${nw.u} points); ${prev.prev} would have made ${old.u} points on the same games` } };
       }
       state.prev = undefined; state.changedAt = undefined;
-    /* LOCKED NOTE #351: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     } else if (!(prev.changedAt <= now && now - prev.changedAt <= R.windowDays * DAY)) { state.prev = undefined; state.changedAt = undefined; /* hardly a game passes it: the waiting ends with the window, and it is learnt again */
     } else return { state: Object.assign(state, { status: "checking the last change (" + nw.k + "/" + R.rollbackAfter + " plays)" }), log: null, n };
   }
@@ -153,15 +147,12 @@ export function tuneOne(rows, prev, now, R) {
     log: { action: best > cur ? "raised" : "lowered", from: cur, to: best, reason: `${n} settled rows (${n - plays} NO PLAY), ${cands.length} values tried. Older 70%: ${bestU.u} points at ${best} vs ${scoreAt(train, cur).u} at ${cur}. Newest 30%: ${tb.u} vs ${tc.u} (gain ${g.mean} a row, p=${g.p})` } };
 }
 /* a game moved to another day stands in two files: the row made last counts, once */
-/* LOCKED NOTE #144: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function oneEach(all) {
   const by = new Map(); all.forEach((r) => { const k = r.id + "|" + r.mk, ex = by.get(k); if (!ex || Number(r.at) >= Number(ex.at)) by.set(k, r); });
   all.length = 0; by.forEach((r) => all.push(r));
 }
 /* the formula that plays now: the background run always opens the newest page, a phone may still hold an older one */
-/* LOCKED NOTE #135: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function playingVersion(rows, now = Date.now()) {
-  /* LOCKED NOTE #486: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const newest = (list) => list.reduce((a, r) => (r.mv && !(Number(r.at) > now + 36e5) /* a clock that is ahead */ && (!a || Number(r.at) > Number(a.at)) ? r : a), null);
   return (newest(rows.filter((r) => r.src === "shadow")) || newest(rows) || { mv: "" }).mv;
 }
@@ -183,9 +174,7 @@ export async function tuneThresholds(env, now) {
     if (res.n >= R.minRows || prev) (leagues[lk] = leagues[lk] || {})[mk] = res.state;
     if (res.log) log.unshift(Object.assign({ at: now, league: lk }, { market: mk }, res.log));
   }
-  /* LOCKED NOTE #145: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a league without a game in the window keeps what it has learned until its games come back */
-  /* LOCKED NOTE #480: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const [lk, ms] of Object.entries(keep.leagues || {})) for (const [mk, s] of Object.entries(ms)) if (!(now - Number(s && s.checkedAt) > R.windowDays * DAY) /* later it is forgotten */ && !(leagues[lk] && leagues[lk][mk])) (leagues[lk] = leagues[lk] || {})[mk] = Object.assign({}, s, { n: 0, plays: 0, noPlays: 0, status: "waiting 0/" + R.minRows });
   /* Design: Rows are deleted after 120 days. */
   let deleted = 0;
@@ -213,13 +202,11 @@ export async function leagueTrustPass(env, now) {
   const mv = playingVersion(all, now);
   all.forEach((r) => { if ((r.mv || "") !== mv || r.shut === true || r.use === false || (r.status !== "win" && r.status !== "loss")) return;
     rows.push({ lg: r.lg, t: r.t, win: r.status === "win", play: Math.abs(Number(r.edge)) >= Number(r.need) - 1e-9 }); });
-  /* LOCKED NOTE #474: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const kept = await getJson(env, "learn/league-trust.json", null); if (kept.unreadable) throw new Error("store_corrupt:learn/league-trust.json"); /* a pause is not forgotten because its file can not be read */
   let prev = kept.value;
   if (prev && mv && prev.mv !== mv) prev = { leagues: {}, log: Object.keys(prev.leagues || {}).filter((lg) => ["paused", "probation"].includes(prev.leagues[lg].state)).map((lg) => ({ at: now, lg, from: prev.leagues[lg].state, to: "new", why: "new formula: the record starts again" })).concat(prev.log || []) };
   const next = Object.assign(evaluateLeagues(rows, prev, now), { mv: mv || prev && prev.mv || "", config: configLab(labRows(all)) });
   await putJson(env, "learn/league-trust.json", next);
-  /* LOCKED NOTE #488: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { rows: rows.length, counts: next.counts, changes: next.log.filter((x) => x.at === now).length };
 }
 export async function leagueTrustGet(env) {
