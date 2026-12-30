@@ -1,8 +1,9 @@
 /* PART of index.html. */
+function afIdsOf(f) { const ids = []; [f.bookEventId, f.eventId, f.sourceEventId].forEach((x) => { const s = String(x || ""); if (!s) return; ids.push(s); const bare = s.replace(/^sr:match:/, ""); if (bare && bare !== s) ids.push(bare); if (/^\d+$/.test(s)) ids.push("sr:match:" + s); }); return ids; }
 function afSavedRowsFor(f, lines, lg) {
   if (!f || !lines || !lg || lines.manual || !(Number(f.start) > Date.now())) return null;
   const m = afSavedMap(), now = Date.now(), L = { league: lg.name, key: lg.key }, mode = engineRule.tag(), paused = !!afLeaguePausedWhy(lg.name), out = [];
-  const ids = []; [f.bookEventId, f.eventId, f.sourceEventId].forEach((x) => { const s = String(x || ""); if (!s) return; ids.push(s); const bare = s.replace(/^sr:match:/, ""); if (bare && bare !== s) ids.push(bare); if (/^\d+$/.test(s)) ids.push("sr:match:" + s); });
+  const ids = afIdsOf(f);
   for (const mk of AF_ACTIVE_MARKETS) {
     const q = lines[mk]; if (!q) continue;
     const x = afNewestSaved(ids, mk), z = x && x.fin;

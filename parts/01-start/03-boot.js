@@ -31,7 +31,7 @@ function boot() {
   ["a", "b"].forEach((s) => PLAYER_FIELDS.forEach((f) => { const el = document.getElementById(s + f); if (el) el.addEventListener("input", afHistoryEdited); }));
   AF_H2H_IDS.forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("input", afHistoryEdited); });
   document.getElementById("fetchBtn").addEventListener("click", () => fetchStats());
-  document.getElementById("runBtn").addEventListener("click", () => { try { afRequestRun().catch((e) => addIssue("Run failed: " + String(e && e.message || e))); } catch (e) { addIssue("runEngine crashed: " + e.message); engineDebug("runEngine crash", { e: e.stack }); } });
+  document.getElementById("runBtn").addEventListener("click", () => { try { afRunPressed().catch((e) => addIssue("Run failed: " + String(e && e.message || e))); } catch (e) { addIssue("runEngine crashed: " + e.message); engineDebug("runEngine crash", { e: e.stack }); } });
   document.getElementById("clearBtn").addEventListener("click", () => { ls.value = ""; ls.dispatchEvent(new Event("change")); afFreshRestore(); setEngineAlert(false); g_issues.length = 0; });
   document.getElementById("inputsCopyBtn").addEventListener("click", () => { const o = {}; document.querySelectorAll(".wrapper input").forEach((el) => { if (el.id) o[el.id] = el.type === "checkbox" ? el.checked : el.value; }); o.league = ls.value; const b = document.getElementById("inputsCopyBtn"), said = (ok) => { const old = b.dataset.label || (b.dataset.label = b.textContent); b.textContent = ok ? "✅" : "❌"; setTimeout(() => { b.textContent = old; }, 1800); }; copyText(JSON.stringify(o)).then(() => said(true), () => said(false)); });
   afFreshCapture();
@@ -77,7 +77,7 @@ function boot() {
   document.getElementById("trackerDeleteCancelBtn").addEventListener("click", () => { conf.classList.remove("open"); conf.setAttribute("aria-hidden", "true"); });
   document.getElementById("trackerDeleteOkBtn").addEventListener("click", () => { if (delIdx >= 0) { const victim = afResolveRenderedPick(delIdx), j = victim ? g_tracker.picks.indexOf(victim) : -1; if (j >= 0) { g_tracker.picks.splice(j, 1); trackerSave(); afNoteDeleted(victim); } renderTracker(); } conf.classList.remove("open"); conf.setAttribute("aria-hidden", "true"); });
   renderTracker();
-  setInterval(() => { if (document.hidden) return; pullWorkerPicks().then(() => autoSettle()); pullSavedPredictions(false); }, 5 * 60000); pullWorkerPicks(); pullSavedPredictions(true);
+  setInterval(() => { if (document.hidden) return; pullWorkerPicks().then(() => autoSettle()); pullSavedPredictions(false); }, 5 * 60000); TableView.asking(() => { renderTracker(); if (window.__rvRepaint) window.__rvRepaint(); }); pullWorkerPicks().then(() => window.__afPullFailed ? TableView.answered(false) : TableView.answeredAfter(true, autoSettle())); pullSavedPredictions(true);
   scheduleLiveClockPoll(0);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && g_tracker.picks.some((p) => p.resultStatus === "pending")) scheduleLiveClockPoll(0); });
   window.__BETCEO_ENGINE_BOOT_SEEN = true;

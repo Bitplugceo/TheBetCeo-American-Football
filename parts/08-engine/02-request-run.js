@@ -12,6 +12,16 @@ function afHomeEligible(rows, lg, A, B) {
     return why ? Object.assign({}, p, { pick: "NO PLAY", grade: "NaN", blockedPick: p.pick, reason: why }) : p;
   });
 }
+/* Owner's order of 30 Dec 2026: a chosen match that is predicted already shows its table by itself, as if Run was pressed. Until Run is pressed it is only shown: no pick is saved and the learner writes nothing. */
+let g_afShown = null;
+function afOnlyShown() { return !!g_afShown && g_afShown === AppState.fixture; }
+function afShowPredicted(f) {
+  if (window.AF_SHADOW || AppState.fixture !== f || g_afRunFor === f || !AF_ACTIVE_MARKETS.some((mk) => afNewestSaved(afIdsOf(f), mk))) return;
+  g_afShown = f; afRequestRun().catch((e) => reportSoftFailure("show-predicted", e));
+}
+/* the Run button */
+let g_afRunFor = null;
+function afRunPressed() { g_afShown = null; g_afRunFor = AppState.fixture; return afRequestRun(); }
 function afRequestRun() {
   const f0 = AppState.fixture, lf0 = AppState.lastFetch, id = ++g_afRunQueued, gen = window.__afMatchGen || 0;
   if (!g_afLoad && f0 && lf0 && lf0.failed) { const load = withErrorBoundary(fetchStats, "fetchStats_runRetry")(); g_afLoad = { f: f0, load }; load.then(() => { if (g_afLoad && g_afLoad.load === load) g_afLoad = null; }); }
