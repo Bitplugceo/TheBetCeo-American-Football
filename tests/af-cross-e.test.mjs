@@ -29,13 +29,6 @@ const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   ok("string has reported", ln.check([{ n: 1, title: "t", was: "w", now: "n", file: "index.html", has: "x" }]).length === 1);
   ok("markdown no undefined", !/undefined/.test(ln.markdown([{ n: 1, title: "t", was: "w", file: "index.html" }])));
 }
-/* already: a Cloudbet event with no markets does not block the SportyBet copy */
-{
-  const cb = await import("../worker/cb-fallback.js"), now = Date.now();
-  const snap = [{ eventId: "sr:match:1", estimateStartTime: now + 36e5, checkedAt: now, markets: [{ id: "225" }] }];
-  const out = cb.withSupplement(snap, { events: [{ eventId: "sr:match:1", lk: "nfl", estimateStartTime: now + 36e5, markets: [] }] }, "nfl", now);
-  ok("zero-market Cloudbet keeps SportyBet line", out.length === 1 && out[0].markets.length === 1, out);
-}
 /* a corrupt stored file is not overwritten by a delete/write */
 {
   const store = await import("../worker/store.js"); let stored = "{corrupt", threw = "";

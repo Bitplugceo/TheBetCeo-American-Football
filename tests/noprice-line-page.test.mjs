@@ -1,13 +1,12 @@
-/* AF-NOPRICE-LINE-V1 page side: a line listed without a price (SportyBet suspended it, or Cloudbet lists it without one,
-   as it did for every American football line on 21 Dec 2026) is still the market's line: picked, predicted and booked by
-   its ids, never given a price. The markets are the real Cloudbet answer (tests/fixtures/cloudbet-nfl-20261221.json)
-   turned into SportyBet markets by worker/cb-fallback.js; the team history numbers are synthetic. Nothing leaves the page. */
+/* AF-NOPRICE-LINE-V1 page side: a line that stands closed at every bookmaker, so without a price, is still the market's line: picked, predicted and booked by
+   its ids, never given a price. The markets come out of worker/book-lines.js; the numbers of the lines and of the teams' games are made up. Nothing leaves the page. */
 import { createRequire } from "module"; const require = createRequire(import.meta.url); const { chromium } = require("playwright");
 import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const C = await import("../worker/cb-fallback.js");
-const fx = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "cloudbet-nfl-20261221.json"), "utf8"));
-const markets = C.sbMarketsFromCloudbet(fx.event, false, { home: "Kansas City Chiefs", away: "New England Patriots" });
+const { joinLines } = await import("../worker/book-lines.js");
+const NOW = Date.now(), shut = {}, boxes = { 225: [33, 34, 35, 36, 37, 38, 39, 40, 41], 68: [17.5, 18.5, 19.5], 227: [23.5, 24.5, 25.5], 228: [12.5, 13.5, 14.5], 223: [-11.5, -10.5, -9.5] };
+for (const [id, lines] of Object.entries(boxes)) for (const l of lines) shut[id + "|" + (l === null ? "" : l)] = NOW;
+const markets = joinLines([{ book: "bangbet", at: NOW, home: "Kansas City Chiefs", away: "New England Patriots", p: {}, shut }], { home: "Kansas City Chiefs", away: "New England Patriots" }, NOW, true).markets;
 let pass = 0, fail = 0; const ok = (name, c, extra) => { if (c) pass++; else { fail++; console.log("  FAIL " + name + (extra ? " — " + extra : "")); } };
 const browser = await chromium.launch(); const page = await browser.newPage();
 await page.addInitScript(() => { try { if (!localStorage.getItem("AF_LEAGUE_TRUST_V1")) localStorage.setItem("AF_LEAGUE_TRUST_V1", JSON.stringify({ ok: true, leagues: {}, fetchedAt: Date.now() })); } catch (_e) {} }); /* the league records are there, as on a phone that has asked the learner; without them every pick is held (tests/league-hold-page.test.mjs) */
@@ -34,8 +33,8 @@ const R = await page.evaluate((markets) => {
   const rows = res.rows.map((p) => ({ mk: p.marketKey, pick: p.pick, line: p.line, mid: p.midLine, priced: Object.keys(p).some((k) => /odds|price|^ev$/i.test(k)), book: p.book && [p.book.marketId, p.book.specifier, p.book.outcomeId].join("|") }));
   return { lines, mx: mx && { line: mx.line }, mid: mid && mid.line, noIds, bookable: afLineBookable(L5.ft), rows };
 }, markets);
-ok("all five markets get a line from the unpriced Cloudbet answer", ["ft", "h1", "tth", "tta", "hcp"].every((k) => R.lines[k]), JSON.stringify(R.lines));
-ok("Cloudbet's main lines are taken: total 37, 1st half 18.5, team totals 24.5 / 13.5", R.lines.ft.line === 37 && R.lines.h1.line === 18.5 && R.lines.tth.line === 24.5 && R.lines.tta.line === 13.5, JSON.stringify(R.lines));
+ok("all five markets get a line from closed lines", ["ft", "h1", "tth", "tta", "hcp"].every((k) => R.lines[k]), JSON.stringify(R.lines));
+ok("the middle line of each market is taken: total 37, 1st half 18.5, team totals 24.5 / 13.5", R.lines.ft.line === 37 && R.lines.h1.line === 18.5 && R.lines.tth.line === 24.5 && R.lines.tta.line === 13.5, JSON.stringify(R.lines));
 ok("handicap main line: home -10.5 kept as margin 10.5 (page convention)", R.lines.hcp.line === 10.5);
 ok("a line holds no price field", Object.values(R.lines).every((l) => !l.keys.some((k) => /odds|price|over$|under$/i.test(k))), JSON.stringify(R.lines.ft));
 ok("booking ids are the SportyBet ones", R.lines.ft.ob.marketId === "225" && R.lines.ft.ob.specifier === "total=37" && R.lines.ft.ob.outcomeId === "12" && R.lines.ft.ub.outcomeId === "13" && R.lines.hcp.ob.outcomeId === "1714" && R.lines.hcp.ob.specifier === "hcp=-10.5");

@@ -22,23 +22,21 @@
   "onFixtureSelect": "74fe44a5c58ad1b6cd2e",
   "fetchStats": "e62f35cadef84a40995a",
   "afLinesFromMarkets": "e3801c2ce958c6215c18",
-  "fetchLines": "cbe612a31e823aec9c60",
+  "fetchLines": "c6dced40f1fda60db169",
+  "afShowLines": "601fee1590e5f86e35e0",
   "afRefreshLinesBeside": "f301621dec7ba9438242",
   "fetchT": "adea08d4b060783055b3",
-  "fetchFixtures": "362f43f632b5d4043f23",
-  "getLines": "e26adc2cce5dfb31ad18",
+  "fetchFixtures": "fdb03d8a93da738aa8a7",
+  "getLines": "0cfd57452e262fc7c5d0",
   "afMarketLines": "2d0f38a421a7bac34715"
  },
  "worker/espn.js": {
   "whole file": "97b97466ada49c50983f"
  },
  "worker/legacy.js": {
-  "whole file": "fa8c0c0803c02de0afcd"
- },
- "worker/cb-fallback.js": {
-  "whole file": "182b597a647902494afd"
+  "whole file": "a5358eb1434f38a4bf5c"
  },
  "worker/gate.js": {
-  "whole file": "150731ff7f9bb5e91f2f"
+  "whole file": "6d4c32e374bec198c6e3"
  }
 }

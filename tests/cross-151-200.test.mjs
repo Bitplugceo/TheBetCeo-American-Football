@@ -72,19 +72,6 @@ const root = new URL("..", import.meta.url).pathname;
   const rows = E.rowsOf({ events: [{ id: "2", date: new Date().toISOString(), competitions: [{ status: { type: { name: "STATUS_FINAL", state: "post", completed: true } }, competitors: [{ homeAway: "home", team: { id: "1" }, score: null, linescores: [{ value: 0 }, { value: 0 }, { value: 0 }, { value: 0 }] }, { homeAway: "away", team: { id: "2" }, score: { value: "10" }, linescores: [{ value: 3 }, { value: 7 }, { value: 0 }, { value: 0 }] }] }] }] }, null);
   ok("missing score stays missing, text score still reads", rows[0].hs === null && rows[0].as === 10 && !E.validFinal(rows[0]), rows[0]); }
 
-/* a bad Sportradar 200 is not cached; one shared city word never passes the team match */
-{ const C = await import("../worker/cb-fallback.js");
-  ok("city alone stays under the pair threshold", C.nameSim("miami", "miami hurricanes") < 0.6 && C.teamSim({ name: "Miami Dolphins", key: "x-miami-dolphins" }, { n: "Miami", m: "Miami Hurricanes" }) < 0.6);
-  ok("the right team still matches", C.teamSim({ name: "Miami Dolphins", key: "x-miami-dolphins" }, { n: "Miami", m: "Miami Dolphins" }) >= 0.6);
-  const mem = new Map(), bucket = { get: async (k) => mem.has(k) ? { text: async () => mem.get(k), etag: "e" } : null, put: async (k, v) => { mem.set(k, v); return {}; } };
-  const realFetch = globalThis.fetch; let body = {};
-  globalThis.fetch = async () => new Response(JSON.stringify(body), { status: 200 });
-  try { const env = { TT_BUCKET: bucket };
-    ok("empty 200 is not cached", (await C.srDay(env, "2026-01-01")).length === 0 && mem.size === 0, [...mem.keys()]);
-    body = { doc: [{ data: { sport: { realcategories: [] } } }] };
-    ok("a real empty day is cached", (await C.srDay(env, "2026-01-01")).length === 0 && mem.size === 1, [...mem.keys()]);
-  } finally { globalThis.fetch = realFetch; } }
-
 /* one corrupt stored list is a retryable 503; one malformed tournament/event loses nothing else */
 { const L = await import("../worker/legacy.js");
   const snap = L.mergeUpcoming(null, { data: { totalNum: 1, tournaments: [null, { name: "NFL", categoryName: "USA", events: {} }, { name: "NFL", categoryName: "USA", id: "31", events: [null, { eventId: "sr:match:1", estimateStartTime: Date.now() + 864e5, homeTeamName: "A", awayTeamName: "B", markets: [] }] }] } }, 1, Date.now(), 100);
