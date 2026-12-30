@@ -5,7 +5,7 @@
 export const PREFIX = "af/v1/lines/", CLOUDBET = "american_football", SPORTRADAR = 16;
 const MAIN = ["moneyline", "handicap", "totals", "totals_period_first_half", "team_totals", "team_total_period_first_half", "handicap_period_first_half"], MORE = ["quarter_total", "quarter_handicap", "totals_period_second_half"];
 export const READS = {
-  next: [0, 3, 15, 5, MAIN], "next more": [0, 3, 30, 10, MORE], later: [3, 10, 45, 0, MAIN], night: [10, 30, 120, 0, MAIN], days: [30, 102, 180, 0, MAIN], week: [102, 198, 360, 0, MAIN], "days more": [3, 102, 240, 0, MORE],
+  next: [0, 3, 5, 1, MAIN], "next more": [0, 3, 15, 5, MORE], later: [3, 10, 15, 0, MAIN], night: [10, 30, 60, 0, MAIN], days: [30, 102, 180, 0, MAIN], week: [102, 198, 360, 0, MAIN], "days more": [3, 102, 240, 0, MORE],
 };
 export const BLOCKED = /simulated|\bsrl\b|virtual|esport|cyber|madden/i;
 /* SportyBet's markets that are kept, and Cloudbet's names for them. line: the name of the line in its answer; part: the name of the quarter number */
