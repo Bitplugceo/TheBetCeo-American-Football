@@ -77,6 +77,7 @@ jobs:
           node tests/season-store.test.mjs || bad="$bad season-store.test.mjs"
           node tests/settings.test.mjs || bad="$bad settings.test.mjs"
           node tests/meetings-rule.test.mjs || bad="$bad meetings-rule.test.mjs"
+          node tests/last5-only.test.mjs || bad="$bad last5-only.test.mjs"
           node tests/reach.test.mjs || bad="$bad reach.test.mjs"
           node tests/past-lines.test.mjs || bad="$bad past-lines.test.mjs"
           node tests/honest.test.mjs || bad="$bad honest.test.mjs"

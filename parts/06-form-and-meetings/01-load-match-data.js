@@ -49,10 +49,10 @@ async function afFetchH2H(lg, homeEspn, awayEspn, asOf) {
 }
 /* END LOCKED INPUT */
 async function afLoadMatchData(lg, f, asOf) {
-  /* the ratings file holds the last ten games and the meetings too; only a team with fewer than ten stored games is asked for on its own */
+  /* the ratings file holds the last five games and the meetings too; only a team with fewer than five stored games is asked for on its own */
   await Promise.all([afRatings.ready().catch(() => null), window.engineAbsences ? engineAbsences.ready(3000) : null]);
   const own = afRatings.games(f);
-  if (own) { if (own.numbers) g_afNumbers[lg.key] = Object.assign({}, own.numbers, { league: lg.name, key: lg.key, at: Date.now(), store: null }); return { gH: GamesUsed.recent(own.gH, f.start || asOf), gA: GamesUsed.recent(own.gA, f.start || asOf), h2h: own.h2h.slice(0, AF_CONFIG.h2hMax), h2hErr: "", numbers: leagueStats(lg), store: null, asOf: Number(asOf) || Date.now() }; }
+  if (own) { if (own.numbers) g_afNumbers[lg.key] = Object.assign({}, own.numbers, { league: lg.name, key: lg.key, at: Date.now(), store: null }); return { gH: GamesUsed.recent(own.gH, f.start || asOf).slice(0, AF_CONFIG.lastN), gA: GamesUsed.recent(own.gA, f.start || asOf).slice(0, AF_CONFIG.lastN), h2h: own.h2h.slice(0, AF_CONFIG.h2hMax), h2hErr: "", numbers: leagueStats(lg), store: null, asOf: Number(asOf) || Date.now() }; }
   let h2hErr = "";
   const [hist, h2h] = await Promise.all([afFetchHistory(lg, f.homeEspn, f.awayEspn, asOf), afFetchH2H(lg, f.homeEspn, f.awayEspn, asOf).catch((e) => { h2hErr = String(e && e.message || e); return Object.assign([], { failed: h2hErr }); })]);
   const gH = afTeamGames(hist.home, hist.opponents, f.start || asOf), gA = afTeamGames(hist.away, hist.opponents, f.start || asOf);

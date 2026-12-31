@@ -46,12 +46,12 @@
  },
  {
   "n": 5,
-  "title": "Home-screen name is TheBetCeo 🏈",
+  "title": "Home-screen name is TheBetCeo \ud83c\udfc8",
   "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo 🏈\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfc8\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
   "file": "index.html",
   "has": [
-   "content=\"TheBetCeo 🏈\""
+   "content=\"TheBetCeo \ud83c\udfc8\""
   ]
  },
  {
@@ -138,8 +138,8 @@
  {
   "n": 13,
   "title": "A box never calls the games of an earlier season verified",
-  "was": "The box said 10/10 VERIFIED while some of the ten games were from an earlier season.",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". The box says \"6/10 THIS SEASON + 4 OLDER\", and the list of used games marks the older ones. In basketball the home and away boxes hold games of this season only. Which games count did not change: ice hockey, American football and baseball use the last ten over the end of a season on purpose. Tennis has no seasons, and football's winter breaks are too long to tell a season by them.",
+  "was": "The box said 5/5 VERIFIED while some of the five games were from an earlier season.",
+  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\", superseded to five by the owner's last-5 strip of 31 December 2026. The box says \"3/5 THIS SEASON + 2 OLDER\", and the list of used games marks the older ones. American football uses the last five over the end of a season on purpose.",
   "file": "index.html",
   "has": [
    "var own = !h2h && root.GamesUsed"
@@ -193,11 +193,11 @@
  {
   "n": 18,
   "title": "The recent form counts games of this season and the last one, nothing older",
-  "was": "The last ten games were filled up from any older season.",
+  "was": "The last five games were filled up from any older season.",
   "now": "Owner's order of 29 December 2026: \"Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable\". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.",
   "file": "index.html",
   "has": [
-   "return { gH: GamesUsed.recent(own.gH, f.start || asOf), gA: GamesUsed.recent(own.gA, f.start || asOf)",
+   "return { gH: GamesUsed.recent(own.gH, f.start || asOf).slice(0, AF_CONFIG.lastN), gA: GamesUsed.recent(own.gA, f.start || asOf).slice(0, AF_CONFIG.lastN)",
    "GamesUsed.recent((Array.isArray(rows) ? rows : [])"
   ],
   "test": "tests/order2.test.mjs"
@@ -377,7 +377,7 @@
   "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
   "file": "index.html",
   "has": [
-   "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+   "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
    "--k:min(20.5vw,10.2vh,120px)"
   ],
   "test": "tests/look-page.test.mjs"
@@ -411,7 +411,7 @@
   "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
   "file": "index.html",
   "has": [
-   "▶ Predict</button>"
+   "\u25b6 Predict</button>"
   ],
   "test": "tests/look-page.test.mjs"
  },
@@ -500,5 +500,18 @@
    "ev: \"OFF\""
   ],
   "test": "tests/slip-mix.test.mjs"
+ },
+ {
+  "n": 44,
+  "title": "Last 5 only: form, meetings and inputs (owner, 31 Dec 2026)",
+  "was": "The engine asked for a longer window of games and meetings everywhere.",
+  "now": "Owner's order of 31 December 2026: strip American football to last 5 only, zero trace of the old window. Form is the last five games of each team that counts (three of five, four decided games at least), meetings are the last five, the input boxes, the ratings file, the worker history and meetings, and the tools all read five. Hard and Normal, the 60% rule, grades, prices and Auto Parlay are otherwise unchanged; a pick saved under the old rule carries the old tag and is not shown as this one.",
+  "file": "index.html",
+  "has": [
+   "lastN: 5, minGames: 5, h2hMax: 5",
+   "meetings-form-last5-1",
+   "var MEETINGS = 5, FORM = 5, MIN = 4"
+  ],
+  "test": "tests/last5-only.test.mjs"
  }
 ]

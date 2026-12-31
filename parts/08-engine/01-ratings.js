@@ -2,8 +2,8 @@
 (function afRatingsInstall() {
   "use strict";
   /* Design: The numbers of the coming games, made by the server every day from every past game (tools/ratings-job.mjs). The app reads that file when it starts and every three hours. It
-     also holds both teams' last ten games over the end of a season and their last meetings, so a game needs no other request and the first weeks of a season play too. A game is found
-     by its ESPN number, else by its two teams and its day. Without a rating of both teams nothing plays: the last ten games alone lost on past seasons. */
+     also holds both teams' last five games over the end of a season and their last meetings, so a game needs no other request and the first weeks of a season play too. A game is found
+     by its ESPN number, else by its two teams and its day. Without a rating of both teams nothing plays: the last five games alone lost on past seasons. */
   var RATING_ID = "132s4l9", MIN_GAMES = 5, EVERY_MS = 3 * 36e5, OLD_MS = 4 * 864e5, AGAIN_MS = 60e3, st = { file: null, byId: null, at: 0, triedAt: 0, error: null, fails: 0 }, busy = null, timer = 0;
   function pull(force) {
     if (busy) return busy;
@@ -49,12 +49,12 @@
   function trust() { return String(st.file.id).split("/")[0] === AFFormula.ID ? soundTrust(st.file.trust) : null; }
   /* a share that is no number is not taken: the built-in shares count for that league */
   function soundTrust(T) { if (!T || typeof T !== "object") return null; var ok = function (v) { return typeof v === "number" && isFinite(v); }, out = {}; Object.keys(T).forEach(function (k) { var x = T[k]; if (k === "part" ? ok(x) : x && [x.t, x.d].every(function (p) { return Array.isArray(p) && ok(p[0]) && ok(p[1]); })) out[k] = x; }); return out; }
-  /* the last ten games of both teams and their meetings as the app works with them; null when one team has fewer than ten stored */
+  /* the last five games of both teams and their meetings as the app works with them; null when one team has fewer than five stored */
   function games(f) {
-    var x = row(f); if (!x) return null; var H = x.side > 0 ? x.g[9] : x.g[10], A = x.side > 0 ? x.g[10] : x.g[9]; if (!Array.isArray(H) || !Array.isArray(A) || H.length < 10 || A.length < 10) return null;
+    var x = row(f); if (!x) return null; var H = x.side > 0 ? x.g[9] : x.g[10], A = x.side > 0 ? x.g[10] : x.g[9]; if (!Array.isArray(H) || !Array.isArray(A) || H.length < 5 || A.length < 5) return null;
     var num = function (v) { return typeof v === "number" && isFinite(v) ? v : NaN; }, one = function (g) { return { id: String(g[0]), t: g[1] * 1000, opp: String(g[2]), oppName: "", home: !!(g[3] & 1), ns: !!(g[3] & 2), ot: 0, pf: g[4], pa: g[5], pf1: num(g[6]), pa1: num(g[7]) }; };
     var met = (x.g[11] || []).map(function (m) { var h = x.side > 0 ? [m[2], m[3], num(m[4]), num(m[5])] : [m[3], m[2], num(m[5]), num(m[4])]; return { eventId: String(m[0]), t: m[1] * 1000, day: Math.floor((m[1] * 1000 + 3600000) / 86400000), home: h[0], away: h[1], h1Home: h[2], h1Away: h[3], ft: h[0] + h[1], h1: h[2] + h[3], tth: h[0], tta: h[1], hcp: h[0] - h[1] }; });
-    return { gH: H.map(one), gA: A.map(one), h2h: met, numbers: (st.file.numbers || {})[x.g[4]] || null, at: st.file.at };
+    return { gH: H.slice(0, 5).map(one), gA: A.slice(0, 5).map(one), h2h: met.slice(0, 5), numbers: (st.file.numbers || {})[x.g[4]] || null, at: st.file.at };
   }
   window.afRatings = { ready: ready, state: st, RATING_ID: RATING_ID, pull: pull, take: take, fresh: fresh, find: find, games: games };
   setTimeout(function () { pull(false); }, 4000);

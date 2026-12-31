@@ -1,8 +1,8 @@
 /* Design: The numbers of the coming football games, made anew every day from every past game. For both leagues all games are followed in order of time
    (tools/ratings-core.mjs), and two files come out: the coming games, for the app, and the games since the lines are recorded, with the numbers as they
    stood on the morning of the game, for the learner. It asks the storage directly and uses none of the Worker's daily requests.
-     af/v1/seasons/next.json.gz    { v, id, at, trust, open, numbers, names: { team: name } of all in the last ten, games: [[game, start (s), home, away, league, total, margin, 1 neutral, earlier games
-                                   of the team that has fewer, home's last ten games, away's, last meetings]], past }
+     af/v1/seasons/next.json.gz    { v, id, at, trust, open, numbers, names: { team: name } of all in the last five, games: [[game, start (s), home, away, league, total, margin, 1 neutral, earlier games
+                                   of the team that has fewer, home's last five games, away's, last meetings]], past }
                                    a last game: [game, start (s), opponent, 1 home + 2 neutral ground, for, against, first half for, against]
                                    a meeting: [game, start (s), points of the coming game's home side, of its away side, first half home, away]
      af/v1/seasons/rated.json.gz   { v, id, at, games: { "<game>": [total, margin, first half, earlier games, league] } }
@@ -26,14 +26,14 @@ export function openOf(league) {
   BOOKED.concat(SIDES).forEach((mk, k) => { const c = league.book[at][k], add = (blocks) => { let n = 0, won = 0; for (const line of c) for (const b of blocks) { n += line[b][0] - line[b][2]; won += line[b][1]; } return [n, n ? won / n : 0]; }, all = add([0, 1]), since = add([1]); out[mk] = [all[0] >= OPEN.picks && all[1] >= OPEN.won && since[1] >= OPEN.won ? 1 : 0, all[0], r3(all[1]), since[0], r3(since[1])]; });
   return out;
 }
-/* the last ten finished games of a team before a time, and the last meetings of two teams, the newest first, over the end of a season */
+/* the last five finished games of a team before a time, and the last meetings of two teams, the newest first, over the end of a season */
 export function lastGames(file, before) {
   const of = new Map(), put = (k, x) => { if (!of.has(k)) of.set(k, []); of.get(k).push(x); }, pair = (a, b) => Math.min(a, b) + "/" + Math.max(a, b);
   for (const g of file.games) {
     if (g[1] + 4.5 * 3600 > before) break; const H = g[10][0] + g[10][1], A = g[11][0] + g[11][1], ns = g[8] & 1 ? 2 : 0;
     put(g[2], [g[0], g[1], g[3], 1 + ns, g[6], g[7], H, A]); put(g[3], [g[0], g[1], g[2], ns, g[7], g[6], A, H]); put(pair(g[2], g[3]), [g[2], [g[0], g[1], g[6], g[7], H, A], [g[0], g[1], g[7], g[6], A, H]]);
   }
-  return { last: (t) => (of.get(t) || []).slice(-10).reverse(), met: (home, away) => (of.get(pair(home, away)) || []).filter((x) => x[1][1] > before - H2H_SEASONS * 365 * DAY).slice(-H2H_MAX).reverse().map((x) => (x[0] === home ? x[1] : x[2])) };
+  return { last: (t) => (of.get(t) || []).slice(-5).reverse(), met: (home, away) => (of.get(pair(home, away)) || []).filter((x) => x[1][1] > before - H2H_SEASONS * 365 * DAY).slice(-H2H_MAX).reverse().map((x) => (x[0] === home ? x[1] : x[2])) };
 }
 /* the league's averages and spreads over the last twelve months it played in, made by the server's own function */
 export const numbersOf = (file, now) => leagueNumbers(file.games.filter((g) => g[1] * 1000 > now - 365 * 864e5).map((g) => ({ id: String(g[0]), t: g[1] * 1000, done: true, ty: g[8] & 4 ? 3 : 2, ns: !!(g[8] & 1), ot: g[8] & 2 ? 1 : 0, hs: g[6], as: g[7], q: g[10].map((x, i) => [x, g[11][i]]), qt: [g[6], g[7]] })));
@@ -41,7 +41,7 @@ export function rateNext(file, now) {
   const next = (file.next || []).filter((g) => g[1] * 1000 > now - 6 * 36e5); if (!next.length) return []; const P = prepare(file), K = follow(P), { last, met } = lastGames(file, now / 1000); if (!K.until(now / 1000)) return [];
   return next.map((g) => { const team = (id) => { const i = P.team.get(P.key(id, g[7])); return i === undefined ? -1 : i; }, x = { t: g[1], a: team(g[2]), b: team(g[3]), neutral: g[6], season: P.season.has(g[7]) ? P.season.get(g[7]) : P.season.size }, small = [g[2], g[3]].some((id) => P.key(id, g[7]) !== id), r = K.rate(x); return [g[0], g[1], g[2], g[3], file.lk, r.t, r.d, g[6], small ? 0 : K.games(x), last(g[2]), last(g[3]), met(g[2], g[3])]; });
 }
-/* the names of the teams the last ten games were played against, for the list of used games in the app */
+/* the names of the teams the last five games were played against, for the list of used games in the app */
 export const namesOf = (games, names) => Object.fromEntries([...new Set(games.flatMap((g) => [...(g[9] || []), ...(g[10] || [])].map((x) => String(x[2]))))].filter((k) => names && names[k]).map((k) => [k, String(names[k]).slice(0, 40)]));
 /* the games of a league since a day, each with what was known on its own morning */
 export function rateSince(file, since = SINCE) { const P = prepare(file), K = follow(P), out = {}; for (const g of P.rows) if (g.t >= since && K.until(ready(g.t))) { const r = K.rate(g); out[g.id] = [r.t, r.d, r.h, g.small ? 0 : K.games(g), file.lk]; } return out; }
@@ -50,8 +50,8 @@ export async function runRatings(store = openStore(), now = Date.now(), WRITE = 
   const past = await store.json(SEASONS + "backtest.json.gz"), own = past && past.formula === F.ID && past.ratings === RATING_ID ? past : null, games = [], rated = {}, trust = { part: F.TRUST.part }, open = {}, numbers = {}, told = {}, names = {};
   for (const L of AF_LEAGUES) {
     const file = await store.json(SEASONS + L.key + ".json.gz"); if (!file || !file.games.length) throw new Error(L.name + ": no past seasons are stored"); const N = rateNext(file, now); games.push(...N); Object.assign(names, namesOf(N, file.names)); Object.assign(rated, rateSince(file)); numbers[L.key] = numbersOf(file, now); const b = own && own.leagues[L.key]; trust[L.key] = b ? { t: b.trust.t, d: b.trust.d } : F.TRUST[L.key]; if (!b) continue; open[L.key] = openOf(b);
-    /* the ratings have to be nearer to the results than the last ten games were, in the full game and in the handicap */
-    for (const m of ["ft", "hcp"]) if (!(b.since[m].loss[0] < b.since[m].loss[1])) throw new Error(L.name + ": the ratings are no longer nearer than the last ten games; nothing is stored"); told[L.key] = { games: b.judged, from: b.from, to: b.to, miss: Object.fromEntries(Object.entries(b.since).map(([m, x]) => [m, [x.miss[0], x.miss[1], x.miss[3]]])) };
+    /* the ratings have to be nearer to the results than the last five games were, in the full game and in the handicap */
+    for (const m of ["ft", "hcp"]) if (!(b.since[m].loss[0] < b.since[m].loss[1])) throw new Error(L.name + ": the ratings are no longer nearer than the last five games; nothing is stored"); told[L.key] = { games: b.judged, from: b.from, to: b.to, miss: Object.fromEntries(Object.entries(b.since).map(([m, x]) => [m, [x.miss[0], x.miss[1], x.miss[3]]])) };
   }
   games.sort((x, y) => x[1] - y[1] || x[0] - y[0]); const days = {}; for (const g of games) { const x = days[day(g[1])] || (days[day(g[1])] = [0, 0]); x[0]++; if (g[8] >= MIN_GAMES) x[1]++; }
   console.log("Ratings " + ID + ". Games to come: " + games.length + "; by day, all and with a rating of both teams: " + (Object.keys(days).sort().map((d) => d + " " + days[d].join("/")).join(", ") || "none") + ". Games since " + day(SINCE) + " with the numbers of their own morning: " + Object.keys(rated).length + ".");

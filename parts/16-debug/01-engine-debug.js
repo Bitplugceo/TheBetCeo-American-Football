@@ -6,7 +6,7 @@ const AF_BUILD = "af-engine-v1.0-20261221";
 const WORKER_URL = "https://thebetceo-tabletennis.dianatiaseca06.workers.dev/";
 const WORKER_BASE_URL = WORKER_URL.replace(/\/+$/, "");
 const AF_CONFIG = Object.freeze({
-  lastN: 10, minGames: 10, h2hMax: 10,
+  lastN: 5, minGames: 5, h2hMax: 5,
   minOppGames: 3, minLeagueGames: 60,
   lineRange: { ft: [20, 95], h1: [8, 50], tth: [3, 60], tta: [3, 60], hcp: [-45, 45] },
   maxProbSide: 0.85,

@@ -1,11 +1,11 @@
-/* Design: Who plays tonight. From the box scores of past games every team's usual line-up is known: how much each player played in the last ten games. Only a NEW absence
+/* Design: Who plays tonight. From the box scores of past games every team's usual line-up is known: how much each player played in the last five games. Only a NEW absence
    counts: a player who has been out for weeks was missing in the counted games already, so the ratings know it. So a missing player weighs his usual share of the playing
-   time, times the share of the last ten games he was there for. What such an absence is worth, in points or goals, is learnt from the seasons before July 2025 and
+   time, times the share of the last five games he was there for. What such an absence is worth, in points or goals, is learnt from the seasons before July 2025 and
    checked on the games since, beside the same thing with the absences of other games (then nothing may be found).
    The same file stands in the basketball, ice hockey and football engines; what differs is in tools/players-sport.mjs.
      a box: { "<team>": [[player, group, usual measure (minutes, attempts), value (points)], ...], ... }     groups: 0 everyone, 1 the goalkeeper or the quarterback */
-export const LAST = 10, FEATURES = ["share of the playing time", "share of the points", "goalkeeper or quarterback"], HAVE = 5;
-/* what is known of one team before a game: usual(): Map player -> [group, share of the time, share of the points, share of the last ten games he was there for] */
+export const LAST = 5, FEATURES = ["share of the playing time", "share of the points", "goalkeeper or quarterback"], HAVE = 5;
+/* what is known of one team before a game: usual(): Map player -> [group, share of the time, share of the points, share of the last five games he was there for] */
 /* a step that reaches every one: it has no divisor with their number */
 export const stepOf = (n) => { const gcd = (a, b) => (b ? gcd(b, a % b) : a); let k = 7919; while (n > 1 && gcd(k, n) !== 1) k++; return k; };
 export function squad() {
@@ -14,7 +14,7 @@ export function squad() {
     usual() { const by = new Map(), all = [0, 0, 0, 0]; for (const g of games) for (const [p, c, w, v] of g) { if (!(w > 0)) continue; const x = by.get(p) || [c, 0, 0, 0]; x[1] += w; x[2] += v || 0; x[3]++; by.set(p, x); all[c] += w; all[2 + c] += v || 0; } return new Map([...by].map(([p, x]) => [p, [x[0], all[x[0]] ? x[1] / all[x[0]] : 0, all[2 + x[0]] ? x[2] / all[2 + x[0]] : 0, x[3] / games.length]])); },
   };
 }
-/* how much is missing: out(player) says who is not there. A player's share over the ten games already holds how often he was there */
+/* how much is missing: out(player) says who is not there. A player's share over the five games already holds how often he was there */
 export function missing(usual, out) { const f = [0, 0, 0]; for (const [p, [c, w, v]] of usual) if (out(p)) { if (c === 1) f[2] += w; else { f[0] += w; f[1] += v; } } return f; }
 /* games: [{ id, t, h, a (teams of the box source), box }] in order of time -> Map id -> [missing of the home side, of the away side]; teams: the squads at the end */
 export function absences(games) {

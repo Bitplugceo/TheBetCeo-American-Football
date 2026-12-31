@@ -1,11 +1,11 @@
 /* The 60% are counted again whenever the line moves (owner's order of 24 Dec 2026): how far a line may go, the pick that follows the line, and the leg that is booked on another line.
    The same test in all five engines, because the shared parts are the same. */
-import { createRequire } from "module"; const need = createRequire(import.meta.url), LW = need("../shared/line-watch.js"), SB = need("../shared/slip-book.js"); need("../shared/one-rule.js"); const R = globalThis.engineRule;
+import { createRequire } from "module"; import fs from "node:fs"; const need = createRequire(import.meta.url), LW = need("../shared/line-watch.js"), SB = need("../shared/slip-book.js"); need("../shared/one-rule.js"); globalThis.LineWatch = LW; (0, eval)(fs.readFileSync(new URL("../parts/01-start/05-one-rule-last5.js", import.meta.url), "utf8")); const R = globalThis.engineRule; /* page order: last-5 override after shared/ */
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " " + JSON.stringify(x))); } };
 /* counted line by line, the answer is the same as the saved reach */
 let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, vals = (n) => Array.from({ length: n }, () => 200 + Math.floor(rnd() * 30)); let wrong = 0;
 for (let t = 0; t < 400; t++) {
-  const A = vals(10), B = vals(10), M = vals(Math.floor(rnd() * 11)), holds = (l, up) => { const s = up ? "OVER" : "UNDER", c = R.count(M, l, s, 10); return R.agree({ status: c.decided >= 2 && c.hits < c.required ? "FAIL" : "PASS", decided: c.decided }, R.form({ A, B }, l, s)) === ""; };
+  const A = vals(5), B = vals(5), M = vals(Math.floor(rnd() * 6)), holds = (l, up) => { const s = up ? "OVER" : "UNDER", c = R.count(M, l, s, 5); return R.agree({ status: c.decided >= 2 && c.hits < c.required ? "FAIL" : "PASS", decided: c.decided }, R.form({ A, B }, l, s)) === ""; };
   const f = R.reach(214 + rnd() * 3, holds); for (let l = 190.5; l < 240; l++) if (holds(l, true) !== (l <= f[0]) || holds(l, false) !== (l >= f[1])) wrong++;
 }
 ok("the reach says for every line what counting says", wrong === 0, wrong); ok("no line, no reach", R.reach("", () => true) === null);
@@ -27,7 +27,7 @@ go = world("over", 210.5, null); ok("nobody has counted it: no harder line, an e
 go = world("over", 210.5, [208.5, 230.5], false); ok("stopped by the 60%: an easier line below the limit brings it back", go(209.5) === "NO PLAY" && go(208.5) === 208.5);
 go = world("over", 210.5, undefined); ok("Normal: the 60% do not stop it", go(214.5) === 214.5);
 { const w = LW.judge({ side: "over", first: 210.5, now: 210.5, step: 1, big: 40, room: 20, cap: 212.5, ref: { line: 210.5 }, plays: true }); ok("the line that may still be taken is not told beyond the 60%", w.limit === 212.5, w.limit); }
-{ const w = LW.judge({ side: "over", first: 210.5, now: 213.5, step: 1, big: 40, room: 20, cap: 212.5, rule: false, ref: { line: 210.5 }, plays: null }); ok("the reason is told", /from 210\.5 to 213\.5, and the meetings and the last ten games do not back it there: NO PLAY/.test(LW.text(w)), LW.text(w)); }
+{ const w = LW.judge({ side: "over", first: 210.5, now: 213.5, step: 1, big: 40, room: 20, cap: 212.5, rule: false, ref: { line: 210.5 }, plays: null }); ok("the reason is told", /from 210\.5 to 213\.5, and the meetings and the last five games do not back it there: NO PLAY/.test(LW.text(w)), LW.text(w)); }
 /* booking on another line */
 const leg = (b, line, from) => { const g = SB.shift({ best: Object.assign({ marketKey: "ft", pick: "OVER 210.5", line: 210.5, projection: 230, book: {} }, b) }, { line, from: from === undefined ? 210.5 : from, book: {} }); return g ? g.best.pick : null; };
 ok("booked on a harder line only while the 60% hold", leg({ reach: [212.5, 230.5] }, 212.5) === "OVER 212.5" && leg({ reach: [212.5, 230.5] }, 213.5) === null && leg({ reach: [212.5, 230.5] }, 208.5) === "OVER 208.5");

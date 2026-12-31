@@ -8,7 +8,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 
 | | Subject | Folder | Files |
 |---|---|---|---|
-| 01 | **Start of the page: first safety, addresses, storage, buttons** | [`parts/01-start`](parts/01-start) | 5 |
+| 01 | **Start of the page: first safety, addresses, storage, buttons** | [`parts/01-start`](parts/01-start) | 6 |
 | 03 | **Leagues and teams** | [`parts/03-leagues-and-teams`](parts/03-leagues-and-teams) | 1 |
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 1 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 6 |
@@ -32,13 +32,14 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 ### Every file
 
 <details>
-<summary><b>01. Start of the page: first safety, addresses, storage, buttons</b> (5)</summary>
+<summary><b>01. Start of the page: first safety, addresses, storage, buttons</b> (6)</summary>
 
 - [parts/ORDER-index.html](parts/ORDER-index.html)
 - [parts/01-start/01-addresses.js](parts/01-start/01-addresses.js)
 - [parts/01-start/02-boot-errors.js](parts/01-start/02-boot-errors.js)
 - [parts/01-start/03-boot.js](parts/01-start/03-boot.js)
 - [parts/01-start/04-on-click.js](parts/01-start/04-on-click.js)
+- [parts/01-start/05-one-rule-last5.js](parts/01-start/05-one-rule-last5.js)
 
 </details>
 

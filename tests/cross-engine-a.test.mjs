@@ -57,7 +57,7 @@ const isFiniteVal = (v) => typeof v === "number" ? Number.isFinite(v) : typeof v
 const env = new Function("AF_MARKETS", "AF_CONFIG", "NaNv", "isFiniteVal", "TableView", "_pct", "document",
   ["afH2HLatest", "afH2HEvidence", "afMeetingRow", "afH2HFromInputs", "parseSeries", "normLeagueName", "leagueKeyOf", "_rec"].map(cut).join("\n") +
   "\nconst AF_LEAGUE_LIST = [{ key: 'nfl', name: 'USA - NFL' }]; return { afH2HEvidence, afMeetingRow, afH2HFromInputs, leagueKeyOf, _rec };")
-  ({ ft: 1, h1: 1, tth: 1, tta: 1, hcp: 1 }, { h2hMax: 10 }, NaN, isFiniteVal, TableView, (w, l) => w + l ? w / (w + l) * 100 : NaN,
+  ({ ft: 1, h1: 1, tth: 1, tta: 1, hcp: 1 }, { h2hMax: 5 }, NaN, isFiniteVal, TableView, (w, l) => w + l ? w / (w + l) * 100 : NaN,
    { getElementById: (id) => ({ value: { aFTH2H: "24,27", bFTH2H: "17,20", a1HH2H: "10,14", b1HH2H: "7,10" }[id] || "" }) });
 ok("typed meetings are usable when dated ones are not", env.afH2HFromInputs().length === 2 && html.includes("usableH2H(manualH2H) > usableH2H(h2h)"));
 ok("half points and true are not scores", env.afMeetingRow({ id: "1", t: 1, h: { id: "30" }, a: { id: "23" }, hs: 20.5, as: 17, q: [[true, 3], [7, 7], [3, 3], [7, 0]] }, "30") === null);

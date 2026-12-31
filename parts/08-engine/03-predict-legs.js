@@ -88,12 +88,12 @@ function afPredictLegs(o) {
   if (!bridge) why = "the shared market validator did not initialise; reload the engine";
   else if (!o.rating && !o.fixture) why = "choose a match from the list first: a game typed in by hand has no team ratings";
   else if (!R) why = !afRatings.fresh() ? "the team ratings of today have not been loaded yet; they are asked for again every minute" : "there is no rating of both teams for this game: one of them has fewer than five earlier games, or the game is new in ESPN's list";
-  else if (gH.length < AF_CONFIG.minGames || gA.length < AF_CONFIG.minGames) why = "last 10 incomplete: home " + gH.length + "/" + AF_CONFIG.minGames + ", away " + gA.length + "/" + AF_CONFIG.minGames;
+  else if (gH.length < AF_CONFIG.minGames || gA.length < AF_CONFIG.minGames) why = "last 5 incomplete: home " + gH.length + "/" + AF_CONFIG.minGames + ", away " + gA.length + "/" + AF_CONFIG.minGames;
   const model = why ? null : computeModel(o.lg.key, R, o.odds, o.fixture && o.fixture.start);
   let vol = "";
   if (!why) {
     const vH = sd(gH.map((g) => g.pf + g.pa)), vA = sd(gA.map((g) => g.pf + g.pa)), volCap = AF_CONFIG.volatilityMult * Number(L.sdTotal);
-    if (volCap > 0 && (vH > volCap || vA > volCap)) vol = "Volatility guard: last-10 total SD " + fmt1(vH) + " / " + fmt1(vA) + " > " + fmt1(volCap) + ".";
+    if (volCap > 0 && (vH > volCap || vA > volCap)) vol = "Volatility guard: last-5 total SD " + fmt1(vH) + " / " + fmt1(vA) + " > " + fmt1(volCap) + ".";
   }
   AF_ACTIVE_MARKETS.forEach((mk) => {
     const q = o.odds && o.odds[mk]; if (!q || !isFiniteVal(q.line)) return;

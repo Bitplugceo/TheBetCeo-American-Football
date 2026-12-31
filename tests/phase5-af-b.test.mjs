@@ -87,7 +87,7 @@ const baseCtx = () => ({ console, Date, Math, JSON, Number, String, Array, Objec
   ok("prefetch map capped at 300", Object.keys(ctx.AP_PREFETCH_MAP).length === 300, Object.keys(ctx.AP_PREFETCH_MAP).length); }
 
 /* (page side): 401 and unusable summaries mark the meetings failed; 404 does not */
-{ const mk = (errors) => { const ctx = Object.assign(baseCtx(), { AF_WORKER_URL: "https://x", AF_H2H_TTL_MS: 1000, AF_CONFIG: { h2hMax: 10 },
+{ const mk = (errors) => { const ctx = Object.assign(baseCtx(), { AF_WORKER_URL: "https://x", AF_H2H_TTL_MS: 1000, AF_CONFIG: { h2hMax: 5 },
       afBucket: (ms, s) => Math.floor(ms / s) * s, fetchJson: async () => ({ ok: true, meetings: [], errors }), afMeetingRow: () => null });
     vm.createContext(ctx); vm.runInContext(grab("afFetchH2H", true), ctx); return ctx.afFetchH2H({ key: "nfl" }, "30", "23", Date.now()); };
   ok("page: 401 is a gap", !!(await mk(["2026: espn_http_401"])).failed);
@@ -101,13 +101,13 @@ const baseCtx = () => ({ console, Date, Math, JSON, Number, String, Array, Objec
     AppState: { fixture: { homeEspn: "1", awayEspn: "2" }, hist: { keep: 1 }, h2hSets: [1], lastFetch: { keep: 1 } },
     afLoadMatchData: async () => { await new Promise((r) => setTimeout(r, 20)); throw new Error("boom"); },
     fetchDone() {}, fetchSpin() {}, setVal() {}, setTag() {}, escapeHtml: String, setStatusHTML() {}, engineDebug() {}, statsSig: () => "",
-    leagueStats: () => null, AF_CONFIG: { minGames: 10, lastN: 10, minLeagueGames: 60 }, AF_H2H_IDS: [], PLAYER_FIELDS: [], AFDB: { log() {} }, g_afFetchBound: null });
+    leagueStats: () => null, AF_CONFIG: { minGames: 5, lastN: 5, minLeagueGames: 60 }, AF_H2H_IDS: [], PLAYER_FIELDS: [], AFDB: { log() {} }, g_afFetchBound: null });
   vm.createContext(ctx); vm.runInContext(grab("fetchStats", true), ctx);
   const p = ctx.fetchStats(); ctx.window.__afMatchGen = 2; ctx.AppState.hist = { newer: 1 }; ctx.AppState.lastFetch = { newer: 1 }; await p;
   ok("stale failure leaves the newer match alone", ctx.AppState.hist.newer === 1 && ctx.AppState.lastFetch.newer === 1, ctx.AppState.hist); }
 
 /* fixture duplicates, positional quarters, meeting pair and scores */
-{ const ctx = Object.assign(baseCtx(), { AF_CONFIG: { h2hMax: 10 }, normName: (s) => String(s || "").toLowerCase().trim(),
+{ const ctx = Object.assign(baseCtx(), { AF_CONFIG: { h2hMax: 5 }, normName: (s) => String(s || "").toLowerCase().trim(),
     afSportyParticipants: (ev) => ({ home: ev.homeTeamName || "", away: ev.awayTeamName || "" }), afSportyParticipantIds: () => ({ home: "", away: "" }),
     afTimestampMs: (v) => Number(v), afSportyBookEventRef: (ev, f) => String(ev.eventId || f), afSportyIdCandidates: (ev) => [String(ev.eventId)],
     afVerifiedEventFromRawListMarkets: (f) => f.markets && f.markets.length ? { ev: { markets: f.markets } } : null });

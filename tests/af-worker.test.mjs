@@ -128,8 +128,8 @@ fin3.push(mk("x1", "23", "8", 20, 13, 5), mk("x2", "8", "23", 27, 30, 12));
 fin3.sort((a, b) => a.t - b.t);
 env2.TT_BUCKET.m.set("af/v1/espn/nfl/finals.json", { body: JSON.stringify(fin3), etag: "f3" });
 r = await call(env2, "/af/history?league=nfl&home=30&away=23&before=" + now);
-ok(r.status === 200 && r.body.home.length === 10 && r.body.away.length === 2 && r.body.home[0].t > r.body.home[1].t, "history: home team's last 10 (newest first), away team's 2 stored finals");
-ok(r.body.home.every((x) => x.pf + x.pa > 0 && x.pf1 != null && x.pa1 != null) && r.body.opponents["5"].length === 10 && r.body.numbers.n === fin3.length, "each game has points for/against (full time and 1st half); opponents' games and league numbers included");
+ok(r.status === 200 && r.body.home.length === 5 && r.body.away.length === 2 && r.body.home[0].t > r.body.home[1].t, "history: home team's last 5 (newest first), away team's 2 stored finals");
+ok(r.body.home.every((x) => x.pf + x.pa > 0 && x.pf1 != null && x.pa1 != null) && r.body.opponents["5"].length === 5 && r.body.numbers.n === fin3.length, "each game has points for/against (full time and 1st half); opponents' games and league numbers included");
 r = await call(env2, "/af/history?league=nba&home=1&away=2");
 ok(r.status === 400, "unknown league refused");
 /* h2h: stored meetings first; older seasons from ESPN (fake) */
@@ -141,11 +141,11 @@ const h = await E.headToHead(env2, E.LEAGUE_BY_KEY.nfl, "30", "23", now, h2hFetc
 
 ok(h.meetings.length === 2 && h.meetings[0].id === "m1" && h.meetings[1].id === "401700001" && E.validFinal(h.meetings[1]) && JSON.stringify(E.h1Of(h.meetings[1])) === "[10,10]", "head to head: the stored meeting plus an older season's meeting with its 1st half from the summary");
 
-/* preseason (ESPN season type 1) is left out of the league numbers, a team's last 10 and head to head */
+/* preseason (ESPN season type 1) is left out of the league numbers, a team's last 5 and head to head */
 {
   const pre = Object.assign(mk("p1", "30", "23", 60, 55, 2), { ty: 1 }), withPre = fin3.concat([pre]).sort((a, b) => a.t - b.t);
-  const lgN = E.leagueNumbers(withPre), last = E.lastGames(withPre, "30", now, 10);
-  ok(lgN.n === fin3.length && last.every((x) => x.id !== "p1") && last.length === 10, "preseason game left out of league numbers and last 10");
+  const lgN = E.leagueNumbers(withPre), last = E.lastGames(withPre, "30", now, 5);
+  ok(lgN.n === fin3.length && last.every((x) => x.id !== "p1") && last.length === 5, "preseason game left out of league numbers and last 5");
 }
 
 console.log("af worker tests: " + pass + " passed, " + fail + " failed");
