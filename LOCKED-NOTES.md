@@ -261,8 +261,8 @@ Now: Owner's order of 30 December 2026: "I wand it to show the Ev settings too" 
 Where: `index.html`  
 Behaviour test: `tests/slip-mix.test.mjs`
 
-**#44 Last 5 only: form, meetings and inputs (owner, 31 Dec 2026)**  
-Before: The engine asked for a longer window of games and meetings everywhere.  
-Now: Owner's order of 31 December 2026: strip American football to last 5 only, zero trace of the old window. Form is the last five games of each team that counts (three of five, four decided games at least), meetings are the last five, the input boxes, the ratings file, the worker history and meetings, and the tools all read five. Hard and Normal, the 60% rule, grades, prices and Auto Parlay are otherwise unchanged; a pick saved under the old rule carries the old tag and is not shown as this one.  
-Where: `index.html`  
-Behaviour test: `tests/last5-only.test.mjs`
+**#44 All six engines stripped to last 5 only (owner, 31 Dec 2026)**  
+Before: Form, meetings and inputs used a wider window in places.  
+Now: Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.  
+Where: `shared/one-rule.js`  
+Behaviour test: `tests/shared-same.test.mjs`
