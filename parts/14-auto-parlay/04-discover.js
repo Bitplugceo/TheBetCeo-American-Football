@@ -113,7 +113,7 @@ function afTrackedResult(g, ms) {
 function afLinesOfState(ms) { var o = {}; AF_ACTIVE_MARKETS.forEach(function (mk) { if (ms && ms.marketLines && isFiniteVal(ms.marketLines[mk])) o[mk] = { line: ms.marketLines[mk] }; }); return o; }
 function afSavedResult(g, ms, f, show) {
   var lg = AF_LEAGUES[g.league]; if (!lg || !ms || !ms.eligible || !ms.ladders) return null;
-  var lines = {}; AF_ACTIVE_MARKETS.forEach(function (mk) { var b = ms.books[mk]; if (b) lines[mk] = { line: Number(ms.marketLines[mk]), overBook: b.OVER, underBook: b.UNDER, overPaid: b.paid && b.paid[0], underPaid: b.paid && b.paid[1], ladder: ms.ladders[mk] || [] }; });
+  var lines = {}; AF_ACTIVE_MARKETS.forEach(function (mk) { var b = ms.books[mk]; if (b) lines[mk] = { line: Number(ms.marketLines[mk]), overBook: b.OVER, underBook: b.UNDER, overPaid: b.paid && b.paid[0], underPaid: b.paid && b.paid[1], from: b.from, ladder: ms.ladders[mk] || [] }; });
   var rows = afSavedRowsFor(f, lines, lg); if (!rows) return null;
   var held = guard(lg, f), legs = rows.map(function (p) {
     if (p.pick !== "NO PLAY" && held[p.mk]) return Object.assign({}, p, { pick: "NO PLAY", no: held[p.mk] });
