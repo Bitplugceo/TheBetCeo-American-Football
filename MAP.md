@@ -106,7 +106,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 39 | `parts/14-auto-parlay/01-page-ap-modal.html` | 135 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 52 more | 41, 81 | open |
 | 40 | `parts/14-auto-parlay/02-load.js` | 154 | $, sleep, esc, fin, clampInt, withTimeout, dayKeyOf, keyToOffset and 23 more | 41, 42, 43, 44, 46, 47, 49, 52, 53, 58 | open |
 | 41 | `parts/14-auto-parlay/03-draw-leagues-all.js` | 172 | candFromPick, bestOfGame, dirOfCand, leagueTier, candKey, pickLabel, marketLabel, fmtPct and 16 more | 40, 42, 43, 45, 48, 49, 52, 53, 56, 58 | open |
-| 42 | `parts/14-auto-parlay/04-discover.js` | 120 | discover, afDiagnostic, setErr, afBookAt, afPublishLegs, afSavedAtOf, afTrackedResult, afLinesOfState and 1 more | 1, 23, 35, 40, 41, 43, 45, 47, 52, 58 | open |
+| 42 | `parts/14-auto-parlay/04-discover.js` | 126 | discover, afDiagnostic, setErr, afPaidAt, afBookAt, afPublishLegs, afSavedAtOf, afTrackedResult and 2 more | 1, 23, 35, 40, 41, 43, 45, 47, 52, 58 | open |
 | 43 | `parts/14-auto-parlay/05-predict-one-once.js` 🔒 | 152 | predictOneOnce, apWaitAgain, predictOne, fillReady, fillSoon, normGrade, candidateKey, edgePct and 10 more | 22, 40, 41, 42, 44, 46, 47, 52, 53, 58 | open |
 | 44 | `parts/14-auto-parlay/06-scan-day.js` | 150 | leagueCacheFresh, autoMarketCacheKey, autoFixtureFromGame, startAutoMarketPreflight, takeAutoMarketPreflight, prefetchAutoMarketsAhead, autoTotalMarketStatus, filterTotalMarketFixtures and 5 more | 8, 10, 12, 13, 40, 41, 42, 43, 46, 58 | open |
 | 45 | `parts/14-auto-parlay/07-seed-available-games.js` 🔒 | 142 | seedAvailableGames, afLeaguesForDay, fetchFixtures, afSamePlayer, afMatchIdentity, getLines, histFor, guard and 3 more | 8, 9, 10, 11, 12, 25, 41, 42, 46, 58 | open |
@@ -176,14 +176,14 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 84 | `shared/decided.js` | 65 | num, grade, sure, forget, again, wait, game, Decided | 27, 32, 59, 81, 85, 97 | open |
 | 85 | `shared/edge-lab.js` | 150 | num, miss, pct, sgn, time, played, tally, clv and 30 more | 12, 18, 22, 28, 38, 81, 86, 87, 89, 99 | open |
 | 86 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 14, 15, 16, 19, 35, 43, 54, 55, 81, 85 | open |
-| 87 | `shared/line-watch.js` | 204 | hard, half, noWhole, judge, open, stand, text, firstOf and 28 more | 2, 4, 7, 25, 28, 85, 93, 97, 99, 128 | open |
+| 87 | `shared/line-watch.js` | 209 | hard, half, noWhole, judge, open, stand, text, firstOf and 31 more | 2, 4, 7, 25, 28, 85, 93, 97, 99, 128 | open |
 | 88 | `shared/look.css` | 87 |  | 41, 99 | open |
 | 89 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 11, 17, 48, 54, 56, 59, 63, 85, 90 | open |
 | 90 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 1, 3, 4, 6, 7, 11, 15, 17, 89, 99 | open |
 | 91 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 28, 48, 53, 89 | open |
 | 92 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 25, 26, 35, 36, 38, 40, 41, 42, 43, 45 | open |
 | 93 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 17, 20, 25, 27, 28, 34, 49, 80, 81, 87 | open |
-| 94 | `shared/price-rule.js` | 28 | price, shut, stops, key, list, of, PriceRule | 12, 18, 36, 41, 54, 81 | open |
+| 94 | `shared/price-rule.js` | 28 | price, shut, stops, key, list, of, PriceRule | 12, 18, 36, 41, 42, 54, 81 | open |
 | 95 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 49, 61, 89 | open |
 | 96 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 27, 99 | open |
 | 97 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 26, 33, 36, 49, 50, 51, 52, 55, 87, 99 | open |
