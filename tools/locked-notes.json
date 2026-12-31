@@ -46,12 +46,12 @@
  },
  {
   "n": 5,
-  "title": "Home-screen name is TheBetCeo 🏈",
+  "title": "Home-screen name is TheBetCeo \ud83c\udfc8",
   "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo 🏈\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfc8\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
   "file": "index.html",
   "has": [
-   "content=\"TheBetCeo 🏈\""
+   "content=\"TheBetCeo \ud83c\udfc8\""
   ]
  },
  {
@@ -377,7 +377,7 @@
   "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
   "file": "index.html",
   "has": [
-   "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+   "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
    "--k:min(20.5vw,10.2vh,120px)"
   ],
   "test": "tests/look-page.test.mjs"
@@ -411,7 +411,7 @@
   "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
   "file": "index.html",
   "has": [
-   "▶ Predict</button>"
+   "\u25b6 Predict</button>"
   ],
   "test": "tests/look-page.test.mjs"
  },
@@ -548,14 +548,15 @@
  },
  {
   "n": 48,
-  "title": "Every slip gets a Bangbet code as a backup (owner, 31 Dec 2026)",
-  "was": "Auto Parlay booked at SportyBet only; when SportyBet paused or refused there was no code at all.",
-  "now": "Owner's order of 31 December 2026: \"there should be a backup. It should book on bang bet too and I will convert with the app I showed you\". One tap makes both codes: the SportyBet code as before, and beside it a Bangbet code out of the same games, also for Split and Random codes. The page asks Bangbet itself, so the code comes also when SportyBet pauses, refuses or does not answer. It carries Bangbet's own lines and prices of now; a game or a line Bangbet does not have is left out and named, never made up. No account and no money.",
-  "file": "shared/slip-bangbet.js",
+  "title": "SportyBet-first: only SportyBet-listed games are predicted (owner, 31 Dec 2026)",
+  "was": "Bangbet/Superbet lines could introduce markets/lines SportyBet does not offer, so picks were unbookable where the owner plays.",
+  "now": "Owner's order of 31 Dec 2026: she only plays on SportyBet. The SportyBet catalogue is seen first (cached, minimal calls, budget/backoff on rate-limit); only SportyBet-listed games/markets/lines are predicted. Bangbet/Superbet only complete a line or confirm a price inside that universe. Not listed, or a stale catalogue over 90 minutes old, is NO PLAY. Price still never shown; staking stays deleted.",
+  "file": "parts/08-engine/04-sportybet-first.js",
   "has": [
-   "BASE = \"https://bet-api.bangbet.com/api/bet/\"",
-   "async function make(list, o)"
+   "LOCKED NOTE #48",
+   "AF_SPORTY_FIRST",
+   "Not offered on SportyBet"
   ],
-  "test": "tests/slip-bangbet.test.mjs"
+  "test": "tests/sportybet-first.test.mjs"
  }
 ]

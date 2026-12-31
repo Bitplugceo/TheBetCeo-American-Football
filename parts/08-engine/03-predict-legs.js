@@ -76,7 +76,7 @@ function afManualOdds() {
   AF_ACTIVE_MARKETS.forEach((mk) => {
     const line = afReadLine(mk); if (!isFiniteVal(line)) return;
     const same = !!(fetched && fetched[mk] && Number(fetched[mk].line) === line);
-    out[mk] = same ? Object.assign({}, fetched[mk], { manual: true }) : { line, manual: true }; any = true;
+    out[mk] = same ? Object.assign({}, fetched[mk], { manual: true }) : { line, manual: true, sporty: false }; /* a typed line SportyBet did not list is not played (locked #48) */ any = true;
   });
   return any ? out : null;
 }

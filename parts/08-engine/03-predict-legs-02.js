@@ -29,6 +29,8 @@ function afPredictLegs(o) {
     }
     const p = Object.assign({}, dec.p, { model, marketKey: mk, mk, dq: DataQuality.count(Math.min(gH.length, gA.length), !!dec.p.h2hEvidence && !/^(UNAVAILABLE|GAP)$/.test(dec.p.h2hEvidence.status)) }, mid || {});
     if (dec.gated) { p.pick = "NO PLAY"; p.grade = "NaN"; p.reason = dec.paused || dec.why; }
+    { const st = AF_SPORTY_FIRST.legState(oo, o.odds, Date.now()); p.bookable = st.bookable; p.bookableLabel = st.bookable ? "Bookable on SportyBet" : st.bookable === false ? "Not offered on SportyBet" : "SportyBet offer not verified";
+      if (st.bookable === false && p.pick !== "NO PLAY") { p.blockedPick = p.pick; p.pick = "NO PLAY"; p.grade = "NaN"; p.reason = "No pick: this market/line is " + st.why + ", and she only plays SportyBet-listed games. Other bookmakers only complete SportyBet lines. " + (p.reason || ""); } }
     if (p.pick !== "NO PLAY") {
       p.book = (p.side === "OVER" ? oo.overBook : oo.underBook) || null;
       p.pAdj = Number(p.pSide);
