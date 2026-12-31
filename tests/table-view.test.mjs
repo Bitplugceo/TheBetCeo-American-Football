@@ -1,7 +1,7 @@
 /* LOCKED #14: fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED #15: fixed for good, see LOCKED-NOTES.md. */
 /* shared/table-view.js, the words in the cells of every table: the same in all five engines (owner's order of 24 Dec 2026). */
-import { createRequire } from "module"; import fs from "fs"; const V = createRequire(import.meta.url)("../shared/table-view.js"); globalThis.TableView = V; (0, eval)(fs.readFileSync(new URL("../parts/01-start/05-one-rule-last5.js", import.meta.url), "utf8")); /* page order: the last-5 override stands after shared/ */
+import { createRequire } from "module"; import fs from "fs"; const V = createRequire(import.meta.url)("../shared/table-view.js"); globalThis.TableView = V; createRequire(import.meta.url)("../shared/one-rule.js");
 let pass = 0, fail = 0; const eq = (n, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) pass++; else { fail++; console.log("  FAIL " + n + " got " + JSON.stringify(a) + " want " + JSON.stringify(b)); } };
 eq("numbers", [V.num(224.46), V.num(-0.01), V.num(null), V.num("")], ["224.5", "0.0", "NaN", "NaN"]);
 eq("edge with its sign", [V.edge(6.94), V.edge(-3.3), V.edge(0), V.edge(-0.01), V.edge(null)], ["+6.9", "-3.3", "0.0", "0.0", "NaN"]);

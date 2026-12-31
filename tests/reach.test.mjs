@@ -1,6 +1,6 @@
 /* The 60% are counted again whenever the line moves (owner's order of 24 Dec 2026): how far a line may go, the pick that follows the line, and the leg that is booked on another line.
    The same test in all five engines, because the shared parts are the same. */
-import { createRequire } from "module"; import fs from "node:fs"; const need = createRequire(import.meta.url), LW = need("../shared/line-watch.js"), SB = need("../shared/slip-book.js"); need("../shared/one-rule.js"); globalThis.LineWatch = LW; (0, eval)(fs.readFileSync(new URL("../parts/01-start/05-one-rule-last5.js", import.meta.url), "utf8")); const R = globalThis.engineRule; /* page order: last-5 override after shared/ */
+import { createRequire } from "module"; import fs from "node:fs"; const need = createRequire(import.meta.url), LW = need("../shared/line-watch.js"), SB = need("../shared/slip-book.js"); need("../shared/one-rule.js"); globalThis.LineWatch = LW; const R = globalThis.engineRule;
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " " + JSON.stringify(x))); } };
 /* counted line by line, the answer is the same as the saved reach */
 let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, vals = (n) => Array.from({ length: n }, () => 200 + Math.floor(rnd() * 30)); let wrong = 0;

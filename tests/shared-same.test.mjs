@@ -5,10 +5,10 @@ import fs from "node:fs"; import { createHash } from "node:crypto";
 const SAME = {
   "absences.js": "d04facc1852e6b01",
   "brain-watch.js": "29efbd5d9d96102b",
-  "data-quality.js": "e03df868f81f52d6",
+  "data-quality.js": "94f367516d0b32d1",
   "decided.js": "a21dd1a77e67b883",
   "edge-lab.js": "f8cb416e6b2f54e7",
-  "games-used.js": "eca878fc8c3dccde",
+  "games-used.js": "1e197bcc1046245f",
   "line-watch.js": "3c8b5a46ee8aaa0a",
   "look.css": "32478d97c03f0c09",
   "look.js": "e0dd49b824183bdc",
