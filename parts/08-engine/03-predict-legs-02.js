@@ -41,5 +41,7 @@ function afPredictLegs(o) {
     if (o.learn && !o.manual && !q.manual) afLearnRecord(o.fixture, L, null, mk, main.gated ? Object.assign({}, main.p, { pick: "NO PLAY" }) : main.p, { play: !main.gated && main.p.pick !== "NO PLAY", blocked: !!block, src: o.src || "app", fin: afFinalOf(p) });
     rows.push(p);
   });
+  try { AFBatch5.apply(rows, o); AFBatch4.apply(rows, o); AFBatch3.apply(rows, o); AFBatch6.apply(rows, o); AFBatch1.apply(rows, o, Date.now());
+    if (o.learn && !o.manual) AFEvidence.send(AFEvidence.record({ fixture: o.fixture, lg: o.lg, rows }, Date.now())); } catch (_b) {}
   return { rows, model, L, why: why || vol };
 }

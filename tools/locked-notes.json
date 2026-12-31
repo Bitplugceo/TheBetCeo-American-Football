@@ -1,562 +1,574 @@
 [
- {
-  "n": 1,
-  "title": "Three bookmakers alone: the line read last counts, the others confirm it",
-  "was": "Cloudbet's line stood first. Its closed lines had no price, and SportyBet's stored line could be 30 minutes old while another bookmaker had one of now.",
-  "now": "Owner's orders of 30 December 2026: \"Then Let's use those 3 alone\" (Bangbet, SportyBet and Superbet; \"delete the rest permanently\") and \"We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use\". For each box (a market, or one quarter of it) the whole box comes from the bookmaker that was read last; read within the same three minutes Bangbet goes before SportyBet and SportyBet before Superbet. A line never gets the price of another line, moment or bookmaker. The others confirm it: how many show the same main line is counted. Nothing older than 90 minutes counts, a box nobody shows stays NaN. A game that is opened is asked for at that moment at Bangbet, and at Superbet where Bangbet shows little of it; SportyBet is never asked more often for it, its page comes by the timer as before. SportyBet is asked for one page every 30 minutes, not every 10, because it refused about every second read; since 29 December 2026 every page is read again after 30 minutes, one page every ten minutes. Booking has its own lane and does not wait for it.",
-  "file": "worker/book-lines.js",
-  "has": [
-   "const pickNewest = (list) => { const top = Math.max(...list.map((c) => c.at));",
-   "ORDER = [\"bangbet\", \"sportybet\", \"superbet\"]"
-  ],
-  "test": "tests/three-books.test.mjs"
- },
- {
-  "n": 2,
-  "title": "Two quick taps on the refresh button lock the app",
-  "was": "The word PREDICTIONS in the header was the lock button.",
-  "now": "Owner's order of 30 December 2026: the refresh button stays at its place in the header of every page. One tap refreshes, two quick taps lock the app at once. So a refresh waits a third of a second for the second tap. The word PREDICTIONS is not shown any more; its button still stands in the page and does the locking. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "if (tapped) { root.clearTimeout(tapped); tapped = 0;"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 3,
-  "title": "No winner market",
-  "was": "The owner said on 25 December 2026: no winner market in any of the five engines. Baseball still predicted the winner of the game; ice hockey only named it in its list of allowed markets; the other three had none.",
-  "now": "No engine predicts, plays or books a market that is only on the winner. The handicap and Winner & Total stay. Winner picks of before that day keep their name and their result. Baseball still reads the bookmaker's chance on the winner, because its formula takes the expected margin from it.",
-  "file": "index.html",
-  "has": [
-   "const AF_ACTIVE_MARKETS = Object.freeze([\"ft\", \"h1\", \"tth\", \"tta\", \"hcp\"]);"
-  ],
-  "test": "tests/verified-fixes.test.mjs"
- },
- {
-  "n": 4,
-  "title": "The PIN has six digits, the sixth opens by itself",
-  "was": "Four dots stood on the PIN screen, and after four digits and a short pause the page sent four of the six: \"Wrong PIN\", and the owner was locked out.",
-  "now": "Owner's order of 30 December 2026: six dots, and the sixth digit sends the PIN by itself, every time and on every phone. Fewer digits are never sent by themselves, however slowly somebody types. After two wrong ones in a row six to eight digits are sent when typing pauses, so that a longer PIN opens too. The button and Enter still work. The phone keeps nothing about the PIN, not its length either.",
-  "file": "tools/engine-lock.client.js",
-  "has": [
-   "missed < 2 && v.length !== PIN_SIZE"
-  ],
-  "test": "tests/pin-own-page.test.mjs"
- },
- {
-  "n": 5,
-  "title": "Home-screen name is TheBetCeo \ud83c\udfc8",
-  "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfc8\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
-  "file": "index.html",
-  "has": [
-   "content=\"TheBetCeo \ud83c\udfc8\""
-  ]
- },
- {
-  "n": 6,
-  "title": "The app refreshes itself on open",
-  "was": "Opening the home-screen app could show the saved old copy until the owner refreshed by hand.",
-  "now": "On open, and on coming back after a minute away, the app asks for the newest copy and reloads once only if a new version arrived, never while typing. The unlock and settings stay. Changed in all six engines and the VCF page.",
-  "file": "index.html",
-  "has": [
-   "REFRESH-ON-OPEN START",
-   "display-mode: standalone"
-  ],
-  "test": "tests/refresh-on-open.test.mjs"
- },
- {
-  "n": 7,
-  "title": "The PIN screen fills the whole phone and never zooms",
-  "was": "A small card, later a page with a white strip under it on an iPhone.",
-  "now": "Owner's order of 30 December 2026: the PIN screen reaches from the top of the glass to its bottom edge, also when an iPhone gives the app a page that is a status bar too short. A tap never zooms. The page of the app is always a little longer than the glass, because an iPhone cuts only a shorter one: so the tabs stand on the bottom edge too.",
-  "file": "index.html",
-  "has": [
-   "maximum-scale=1, user-scalable=no",
-   "html.lk #engineLockOverlay{top:0!important;bottom:auto!important;height:var(--lk-glass,100%)!important",
-   "html.lk-app{min-height:calc(100% + env(safe-area-inset-top,0px) + 2px)!important"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 8,
-  "title": "A match in Auto Parlay whose line moved since",
-  "was": "A match that Auto Parlay predicted itself is not refreshed when the line moves, until you tap Predict.",
-  "now": "It says \"The line moved, tap Predict\". Nothing is predicted again by itself: that is the owner's rule. Basketball looks at the lines when it books. Football has no Auto Parlay run.",
-  "file": "index.html",
-  "has": [
-   "nothing is predicted again by itself, it is only said"
-  ],
-  "test": "tests/list-fixes.test.mjs"
- },
- {
-  "n": 9,
-  "title": "The PIN is taken on the Cloudflare address of the engine",
-  "was": "The check of note 589 knew only the GitHub address and the Worker's own copy. The owner opens the engines from their Cloudflare Pages address, so the right PIN was refused on the owner's own phone as soon as the last 12-hour unlock ended, in all six engines.",
-  "now": "The Cloudflare Pages address of each engine (and its previews) and the GitHub address are the engine's own page. Another website is still refused, also one whose name only looks like ours. The message names the address of the page, so a screenshot tells what is wrong.",
-  "file": "worker/engine-lock.js",
-  "has": [
-   "!OWN_PAGES.test(from) && from !== url.origin",
-   "(?:[a-z0-9-]+\\.)?thebetceo-(?:basketball|ice-hockey|american-football|baseball|tennis|football)\\.pages\\.dev)$/"
-  ],
-  "test": "tests/list-fixes.test.mjs"
- },
- {
-  "n": 10,
-  "title": "Small buttons, a bigger area for the finger",
-  "was": "Some buttons in Auto Parlay were small for a finger.",
-  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
-  "file": "index.html",
-  "has": [
-   "#apSortTime::after{inset:"
-  ],
-  "test": "tests/touch-area-page.test.mjs"
- },
- {
-  "n": 11,
-  "title": "A tap on the league that is already chosen loads its games once more",
-  "was": "A tap on the chosen league did nothing, so a list that had not loaded could not be asked for again. In basketball a load could also be dropped without a word when the page was wiped right after the tap.",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". Every tap on a league loads its games. In basketball the load is kept as long as that league is still chosen.",
-  "file": "index.html",
-  "has": [
-   "if (d.dataset.v || sel.value !== d.dataset.v) {"
-  ],
-  "test": "tests/games-used-page.test.mjs"
- },
- {
-  "n": 12,
-  "title": "Saved numbers are not used once one of the teams has played since",
-  "was": "Numbers that were saved by the automatic run were used for hours, also when one of the teams had played a game in the meantime.",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". The coming games of both teams are kept with the numbers. Once such a game is over, everything is fetched again, on the phone and in the background run. Football has no saved numbers: all of its predictions are made anew every hour.",
-  "file": "index.html",
-  "has": [
-   "function afPlayedSince(f, at) {"
-  ],
-  "test": "tests/games-used-page.test.mjs"
- },
- {
-  "n": 13,
-  "title": "A box never calls the games of an earlier season verified",
-  "was": "The box said 5/5 VERIFIED while some of the five games were from an earlier season.",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\", superseded to five by the owner's last-5 strip of 31 December 2026. The box says \"3/5 THIS SEASON + 2 OLDER\", and the list of used games marks the older ones. American football uses the last five over the end of a season on purpose.",
-  "file": "index.html",
-  "has": [
-   "var own = !h2h && root.GamesUsed"
-  ],
-  "test": "tests/games-used-page.test.mjs"
- },
- {
-  "n": 14,
-  "title": "A cell without a value shows \"NaN\"",
-  "was": "Beside NO PLAY stood a dash where the grade was missing, and older records that held the word \"NaN\" were shown with a dash too (the order of 27 December 2026).",
-  "now": "Owner's order of 28 December 2026: \"NaN\" everywhere a value is missing, amending this note. A cell without a value shows \"NaN\". An older record that holds a dash, or the word itself, is shown as \"NaN\" too, and both forms are still read as missing wherever the page checks for a missing value.",
-  "file": "shared/table-view.js",
-  "has": [
-   "var NONE = \"NaN\""
-  ],
-  "test": "tests/table-view.test.mjs"
- },
- {
-  "n": 15,
-  "title": "\"NaN\" everywhere a value is missing",
-  "was": "Missing values in the Edge Lab and on the page showed a dash, an en dash or a question mark, each place in its own way.",
-  "now": "Owner's order of 28 December 2026: \"NaN\" everywhere a value is missing. The table view, the Edge Lab and the page itself show \"NaN\" for a missing number, grade, league, team, line, time or result. Older records that hold a dash are still read as missing, so both forms count as no value; words that explain a state (NO PLAY, VOID, not yet available) and the empty score a settled pick carries inside stay as they are.",
-  "file": "shared/edge-lab.js",
-  "has": [
-   "function pct(x, d) { return x == null || !isFinite(x) ? \"NaN\""
-  ],
-  "test": "tests/table-view.test.mjs"
- },
- {
-  "n": 16,
-  "title": "Design choice of the owner: no list \"Games used\" on the page",
-  "was": "The list of the games behind the numbers stood under the boxes.",
-  "now": "It is not shown in any engine. The engine still knows the games: the rest days, the count beside a box and the test \"has a team played since\" work as before.",
-  "file": "shared/games-used.js",
-  "has": [
-   "function show(under, x) { MARKS = x && x.marks || null; LAST = under && x ? x : null;"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 17,
-  "title": "Design choice of the owner: no line about the siren under \"Tracked Picks\"",
-  "was": "A small line said what one, two and three taps on the siren do.",
-  "now": "The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.",
-  "file": "index.html",
-  "gone": [
-   "double-tap again: report"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 18,
-  "title": "The recent form counts games of this season and the last one, nothing older",
-  "was": "The last five games were filled up from any older season.",
-  "now": "Owner's order of 29 December 2026: \"Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable\". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.",
-  "file": "index.html",
-  "has": [
-   "return { gH: GamesUsed.recent(own.gH, f.start || asOf).slice(0, AF_CONFIG.lastN), gA: GamesUsed.recent(own.gA, f.start || asOf).slice(0, AF_CONFIG.lastN)",
-   "GamesUsed.recent((Array.isArray(rows) ? rows : [])"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 19,
-  "title": "The price is kept with every line the recorder sees",
-  "was": "The recorder kept prices only for the first and the last look at a game. A pick made in between had no price: 189 of 1,841 played picks in basketball had one.",
-  "now": "Owner's order of 29 December 2026: \"if price is available then record it\". Every move of the main line keeps both prices, and a price that changes by 0.05 or more is written down too. The price of a pick is the one that stood at its line when it was made, SportyBet's first, else Bangbet's, else Superbet's; else the first or last look as before. Without any price the pick stays as it is.",
-  "file": "tools/money-core.mjs",
-  "has": [
-   "const paidFor = (b, games, idOf)",
-   "const mv = (Array.isArray(x.mv) ? x.mv : [])"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 20,
-  "title": "The price is known to the engine only and is never shown, and a pick without a price is no pick (owner, 29 and 31 Dec 2026)",
-  "was": "First, by the owner's order of 29 December 2026, a pick without a price was made as always. That is over.",
-  "now": "Owner's order of 29 December 2026: \"let it be known to the engine alone it should never show\". No page shows a price beside a pick. Owner's order of 31 December 2026: \"every line must have a price; any pick without price is NO PLAY\". A suspended line, a line typed by hand or one that no bookmaker prices now is NO PLAY with the reason in words; the engine's own opinion is kept with it and goes on being judged. No price is invented or taken from another line.",
-  "file": "shared/price-rule.js",
-  "has": [
-   "and it is known to the engine only: no page shows it",
-   "A pick without a price is NO PLAY"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 21,
-  "title": "A pick that its own price can not pay is no pick",
-  "was": "Nothing asked whether the price pays for the win chance: a pick of 62% was played at 1.45 too, where it loses money by its own number.",
-  "now": "Owner's order of 29 December 2026: \"if price is available use it, if not then let it work like that\". After all other rules, a pick with a known price stays only when the win chance it is played on, times that price, is more than 1; else it is NO PLAY with the reason in words, without the number. No price: no pick (owner, 31 December 2026). The stricter form, with the learned honest chance or a margin on top, is NOT used: it is measured every day by the money job (chance times price, kept against dropped, 300 games needed) and tells when it is proven. The learner goes on judging the line alone.",
-  "file": "shared/price-rule.js",
-  "has": [
-   "p > m * (1 + 1e-9) ? \"\" : WHY"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 22,
-  "title": "Wide line ranges: no block any more",
-  "was": "A line typed as a range, such as 34.5-54.5, was thrown away without a word. There was never a wide-range block here.",
-  "now": "Owner's order of 29 December 2026: a range, however wide, is no reason for NO PLAY. The middle of it is the line, and the projection and the needed edge decide. The bookmakers' own lines come in as one number, so this is about typed lines only.",
-  "file": "index.html",
-  "has": [
-   "/* a range, however wide, counts with its middle, to the half */"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 23,
-  "title": "Decided by the owner: a slip starts with eight legs and shows no price",
-  "was": "Reviews wanted fewer legs at the start, and the joint chance, price and return on the slip.",
-  "now": "The owner decided it on 29 December 2026: eight legs stay the start (yes to keep eight), and no joint chance, price or return is shown (no). The owner can still choose any number of legs.",
-  "file": "index.html",
-  "has": [
-   "freshCfg() { return { legs: 8,"
-  ],
-  "test": "tests/order2.test.mjs"
- },
- {
-  "n": 24,
-  "title": "Owner's order of 29 December 2026: a server without a PIN locks itself",
-  "was": "When the PIN was taken off the server, every question about data was answered to anybody.",
-  "now": "Without a PIN nothing is answered but the lock's own two questions and the sign of life. No PIN and no made-up unlock opens it. All six engines the same. The tests of other parts run a server without a PIN; they set a mark inside their own process, which no setting, address or request can do, and which never opens a server that has a PIN.",
-  "file": "worker/engine-lock.js",
-  "has": [
-   "Symbol.for(\"engine-lock.tests\")]",
-   "if (testMark(env) || request.method === \"OPTIONS\""
-  ],
-  "gone": [
-   "if (!pinOf(env) && !badPin(env) || request.method"
-  ],
-  "test": "tests/no-pin-shut.test.mjs"
- },
- {
-  "n": 25,
-  "title": "One unlock counts for its 12 hours and the lock is never seen meanwhile",
-  "was": "Since 29 December 2026 the app was covered at each start until the server had confirmed the unlock. The PIN screen or its cover flashed each time the sport was changed or the app was opened again.",
-  "now": "Owner's order of 30 December 2026: while this phone holds an unlock that has not ended, the app opens at once and no lock and no cover is seen, at a new start and when the sport is changed. The server is asked meanwhile: when it says that the unlock does not count, the PIN screen comes. A server that can not be reached closes nothing and is asked again by itself. An unlock from another tab opens a standing PIN screen only after the server has said yes. A server without a PIN opens nothing. This replaces the owner's order of 29 December 2026. All six engines the same.",
-  "file": "tools/engine-lock.client.js",
-  "has": [
-   "if (tok() && (tok() === sure || tok() === asked && !other))",
-   "if (tok()) mode = \"worker\"; else o.classList.remove(\"hidden\");"
-  ],
-  "gone": [
-   "Checking your unlock"
-  ],
-  "test": "tests/lock-check-page.test.mjs"
- },
- {
-  "n": 26,
-  "title": "Design 1: five tabs at the bottom of Home, a slide goes back",
-  "was": "The tabs stood on every page and jumped or were cut on the phone. Their order was Home, Parlay, Picks, Results, More.",
-  "now": "Owner's order of 30 December 2026: Home, Picks, Results, Parlay and More, in this order, stand at the bottom of Home and of no other page. On every other page a slide goes one step back, to the right as well as to the left (owner's order of 30 December 2026: both sides), also from a page opened inside another. The refresh button stands in the header, nothing floats over the page. The cross of a page is not seen, a keyboard and a screen reader still find it. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "var TABS = [[\"home\", \"Home\"], [\"picks\", \"Picks\"], [\"results\", \"Results\"], [\"parlay\", \"Parlay\"], [\"more\", \"More\"]];",
-   "html.lk.lk-in #lkTabs{display:none}"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 27,
-  "title": "Home is the engine's own first page",
-  "was": "The first page showed the games of the day as cards.",
-  "now": "Owner's order of 30 December 2026: the old Home is back: League Tier, the lines, both teams, H2H, and the buttons under them. The tabs at the bottom stay. The header, as on all pages, is a straight red band without round corners, up to the top of the glass (owner's words of 30 December 2026: \"Header still round\"), with the warning sign exactly in the middle, then the ball of the sport with its arrow immediately before the debug button, and the refresh button last. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "html.lk .app-header .header-center{position:absolute;left:50%;",
-   "html.lk #v4TopStrip,html.lk body::before{background:#b3101c var(--lk-head)!important}",
-   "border:0!important;border-radius:0!important;box-shadow:none!important"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 28,
-  "title": "Tracked Picks is the engine's own table",
-  "was": "Each match was a card.",
-  "now": "Owner's order of 30 December 2026: the old table is back. The header is the new one, with the round Military Raid button beside the refresh button. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "html.lk .tracker-head .tracker-insights-btn,html.lk #rvOverlay .rv-head .rv-tag,"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 29,
-  "title": "Design 4: Results as cards",
-  "was": "A table with the number of the row before each match.",
-  "now": "The same rows as cards, with the league's flag and how much was won today. The counting is the engine's own, nothing was changed in it. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "m = sub && /(\\d+)% won/.exec(sub.textContent);"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 30,
-  "title": "Auto Parlay is the engine's own page",
-  "was": "Its buttons stood in another order and the picks were cards.",
-  "now": "Owner's order of 30 December 2026: the old Auto Parlay is back, with all its buttons at their old places, under the new header. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "if (ap) ap.textContent = \"Auto Parlay\";"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 31,
-  "title": "The debug button and Military Raid stand in the headers, More holds the rest",
-  "was": "More held Military Raid, the debug page and copy too.",
-  "now": "Owner's order of 30 December 2026: the debug page opens with its microscope in the header of Home, right after the ball of the sport, Military Raid with its light in the header of Tracked Picks; the message of Military Raid stands exactly in the middle of the page. More holds the engine report, the learning page, backup, the notifications and the dark look. It has no Lock now and no list of the engines: two quick taps on the refresh button lock, and the ball changes the sport. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "html.lk .app-header #afdbBtn{order:5;margin:0!important;",
-   "#lkSport{order:4;"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 32,
-  "title": "Design 7: the dark look has a switch",
-  "was": "Only the phone decided whether the page was dark.",
-  "now": "A switch under More. Without a choice the phone decides, as before. The choice is kept on the phone. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "html.classList.contains(\"lk-dark\") !== isDark()"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 33,
-  "title": "Design 8: the keys of the PIN are as big as those of the phone",
-  "was": "A small box and the keyboard of the phone, later keys that were too small.",
-  "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
-   "--k:min(20.5vw,10.2vh,120px)"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 34,
-  "title": "Design 9: the ball in the header leads to all six sports",
-  "was": "Each engine had only its own address.",
-  "now": "A tap on the ball shows the six balls, a tap on one changes the whole page to that sport. On basketball's address the five others stand in folders of it, so the app stays open; the app starts with basketball. Opened at its own address, an engine leads to the others at theirs. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "return shared ? (e[0] === \"bb\" ? \"/\" : \"/\" + e[1] + \"/\") : \"https://thebetceo-\" + e[1] + \".pages.dev/\";"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 35,
-  "title": "One PIN opens all six on the shared address",
-  "was": "Each sport would have asked for the PIN again.",
-  "now": "After an unlock on basketball's address the five others are unlocked too, each by its own server. A server that says no is asked once, and that sport asks for its PIN itself. Two quick taps on the refresh button lock all six. The PIN is not kept, only the unlock that each server gave. The same text in all six engines (shared/look.js and shared/look.css).",
-  "file": "index.html",
-  "has": [
-   "if (!shared || !/^\\d{4,8}$/.test(pin)) return Promise.resolve(0);"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 36,
-  "title": "The button of Auto Parlay is called Predict",
-  "was": "For one day it was called Build my slip.",
-  "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
-  "file": "index.html",
-  "has": [
-   "\u25b6 Predict</button>"
-  ],
-  "test": "tests/look-page.test.mjs"
- },
- {
-  "n": 37,
-  "title": "A tap on a league shows its matches at once",
-  "was": "The matches often stood there only after a second or third tap. The league of the last visit came back after a reload.",
-  "now": "Owner's order of 30 December 2026: a tap on a league opens the list of its matches by itself, and the list fills by itself while the matches are still being read. After a reload or a refresh no league is chosen and the day is Today. The same text in all six engines (shared/match-list.js).",
-  "file": "index.html",
-  "has": [
-   "A tap on a league opens the list of its matches by itself."
-  ],
-  "test": "tests/first-tap-page.test.mjs"
- },
- {
-  "n": 38,
-  "title": "A chosen match that is predicted already shows its table at once",
-  "was": "The table came only after Run. A box told that saved stats were used and offered to read them again.",
-  "now": "Owner's order of 30 December 2026: choosing a match that is predicted already fills its boxes and shows its output table by itself, as if Run was pressed. It is only shown: no pick is saved and the learner sees nothing before Run. Run reads only the lines of now, at most once a minute, and predicts again. There is no card of the ready prediction, no text about saved stats and no button Refresh stats. All six engines the same.",
-  "file": "index.html",
-  "has": [
-   "lines.then(() => afShowPredicted(f));",
-   "const AF_LINES_REFRESH_MS = 60000;"
-  ],
-  "test": "tests/instant-page.test.mjs",
-  "gone": [
-   "Using the stats saved"
-  ]
- },
- {
-  "n": 39,
-  "title": "A count is shown only when it is right",
-  "was": "The numbers of the picks showed what the phone remembered and changed a moment later.",
-  "now": "Owner's order of 30 December 2026: the counts on Tracked Picks and Results wait until they are certain; a number that will change is never shown first. The same text in all six engines (shared/table-view.js).",
-  "file": "index.html",
-  "has": [
-   "function sure() { return !ask || ask.done; }",
-   "if (!sure()) return READING;"
-  ],
-  "test": "tests/first-count-page.test.mjs"
- },
- {
-  "n": 40,
-  "title": "A new line replaces the pick: one row for a game and market",
-  "was": "The same game and market could stand in Tracked Picks two, three and four times, each with another opening line: a phone that had not read the saved picks yet took the newest prediction in as a second pick.",
-  "now": "Owner's order of 30 December 2026: the same market of the same game is one pick. A new line takes the place of the old one in the same row, and \"Opening line\" stays beside it. Two open picks of one game and market become one again on every phone: the one made first stays. When the new line gives NO PLAY the pick leaves the table at once, and it comes back when it plays again before the game starts.",
-  "file": "shared/line-watch.js",
-  "has": [
-   "function doubles()"
-  ],
-  "test": "tests/one-row.test.mjs"
- },
- {
-  "n": 41,
-  "title": "Every predicted game is looked at again every ten minutes",
-  "was": "Lines of games that were predicted already were looked at once an hour.",
-  "now": "Owner's order of 30 December 2026: \"Every already predicted games should fetch new lines for all the matches already predicted every 30mins. Or even 5 or 10mins\". The background job looks every ten minutes and predicts the games whose line moved. The phone takes the new pick over by itself.",
-  "file": ".github/workflows/shadow-run.yml",
-  "has": [
-   "node tools/every-ten.mjs"
-  ],
-  "test": "tests/every-ten.test.mjs"
- },
- {
-  "n": 42,
-  "title": "Two more bookmakers are read for prices (owner, 30 Dec 2026)",
-  "was": "A price could only come from SportyBet or Cloudbet. A closed line, or a game whose copy of SportyBet was old, had no price anywhere else.",
-  "now": "Owner's order of 30 December 2026, after the same was approved for basketball: \"Yes. And that's how we will do it for the rest of the engines too\". Bangbet, then Superbet, are read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. Since the same day their lines are the lines of the engine (#1). When a prediction is saved without a price of its own, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.",
-  "file": "worker/books.js",
-  "has": [
-   "export const BOOKS = {",
-   "AHEAD_MS = AHEAD_H * HOUR, MAX_AGE_MS = 90 * MIN",
-   "export async function shadowPrices("
-  ],
-  "test": "tests/books.test.mjs"
- },
- {
-  "n": 43,
-  "title": "The slip of Auto Parlay is mixed over leagues and markets, and holds only what is worth its price (owner, 30 and 31 Dec 2026)",
-  "was": "The slip took the games with the highest chance, whatever league or market they came from. EV was a setting with five choices that began at Off.",
-  "now": "Owner's order of 30 December 2026: \"I wand it to show the Ev settings too\" and \"If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain\". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. Owner's order of 31 December 2026: \"For the Ev just make one settings permanent\" and \"Auto Parlay up to 8 legs only as many as pass EV gate never fill count\". The choice is gone; one rule is always on: a pick goes on the slip only when a price is known and its EV (chance times price, less 1) is above 0, best value first. Owner's later order of the same day: \"Dont let it cap at 8, let it be unlimited\": the slip holds every pick that is worth its price, unless she sets a number herself; it is never filled up with others. One code of SportyBet holds at most 50 games; Split makes several codes. The higher levels of 3, 5 and 10 percent are only measured, not used. No price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).",
-  "file": "index.html",
-  "has": [
-   "SLIP-MIX BEGIN",
-   "Value check: always on.",
-   "SlipMix.MAX"
-  ],
-  "test": "tests/slip-mix.test.mjs"
- },
- {
-  "n": 44,
-  "title": "Every pick keeps a price receipt (owner, 30 and 31 Dec 2026)",
-  "was": "Only the price of the picked side was kept, without the bookmaker, the other side's price, the time or the reason when there was none.",
-  "now": "Owner's order of 31 December 2026, as basketball has it since 30 December: every pick keeps a receipt of what it was made against: the bookmaker, the market, the line, the side, both prices, whether it was the main line and when the price was read, or PRICE_MISSING with the reason. It is written once and never changed. It is for the engine only: no page shows a price; the tracker says how many picks have one. It asks no bookmaker anything more.",
-  "file": "shared/price-receipt.js",
-  "has": [
-   "status: p !== null ? \"PRICED\" : \"PRICE_MISSING\""
-  ],
-  "test": "tests/price-receipt.test.mjs"
- },
- {
-  "n": 45,
-  "title": "What the learners really did stands on top of the Learning page (owner, 31 Dec 2026)",
-  "was": "The page counted the live changes in one of its boxes; what the last change was had to be looked up in the logs further down.",
-  "now": "Owner's order of 31 December 2026 (\"fix / implement everything 100%\", Part 13 of the owner's document): the first lines of the Learning page say whether anything learned plays now (TESTING, LIVE or OFF), how many learned changes are applied, and the last one with its day and its number of games. The count is the same as in the box below. Nothing is rounded up: 0 stays 0, a day or a number that was not recorded is said to be so, a count that could not be read is NaN. It shows only; no learner changes anything it did not change before. The same text in all six engines (shared/learner-honest.js).",
-  "file": "index.html",
-  "has": [
-   "LEARNER-HONEST BEGIN",
-   "LearnerHonest.html({"
-  ],
-  "test": "tests/learner-honest.test.mjs"
- },
- {
-  "n": 46,
-  "title": "All six engines stripped to last 5 only (owner, 31 Dec 2026)",
-  "was": "Form, meetings and inputs used a wider window in places.",
-  "now": "Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.",
-  "file": "shared/one-rule.js",
-  "has": [
-   "  var MEETINGS = 5, FORM = 5, MIN = 4, ID = \"meetings-form-last5-1\", mode = \"hard\";"
-  ],
-  "test": "tests/shared-same.test.mjs"
- },
- {
-  "n": 47,
-  "title": "Staking is deleted for good (owner, 31 Dec 2026)",
-  "was": "The measuring tool of the value levels held empty places for a bankroll, a unit and loss limits, and a few texts spoke of staking.",
-  "now": "Owner's ruling of 31 December 2026: \"Staking: delete it permanently. I will not give staking amounts. Remove it entirely, not just switched off.\" No engine has a place for an amount, works one out or advises one. The least price a pick may have stays: it is a rule about the price, not about money. The word \"stake limit\" stays only where SportyBet itself refuses a slip for that reason.",
-  "file": "tests/no-staking.test.mjs",
-  "has": [
-   "bankroll"
-  ],
-  "test": "tests/no-staking.test.mjs"
- },
- {
-  "n": 48,
-  "title": "SportyBet-first: only SportyBet-listed games are predicted (owner, 31 Dec 2026)",
-  "was": "Bangbet/Superbet lines could introduce markets/lines SportyBet does not offer, so picks were unbookable where the owner plays.",
-  "now": "Owner's order of 31 Dec 2026: she only plays on SportyBet. The SportyBet catalogue is seen first (cached, minimal calls, budget/backoff on rate-limit); only SportyBet-listed games/markets/lines are predicted. Bangbet/Superbet only complete a line or confirm a price inside that universe. Not listed, or a stale catalogue over 90 minutes old, is NO PLAY. Price still never shown; staking stays deleted.",
-  "file": "parts/08-engine/04-sportybet-first.js",
-  "has": [
-   "LOCKED NOTE #48",
-   "AF_SPORTY_FIRST",
-   "Not offered on SportyBet"
-  ],
-  "test": "tests/sportybet-first.test.mjs"
- }
+  {
+    "n": 1,
+    "title": "Three bookmakers alone: the line read last counts, the others confirm it",
+    "was": "Cloudbet's line stood first. Its closed lines had no price, and SportyBet's stored line could be 30 minutes old while another bookmaker had one of now.",
+    "now": "Owner's orders of 30 December 2026: \"Then Let's use those 3 alone\" (Bangbet, SportyBet and Superbet; \"delete the rest permanently\") and \"We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use\". For each box (a market, or one quarter of it) the whole box comes from the bookmaker that was read last; read within the same three minutes Bangbet goes before SportyBet and SportyBet before Superbet. A line never gets the price of another line, moment or bookmaker. The others confirm it: how many show the same main line is counted. Nothing older than 90 minutes counts, a box nobody shows stays NaN. A game that is opened is asked for at that moment at Bangbet, and at Superbet where Bangbet shows little of it; SportyBet is never asked more often for it, its page comes by the timer as before. SportyBet is asked for one page every 30 minutes, not every 10, because it refused about every second read; since 29 December 2026 every page is read again after 30 minutes, one page every ten minutes. Booking has its own lane and does not wait for it.",
+    "file": "worker/book-lines.js",
+    "has": [
+      "const pickNewest = (list) => { const top = Math.max(...list.map((c) => c.at));",
+      "ORDER = [\"bangbet\", \"sportybet\", \"superbet\"]"
+    ],
+    "test": "tests/three-books.test.mjs"
+  },
+  {
+    "n": 2,
+    "title": "Two quick taps on the refresh button lock the app",
+    "was": "The word PREDICTIONS in the header was the lock button.",
+    "now": "Owner's order of 30 December 2026: the refresh button stays at its place in the header of every page. One tap refreshes, two quick taps lock the app at once. So a refresh waits a third of a second for the second tap. The word PREDICTIONS is not shown any more; its button still stands in the page and does the locking. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "if (tapped) { root.clearTimeout(tapped); tapped = 0;"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 3,
+    "title": "No winner market",
+    "was": "The owner said on 25 December 2026: no winner market in any of the five engines. Baseball still predicted the winner of the game; ice hockey only named it in its list of allowed markets; the other three had none.",
+    "now": "No engine predicts, plays or books a market that is only on the winner. The handicap and Winner & Total stay. Winner picks of before that day keep their name and their result. Baseball still reads the bookmaker's chance on the winner, because its formula takes the expected margin from it.",
+    "file": "index.html",
+    "has": [
+      "const AF_ACTIVE_MARKETS = Object.freeze([\"ft\", \"h1\", \"tth\", \"tta\", \"hcp\"]);"
+    ],
+    "test": "tests/verified-fixes.test.mjs"
+  },
+  {
+    "n": 4,
+    "title": "The PIN has six digits, the sixth opens by itself",
+    "was": "Four dots stood on the PIN screen, and after four digits and a short pause the page sent four of the six: \"Wrong PIN\", and the owner was locked out.",
+    "now": "Owner's order of 30 December 2026: six dots, and the sixth digit sends the PIN by itself, every time and on every phone. Fewer digits are never sent by themselves, however slowly somebody types. After two wrong ones in a row six to eight digits are sent when typing pauses, so that a longer PIN opens too. The button and Enter still work. The phone keeps nothing about the PIN, not its length either.",
+    "file": "tools/engine-lock.client.js",
+    "has": [
+      "missed < 2 && v.length !== PIN_SIZE"
+    ],
+    "test": "tests/pin-own-page.test.mjs"
+  },
+  {
+    "n": 5,
+    "title": "Home-screen name is TheBetCeo \ud83c\udfc8",
+    "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
+    "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfc8\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+    "file": "index.html",
+    "has": [
+      "content=\"TheBetCeo \ud83c\udfc8\""
+    ]
+  },
+  {
+    "n": 6,
+    "title": "The app refreshes itself on open",
+    "was": "Opening the home-screen app could show the saved old copy until the owner refreshed by hand.",
+    "now": "On open, and on coming back after a minute away, the app asks for the newest copy and reloads once only if a new version arrived, never while typing. The unlock and settings stay. Changed in all six engines and the VCF page.",
+    "file": "index.html",
+    "has": [
+      "REFRESH-ON-OPEN START",
+      "display-mode: standalone"
+    ],
+    "test": "tests/refresh-on-open.test.mjs"
+  },
+  {
+    "n": 7,
+    "title": "The PIN screen fills the whole phone and never zooms",
+    "was": "A small card, later a page with a white strip under it on an iPhone.",
+    "now": "Owner's order of 30 December 2026: the PIN screen reaches from the top of the glass to its bottom edge, also when an iPhone gives the app a page that is a status bar too short. A tap never zooms. The page of the app is always a little longer than the glass, because an iPhone cuts only a shorter one: so the tabs stand on the bottom edge too.",
+    "file": "index.html",
+    "has": [
+      "maximum-scale=1, user-scalable=no",
+      "html.lk #engineLockOverlay{top:0!important;bottom:auto!important;height:var(--lk-glass,100%)!important",
+      "html.lk-app{min-height:calc(100% + env(safe-area-inset-top,0px) + 2px)!important"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 8,
+    "title": "A match in Auto Parlay whose line moved since",
+    "was": "A match that Auto Parlay predicted itself is not refreshed when the line moves, until you tap Predict.",
+    "now": "It says \"The line moved, tap Predict\". Nothing is predicted again by itself: that is the owner's rule. Basketball looks at the lines when it books. Football has no Auto Parlay run.",
+    "file": "index.html",
+    "has": [
+      "nothing is predicted again by itself, it is only said"
+    ],
+    "test": "tests/list-fixes.test.mjs"
+  },
+  {
+    "n": 9,
+    "title": "The PIN is taken on the Cloudflare address of the engine",
+    "was": "The check of note 589 knew only the GitHub address and the Worker's own copy. The owner opens the engines from their Cloudflare Pages address, so the right PIN was refused on the owner's own phone as soon as the last 12-hour unlock ended, in all six engines.",
+    "now": "The Cloudflare Pages address of each engine (and its previews) and the GitHub address are the engine's own page. Another website is still refused, also one whose name only looks like ours. The message names the address of the page, so a screenshot tells what is wrong.",
+    "file": "worker/engine-lock.js",
+    "has": [
+      "!OWN_PAGES.test(from) && from !== url.origin",
+      "(?:[a-z0-9-]+\\.)?thebetceo-(?:basketball|ice-hockey|american-football|baseball|tennis|football)\\.pages\\.dev)$/"
+    ],
+    "test": "tests/list-fixes.test.mjs"
+  },
+  {
+    "n": 10,
+    "title": "Small buttons, a bigger area for the finger",
+    "was": "Some buttons in Auto Parlay were small for a finger.",
+    "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+    "file": "index.html",
+    "has": [
+      "#apSortTime::after{inset:"
+    ],
+    "test": "tests/touch-area-page.test.mjs"
+  },
+  {
+    "n": 11,
+    "title": "A tap on the league that is already chosen loads its games once more",
+    "was": "A tap on the chosen league did nothing, so a list that had not loaded could not be asked for again. In basketball a load could also be dropped without a word when the page was wiped right after the tap.",
+    "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". Every tap on a league loads its games. In basketball the load is kept as long as that league is still chosen.",
+    "file": "index.html",
+    "has": [
+      "if (d.dataset.v || sel.value !== d.dataset.v) {"
+    ],
+    "test": "tests/games-used-page.test.mjs"
+  },
+  {
+    "n": 12,
+    "title": "Saved numbers are not used once one of the teams has played since",
+    "was": "Numbers that were saved by the automatic run were used for hours, also when one of the teams had played a game in the meantime.",
+    "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". The coming games of both teams are kept with the numbers. Once such a game is over, everything is fetched again, on the phone and in the background run. Football has no saved numbers: all of its predictions are made anew every hour.",
+    "file": "index.html",
+    "has": [
+      "function afPlayedSince(f, at) {"
+    ],
+    "test": "tests/games-used-page.test.mjs"
+  },
+  {
+    "n": 13,
+    "title": "A box never calls the games of an earlier season verified",
+    "was": "The box said 5/5 VERIFIED while some of the five games were from an earlier season.",
+    "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\", superseded to five by the owner's last-5 strip of 31 December 2026. The box says \"3/5 THIS SEASON + 2 OLDER\", and the list of used games marks the older ones. American football uses the last five over the end of a season on purpose.",
+    "file": "index.html",
+    "has": [
+      "var own = !h2h && root.GamesUsed"
+    ],
+    "test": "tests/games-used-page.test.mjs"
+  },
+  {
+    "n": 14,
+    "title": "A cell without a value shows \"NaN\"",
+    "was": "Beside NO PLAY stood a dash where the grade was missing, and older records that held the word \"NaN\" were shown with a dash too (the order of 27 December 2026).",
+    "now": "Owner's order of 28 December 2026: \"NaN\" everywhere a value is missing, amending this note. A cell without a value shows \"NaN\". An older record that holds a dash, or the word itself, is shown as \"NaN\" too, and both forms are still read as missing wherever the page checks for a missing value.",
+    "file": "shared/table-view.js",
+    "has": [
+      "var NONE = \"NaN\""
+    ],
+    "test": "tests/table-view.test.mjs"
+  },
+  {
+    "n": 15,
+    "title": "\"NaN\" everywhere a value is missing",
+    "was": "Missing values in the Edge Lab and on the page showed a dash, an en dash or a question mark, each place in its own way.",
+    "now": "Owner's order of 28 December 2026: \"NaN\" everywhere a value is missing. The table view, the Edge Lab and the page itself show \"NaN\" for a missing number, grade, league, team, line, time or result. Older records that hold a dash are still read as missing, so both forms count as no value; words that explain a state (NO PLAY, VOID, not yet available) and the empty score a settled pick carries inside stay as they are.",
+    "file": "shared/edge-lab.js",
+    "has": [
+      "function pct(x, d) { return x == null || !isFinite(x) ? \"NaN\""
+    ],
+    "test": "tests/table-view.test.mjs"
+  },
+  {
+    "n": 16,
+    "title": "Design choice of the owner: no list \"Games used\" on the page",
+    "was": "The list of the games behind the numbers stood under the boxes.",
+    "now": "It is not shown in any engine. The engine still knows the games: the rest days, the count beside a box and the test \"has a team played since\" work as before.",
+    "file": "shared/games-used.js",
+    "has": [
+      "function show(under, x) { MARKS = x && x.marks || null; LAST = under && x ? x : null;"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 17,
+    "title": "Design choice of the owner: no line about the siren under \"Tracked Picks\"",
+    "was": "A small line said what one, two and three taps on the siren do.",
+    "now": "The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.",
+    "file": "index.html",
+    "gone": [
+      "double-tap again: report"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 18,
+    "title": "The recent form counts games of this season and the last one, nothing older",
+    "was": "The last five games were filled up from any older season.",
+    "now": "Owner's order of 29 December 2026: \"Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable\". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.",
+    "file": "index.html",
+    "has": [
+      "return { gH: GamesUsed.recent(own.gH, f.start || asOf).slice(0, AF_CONFIG.lastN), gA: GamesUsed.recent(own.gA, f.start || asOf).slice(0, AF_CONFIG.lastN)",
+      "GamesUsed.recent((Array.isArray(rows) ? rows : [])"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 19,
+    "title": "The price is kept with every line the recorder sees",
+    "was": "The recorder kept prices only for the first and the last look at a game. A pick made in between had no price: 189 of 1,841 played picks in basketball had one.",
+    "now": "Owner's order of 29 December 2026: \"if price is available then record it\". Every move of the main line keeps both prices, and a price that changes by 0.05 or more is written down too. The price of a pick is the one that stood at its line when it was made, SportyBet's first, else Bangbet's, else Superbet's; else the first or last look as before. Without any price the pick stays as it is.",
+    "file": "tools/money-core.mjs",
+    "has": [
+      "const paidFor = (b, games, idOf)",
+      "const mv = (Array.isArray(x.mv) ? x.mv : [])"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 20,
+    "title": "The price is known to the engine only and is never shown, and a pick without a price is no pick (owner, 29 and 31 Dec 2026)",
+    "was": "First, by the owner's order of 29 December 2026, a pick without a price was made as always. That is over.",
+    "now": "Owner's order of 29 December 2026: \"let it be known to the engine alone it should never show\". No page shows a price beside a pick. Owner's order of 31 December 2026: \"every line must have a price; any pick without price is NO PLAY\". A suspended line, a line typed by hand or one that no bookmaker prices now is NO PLAY with the reason in words; the engine's own opinion is kept with it and goes on being judged. No price is invented or taken from another line.",
+    "file": "shared/price-rule.js",
+    "has": [
+      "and it is known to the engine only: no page shows it",
+      "A pick without a price is NO PLAY"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 21,
+    "title": "A pick that its own price can not pay is no pick",
+    "was": "Nothing asked whether the price pays for the win chance: a pick of 62% was played at 1.45 too, where it loses money by its own number.",
+    "now": "Owner's order of 29 December 2026: \"if price is available use it, if not then let it work like that\". After all other rules, a pick with a known price stays only when the win chance it is played on, times that price, is more than 1; else it is NO PLAY with the reason in words, without the number. No price: no pick (owner, 31 December 2026). The stricter form, with the learned honest chance or a margin on top, is NOT used: it is measured every day by the money job (chance times price, kept against dropped, 300 games needed) and tells when it is proven. The learner goes on judging the line alone.",
+    "file": "shared/price-rule.js",
+    "has": [
+      "p > m * (1 + 1e-9) ? \"\" : WHY"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 22,
+    "title": "Wide line ranges: no block any more",
+    "was": "A line typed as a range, such as 34.5-54.5, was thrown away without a word. There was never a wide-range block here.",
+    "now": "Owner's order of 29 December 2026: a range, however wide, is no reason for NO PLAY. The middle of it is the line, and the projection and the needed edge decide. The bookmakers' own lines come in as one number, so this is about typed lines only.",
+    "file": "index.html",
+    "has": [
+      "/* a range, however wide, counts with its middle, to the half */"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 23,
+    "title": "Decided by the owner: a slip starts with eight legs and shows no price",
+    "was": "Reviews wanted fewer legs at the start, and the joint chance, price and return on the slip.",
+    "now": "The owner decided it on 29 December 2026: eight legs stay the start (yes to keep eight), and no joint chance, price or return is shown (no). The owner can still choose any number of legs.",
+    "file": "index.html",
+    "has": [
+      "freshCfg() { return { legs: 8,"
+    ],
+    "test": "tests/order2.test.mjs"
+  },
+  {
+    "n": 24,
+    "title": "Owner's order of 29 December 2026: a server without a PIN locks itself",
+    "was": "When the PIN was taken off the server, every question about data was answered to anybody.",
+    "now": "Without a PIN nothing is answered but the lock's own two questions and the sign of life. No PIN and no made-up unlock opens it. All six engines the same. The tests of other parts run a server without a PIN; they set a mark inside their own process, which no setting, address or request can do, and which never opens a server that has a PIN.",
+    "file": "worker/engine-lock.js",
+    "has": [
+      "Symbol.for(\"engine-lock.tests\")]",
+      "if (testMark(env) || request.method === \"OPTIONS\""
+    ],
+    "gone": [
+      "if (!pinOf(env) && !badPin(env) || request.method"
+    ],
+    "test": "tests/no-pin-shut.test.mjs"
+  },
+  {
+    "n": 25,
+    "title": "One unlock counts for its 12 hours and the lock is never seen meanwhile",
+    "was": "Since 29 December 2026 the app was covered at each start until the server had confirmed the unlock. The PIN screen or its cover flashed each time the sport was changed or the app was opened again.",
+    "now": "Owner's order of 30 December 2026: while this phone holds an unlock that has not ended, the app opens at once and no lock and no cover is seen, at a new start and when the sport is changed. The server is asked meanwhile: when it says that the unlock does not count, the PIN screen comes. A server that can not be reached closes nothing and is asked again by itself. An unlock from another tab opens a standing PIN screen only after the server has said yes. A server without a PIN opens nothing. This replaces the owner's order of 29 December 2026. All six engines the same.",
+    "file": "tools/engine-lock.client.js",
+    "has": [
+      "if (tok() && (tok() === sure || tok() === asked && !other))",
+      "if (tok()) mode = \"worker\"; else o.classList.remove(\"hidden\");"
+    ],
+    "gone": [
+      "Checking your unlock"
+    ],
+    "test": "tests/lock-check-page.test.mjs"
+  },
+  {
+    "n": 26,
+    "title": "Design 1: five tabs at the bottom of Home, a slide goes back",
+    "was": "The tabs stood on every page and jumped or were cut on the phone. Their order was Home, Parlay, Picks, Results, More.",
+    "now": "Owner's order of 30 December 2026: Home, Picks, Results, Parlay and More, in this order, stand at the bottom of Home and of no other page. On every other page a slide goes one step back, to the right as well as to the left (owner's order of 30 December 2026: both sides), also from a page opened inside another. The refresh button stands in the header, nothing floats over the page. The cross of a page is not seen, a keyboard and a screen reader still find it. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "var TABS = [[\"home\", \"Home\"], [\"picks\", \"Picks\"], [\"results\", \"Results\"], [\"parlay\", \"Parlay\"], [\"more\", \"More\"]];",
+      "html.lk.lk-in #lkTabs{display:none}"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 27,
+    "title": "Home is the engine's own first page",
+    "was": "The first page showed the games of the day as cards.",
+    "now": "Owner's order of 30 December 2026: the old Home is back: League Tier, the lines, both teams, H2H, and the buttons under them. The tabs at the bottom stay. The header, as on all pages, is a straight red band without round corners, up to the top of the glass (owner's words of 30 December 2026: \"Header still round\"), with the warning sign exactly in the middle, then the ball of the sport with its arrow immediately before the debug button, and the refresh button last. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "html.lk .app-header .header-center{position:absolute;left:50%;",
+      "html.lk #v4TopStrip,html.lk body::before{background:#b3101c var(--lk-head)!important}",
+      "border:0!important;border-radius:0!important;box-shadow:none!important"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 28,
+    "title": "Tracked Picks is the engine's own table",
+    "was": "Each match was a card.",
+    "now": "Owner's order of 30 December 2026: the old table is back. The header is the new one, with the round Military Raid button beside the refresh button. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "html.lk .tracker-head .tracker-insights-btn,html.lk #rvOverlay .rv-head .rv-tag,"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 29,
+    "title": "Design 4: Results as cards",
+    "was": "A table with the number of the row before each match.",
+    "now": "The same rows as cards, with the league's flag and how much was won today. The counting is the engine's own, nothing was changed in it. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "m = sub && /(\\d+)% won/.exec(sub.textContent);"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 30,
+    "title": "Auto Parlay is the engine's own page",
+    "was": "Its buttons stood in another order and the picks were cards.",
+    "now": "Owner's order of 30 December 2026: the old Auto Parlay is back, with all its buttons at their old places, under the new header. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "if (ap) ap.textContent = \"Auto Parlay\";"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 31,
+    "title": "The debug button and Military Raid stand in the headers, More holds the rest",
+    "was": "More held Military Raid, the debug page and copy too.",
+    "now": "Owner's order of 30 December 2026: the debug page opens with its microscope in the header of Home, right after the ball of the sport, Military Raid with its light in the header of Tracked Picks; the message of Military Raid stands exactly in the middle of the page. More holds the engine report, the learning page, backup, the notifications and the dark look. It has no Lock now and no list of the engines: two quick taps on the refresh button lock, and the ball changes the sport. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "html.lk .app-header #afdbBtn{order:5;margin:0!important;",
+      "#lkSport{order:4;"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 32,
+    "title": "Design 7: the dark look has a switch",
+    "was": "Only the phone decided whether the page was dark.",
+    "now": "A switch under More. Without a choice the phone decides, as before. The choice is kept on the phone. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "html.classList.contains(\"lk-dark\") !== isDark()"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 33,
+    "title": "Design 8: the keys of the PIN are as big as those of the phone",
+    "was": "A small box and the keyboard of the phone, later keys that were too small.",
+    "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+      "--k:min(20.5vw,10.2vh,120px)"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 34,
+    "title": "Design 9: the ball in the header leads to all six sports",
+    "was": "Each engine had only its own address.",
+    "now": "A tap on the ball shows the six balls, a tap on one changes the whole page to that sport. On basketball's address the five others stand in folders of it, so the app stays open; the app starts with basketball. Opened at its own address, an engine leads to the others at theirs. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "return shared ? (e[0] === \"bb\" ? \"/\" : \"/\" + e[1] + \"/\") : \"https://thebetceo-\" + e[1] + \".pages.dev/\";"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 35,
+    "title": "One PIN opens all six on the shared address",
+    "was": "Each sport would have asked for the PIN again.",
+    "now": "After an unlock on basketball's address the five others are unlocked too, each by its own server. A server that says no is asked once, and that sport asks for its PIN itself. Two quick taps on the refresh button lock all six. The PIN is not kept, only the unlock that each server gave. The same text in all six engines (shared/look.js and shared/look.css).",
+    "file": "index.html",
+    "has": [
+      "if (!shared || !/^\\d{4,8}$/.test(pin)) return Promise.resolve(0);"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 36,
+    "title": "The button of Auto Parlay is called Predict",
+    "was": "For one day it was called Build my slip.",
+    "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
+    "file": "index.html",
+    "has": [
+      "\u25b6 Predict</button>"
+    ],
+    "test": "tests/look-page.test.mjs"
+  },
+  {
+    "n": 37,
+    "title": "A tap on a league shows its matches at once",
+    "was": "The matches often stood there only after a second or third tap. The league of the last visit came back after a reload.",
+    "now": "Owner's order of 30 December 2026: a tap on a league opens the list of its matches by itself, and the list fills by itself while the matches are still being read. After a reload or a refresh no league is chosen and the day is Today. The same text in all six engines (shared/match-list.js).",
+    "file": "index.html",
+    "has": [
+      "A tap on a league opens the list of its matches by itself."
+    ],
+    "test": "tests/first-tap-page.test.mjs"
+  },
+  {
+    "n": 38,
+    "title": "A chosen match that is predicted already shows its table at once",
+    "was": "The table came only after Run. A box told that saved stats were used and offered to read them again.",
+    "now": "Owner's order of 30 December 2026: choosing a match that is predicted already fills its boxes and shows its output table by itself, as if Run was pressed. It is only shown: no pick is saved and the learner sees nothing before Run. Run reads only the lines of now, at most once a minute, and predicts again. There is no card of the ready prediction, no text about saved stats and no button Refresh stats. All six engines the same.",
+    "file": "index.html",
+    "has": [
+      "lines.then(() => afShowPredicted(f));",
+      "const AF_LINES_REFRESH_MS = 60000;"
+    ],
+    "test": "tests/instant-page.test.mjs",
+    "gone": [
+      "Using the stats saved"
+    ]
+  },
+  {
+    "n": 39,
+    "title": "A count is shown only when it is right",
+    "was": "The numbers of the picks showed what the phone remembered and changed a moment later.",
+    "now": "Owner's order of 30 December 2026: the counts on Tracked Picks and Results wait until they are certain; a number that will change is never shown first. The same text in all six engines (shared/table-view.js).",
+    "file": "index.html",
+    "has": [
+      "function sure() { return !ask || ask.done; }",
+      "if (!sure()) return READING;"
+    ],
+    "test": "tests/first-count-page.test.mjs"
+  },
+  {
+    "n": 40,
+    "title": "A new line replaces the pick: one row for a game and market",
+    "was": "The same game and market could stand in Tracked Picks two, three and four times, each with another opening line: a phone that had not read the saved picks yet took the newest prediction in as a second pick.",
+    "now": "Owner's order of 30 December 2026: the same market of the same game is one pick. A new line takes the place of the old one in the same row, and \"Opening line\" stays beside it. Two open picks of one game and market become one again on every phone: the one made first stays. When the new line gives NO PLAY the pick leaves the table at once, and it comes back when it plays again before the game starts.",
+    "file": "shared/line-watch.js",
+    "has": [
+      "function doubles()"
+    ],
+    "test": "tests/one-row.test.mjs"
+  },
+  {
+    "n": 41,
+    "title": "Every predicted game is looked at again every ten minutes",
+    "was": "Lines of games that were predicted already were looked at once an hour.",
+    "now": "Owner's order of 30 December 2026: \"Every already predicted games should fetch new lines for all the matches already predicted every 30mins. Or even 5 or 10mins\". The background job looks every ten minutes and predicts the games whose line moved. The phone takes the new pick over by itself.",
+    "file": ".github/workflows/shadow-run.yml",
+    "has": [
+      "node tools/every-ten.mjs"
+    ],
+    "test": "tests/every-ten.test.mjs"
+  },
+  {
+    "n": 42,
+    "title": "Two more bookmakers are read for prices (owner, 30 Dec 2026)",
+    "was": "A price could only come from SportyBet or Cloudbet. A closed line, or a game whose copy of SportyBet was old, had no price anywhere else.",
+    "now": "Owner's order of 30 December 2026, after the same was approved for basketball: \"Yes. And that's how we will do it for the rest of the engines too\". Bangbet, then Superbet, are read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. Since the same day their lines are the lines of the engine (#1). When a prediction is saved without a price of its own, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.",
+    "file": "worker/books.js",
+    "has": [
+      "export const BOOKS = {",
+      "AHEAD_MS = AHEAD_H * HOUR, MAX_AGE_MS = 90 * MIN",
+      "export async function shadowPrices("
+    ],
+    "test": "tests/books.test.mjs"
+  },
+  {
+    "n": 43,
+    "title": "The slip of Auto Parlay is mixed over leagues and markets, and holds only what is worth its price (owner, 30 and 31 Dec 2026)",
+    "was": "The slip took the games with the highest chance, whatever league or market they came from. EV was a setting with five choices that began at Off.",
+    "now": "Owner's order of 30 December 2026: \"I wand it to show the Ev settings too\" and \"If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain\". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. Owner's order of 31 December 2026: \"For the Ev just make one settings permanent\" and \"Auto Parlay up to 8 legs only as many as pass EV gate never fill count\". The choice is gone; one rule is always on: a pick goes on the slip only when a price is known and its EV (chance times price, less 1) is above 0, best value first. Owner's later order of the same day: \"Dont let it cap at 8, let it be unlimited\": the slip holds every pick that is worth its price, unless she sets a number herself; it is never filled up with others. One code of SportyBet holds at most 50 games; Split makes several codes. The higher levels of 3, 5 and 10 percent are only measured, not used. No price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).",
+    "file": "index.html",
+    "has": [
+      "SLIP-MIX BEGIN",
+      "Value check: always on.",
+      "SlipMix.MAX"
+    ],
+    "test": "tests/slip-mix.test.mjs"
+  },
+  {
+    "n": 44,
+    "title": "Every pick keeps a price receipt (owner, 30 and 31 Dec 2026)",
+    "was": "Only the price of the picked side was kept, without the bookmaker, the other side's price, the time or the reason when there was none.",
+    "now": "Owner's order of 31 December 2026, as basketball has it since 30 December: every pick keeps a receipt of what it was made against: the bookmaker, the market, the line, the side, both prices, whether it was the main line and when the price was read, or PRICE_MISSING with the reason. It is written once and never changed. It is for the engine only: no page shows a price; the tracker says how many picks have one. It asks no bookmaker anything more.",
+    "file": "shared/price-receipt.js",
+    "has": [
+      "status: p !== null ? \"PRICED\" : \"PRICE_MISSING\""
+    ],
+    "test": "tests/price-receipt.test.mjs"
+  },
+  {
+    "n": 45,
+    "title": "What the learners really did stands on top of the Learning page (owner, 31 Dec 2026)",
+    "was": "The page counted the live changes in one of its boxes; what the last change was had to be looked up in the logs further down.",
+    "now": "Owner's order of 31 December 2026 (\"fix / implement everything 100%\", Part 13 of the owner's document): the first lines of the Learning page say whether anything learned plays now (TESTING, LIVE or OFF), how many learned changes are applied, and the last one with its day and its number of games. The count is the same as in the box below. Nothing is rounded up: 0 stays 0, a day or a number that was not recorded is said to be so, a count that could not be read is NaN. It shows only; no learner changes anything it did not change before. The same text in all six engines (shared/learner-honest.js).",
+    "file": "index.html",
+    "has": [
+      "LEARNER-HONEST BEGIN",
+      "LearnerHonest.html({"
+    ],
+    "test": "tests/learner-honest.test.mjs"
+  },
+  {
+    "n": 46,
+    "title": "All six engines stripped to last 5 only (owner, 31 Dec 2026)",
+    "was": "Form, meetings and inputs used a wider window in places.",
+    "now": "Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.",
+    "file": "shared/one-rule.js",
+    "has": [
+      "  var MEETINGS = 5, FORM = 5, MIN = 4, ID = \"meetings-form-last5-1\", mode = \"hard\";"
+    ],
+    "test": "tests/shared-same.test.mjs"
+  },
+  {
+    "n": 47,
+    "title": "Staking is deleted for good (owner, 31 Dec 2026)",
+    "was": "The measuring tool of the value levels held empty places for a bankroll, a unit and loss limits, and a few texts spoke of staking.",
+    "now": "Owner's ruling of 31 December 2026: \"Staking: delete it permanently. I will not give staking amounts. Remove it entirely, not just switched off.\" No engine has a place for an amount, works one out or advises one. The least price a pick may have stays: it is a rule about the price, not about money. The word \"stake limit\" stays only where SportyBet itself refuses a slip for that reason.",
+    "file": "tests/no-staking.test.mjs",
+    "has": [
+      "bankroll"
+    ],
+    "test": "tests/no-staking.test.mjs"
+  },
+  {
+    "n": 48,
+    "title": "SportyBet-first: only SportyBet-listed games are predicted (owner, 31 Dec 2026)",
+    "was": "Bangbet/Superbet lines could introduce markets/lines SportyBet does not offer, so picks were unbookable where the owner plays.",
+    "now": "Owner's order of 31 Dec 2026: she only plays on SportyBet. The SportyBet catalogue is seen first (cached, minimal calls, budget/backoff on rate-limit); only SportyBet-listed games/markets/lines are predicted. Bangbet/Superbet only complete a line or confirm a price inside that universe. Not listed, or a stale catalogue over 90 minutes old, is NO PLAY. Price still never shown; staking stays deleted.",
+    "file": "parts/08-engine/04-sportybet-first.js",
+    "has": [
+      "LOCKED NOTE #48",
+      "AF_SPORTY_FIRST",
+      "Not offered on SportyBet"
+    ],
+    "test": "tests/sportybet-first.test.mjs"
+  },
+  {
+    "n": 49,
+    "title": "American football sealed: scope, intervals, calibration, context, evidence (owner, 31 Dec 2026)",
+    "was": "SportyBet-first unenforced on some paths, no de-vig, side markets 50% by construction, no intervals, grades unreachable, learners judged hypothetical plays.",
+    "now": "Owner approved all recommendations 31 Dec 2026: NFL+FBS only, winner never, SportyBet-first enforced everywhere, de-vigged calibration live bounded auto-demote, intervals grade on lower end, last-5 EPA/QB/context capped, nflverse+NWS free CFBD adapter no key invented, quarter/alternate push-counted, EV margin learning, learner honesty/kill, immutable evidence/closing, parlay joint. Live immediately, free only, price never shown, staking deleted.",
+    "file": "parts/08-engine/05-af-batch1.js",
+    "has": [
+      "AFBatch1",
+      "NFL + NCAA FBS only"
+    ],
+    "test": "tests/batch1-correctness.test.mjs"
+  }
 ]

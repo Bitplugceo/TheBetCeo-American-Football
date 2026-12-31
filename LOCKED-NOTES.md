@@ -290,3 +290,9 @@ Before: Bangbet/Superbet lines could introduce markets/lines SportyBet does not 
 Now: Owner's order of 31 Dec 2026: she only plays on SportyBet. The SportyBet catalogue is seen first (cached, minimal calls, budget/backoff on rate-limit); only SportyBet-listed games/markets/lines are predicted. Bangbet/Superbet only complete a line or confirm a price inside that universe. Not listed, or a stale catalogue over 90 minutes old, is NO PLAY. Price still never shown; staking stays deleted.  
 Where: `parts/08-engine/04-sportybet-first.js`  
 Behaviour test: `tests/sportybet-first.test.mjs`
+
+**#49 American football sealed: scope, intervals, calibration, context, evidence (owner, 31 Dec 2026)**  
+Before: SportyBet-first unenforced on some paths, no de-vig, side markets 50% by construction, no intervals, grades unreachable, learners judged hypothetical plays.  
+Now: Owner approved all recommendations 31 Dec 2026: NFL+FBS only, winner never, SportyBet-first enforced everywhere, de-vigged calibration live bounded auto-demote, intervals grade on lower end, last-5 EPA/QB/context capped, nflverse+NWS free CFBD adapter no key invented, quarter/alternate push-counted, EV margin learning, learner honesty/kill, immutable evidence/closing, parlay joint. Live immediately, free only, price never shown, staking deleted.  
+Where: `parts/08-engine/05-af-batch1.js`  
+Behaviour test: `tests/batch1-correctness.test.mjs`
