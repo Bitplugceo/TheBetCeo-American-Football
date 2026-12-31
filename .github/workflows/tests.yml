@@ -176,6 +176,7 @@ jobs:
           node tests/proven-fixes-page.test.mjs || bad="$bad proven-fixes-page.test.mjs"
           node tests/league-close-page.test.mjs || bad="$bad league-close-page.test.mjs"
           node tests/refresh-open-page.test.mjs || bad="$bad refresh-open-page.test.mjs"
+          node tests/supply-wiring.test.mjs || bad="$bad supply-wiring.test.mjs"
           [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
       - name: A full phone storage costs nothing (and the page tests once more on a full phone)
         if: ${{ !cancelled() }}
