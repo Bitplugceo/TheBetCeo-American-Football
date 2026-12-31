@@ -83,6 +83,7 @@ jobs:
           node tests/honest.test.mjs || bad="$bad honest.test.mjs"
           node tests/room.test.mjs || bad="$bad room.test.mjs"
           node tests/brain-open.test.mjs || bad="$bad brain-open.test.mjs"
+          node tests/brain-names.test.mjs || bad="$bad brain-names.test.mjs"
           node tests/brain-watch.test.mjs || bad="$bad brain-watch.test.mjs"
           node tests/slip-book.test.mjs || bad="$bad slip-book.test.mjs"
           node tests/slip-mix.test.mjs || bad="$bad slip-mix.test.mjs"
