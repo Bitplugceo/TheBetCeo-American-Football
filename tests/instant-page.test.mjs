@@ -86,7 +86,8 @@ ok("other model version: not used", await used("g_afSaved['sr:match:900|h1'].mv 
 ok("minimum edge changed: not used", await used("g_afSaved['sr:match:900|ft'].thr += 0.5") === false);
 ok("league pause changed: not used", await used("g_afSaved['sr:match:900|ft'].fin.why = 'LEAGUE PAUSED: x'") === false);
 ok("a pick saved without its price: not used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: undefined })") === false);
-ok("with its price: used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: 1.95 })") === true);
+ok("with its price: used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: 1.95, p: 0.7 })") === true);
+ok("a price that does not pay for its chance any more: not used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: 1.95, p: 0.4 })") === false);
 ok("too old: not used", await used("Object.values(g_afSaved).forEach((x) => { x.at = Date.now() - AF_SAVED_MAX_AGE_MS - 1; })") === false);
 ok("one listed market without a saved prediction: not used", await used("delete g_afSaved['sr:match:900|hcp']") === false);
 
