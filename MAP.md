@@ -357,7 +357,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 245 | `.github/workflows/deploy-af-worker.yml` | 134 |  | 200 | open |
 | 246 | `.github/workflows/locked-inputs.yml` | 19 |  | 200 | open |
 | 247 | `.github/workflows/shadow-run.yml` | 93 |  | 200, 202, 205, 239, 240 | open |
-| 248 | `.github/workflows/tests.yml` | 181 |  | 200 | open |
+| 248 | `.github/workflows/tests.yml` | 182 |  | 200 | open |
 
 ## The paths between the files
 
