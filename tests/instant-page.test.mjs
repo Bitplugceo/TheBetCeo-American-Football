@@ -8,8 +8,8 @@ import zlib from "node:zlib"; import path from "path"; import { fileURLToPath } 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " — " + JSON.stringify(x).slice(0, 900))); } };
 const DAY = 864e5, DAY_END = Math.ceil((Date.now() + 36e5) / DAY) * DAY - 36e5, KO = Math.min(Date.now() + 2 * 36e5, DAY_END - 5000); /* always today in the page's day (UTC+1), so the league is listed late in the evening too */
-const tot = (id, l, fav) => ({ id: String(id), specifier: "total=" + l, status: 0, favourite: fav, outcomes: [{ id: "12", isActive: 1, desc: "Over " + l }, { id: "13", isActive: 1, desc: "Under " + l }] });
-const hcp = (x, fav) => ({ id: "223", specifier: "hcp=" + x, status: 0, favourite: fav, outcomes: [{ id: "1714", isActive: 1, desc: "Home (" + x + ")" }, { id: "1715", isActive: 1, desc: "Away (" + -x + ")" }] });
+const tot = (id, l, fav) => ({ id: String(id), specifier: "total=" + l, status: 0, favourite: fav, outcomes: [{ id: "12", isActive: 1, paid: 1.95, desc: "Over " + l }, { id: "13", isActive: 1, paid: 1.95, desc: "Under " + l }] });
+const hcp = (x, fav) => ({ id: "223", specifier: "hcp=" + x, status: 0, favourite: fav, outcomes: [{ id: "1714", isActive: 1, paid: 1.95, desc: "Home (" + x + ")" }, { id: "1715", isActive: 1, paid: 1.95, desc: "Away (" + -x + ")" }] });
 const markets = [tot(225, 43.5, 0), tot(225, 44.5, 1), tot(225, 45.5, 0), tot(68, 21.5, 1), tot(227, 23.5, 1), tot(228, 20.5, 1), hcp(-3.5, 1)];
 const event = { eventId: "sr:match:900", homeTeamName: "Kansas City Chiefs", awayTeamName: "New England Patriots", homeTeamId: "sr:competitor:1", awayTeamId: "sr:competitor:2", estimateStartTime: KO, status: 0, matchStatus: "Not start", markets, lk: "nfl", src: "cloudbet", cbId: "1", checkedAt: Date.now(), espn: { id: "401", home: "12", away: "17" } };
 const games = (pf, pa) => Array.from({ length: 10 }, (_, i) => ({ id: "g" + pf + i, t: Date.now() - (i + 1) * 7 * DAY, home: i % 2 === 0, opp: "9", oppName: "X", pf: pf + (i % 3) - 1, pa: pa + (i % 2), pf1: Math.round(pf / 2), pa1: Math.round(pa / 2) }));
@@ -85,6 +85,9 @@ ok("other mode: not used", await used("Object.values(g_afSaved).forEach((x) => {
 ok("other model version: not used", await used("g_afSaved['sr:match:900|h1'].mv = 'old'") === false);
 ok("minimum edge changed: not used", await used("g_afSaved['sr:match:900|ft'].thr += 0.5") === false);
 ok("league pause changed: not used", await used("g_afSaved['sr:match:900|ft'].fin.why = 'LEAGUE PAUSED: x'") === false);
+ok("a pick saved without its price: not used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: undefined })") === false);
+ok("with its price: used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: 1.95, p: 0.7 })") === true);
+ok("a price that does not pay for its chance any more: not used", await used("Object.assign(g_afSaved['sr:match:900|ft'].fin, { pick: true, grade: 'B', paid: 1.95, p: 0.4 })") === false);
 ok("too old: not used", await used("Object.values(g_afSaved).forEach((x) => { x.at = Date.now() - AF_SAVED_MAX_AGE_MS - 1; })") === false);
 ok("one listed market without a saved prediction: not used", await used("delete g_afSaved['sr:match:900|hcp']") === false);
 

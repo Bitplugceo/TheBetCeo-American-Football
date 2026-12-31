@@ -23,10 +23,10 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 16 | **Debug** | [`parts/16-debug`](parts/16-debug) | 2 |
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 16 |
-| 20 | **Files that all six engines share** | [`shared`](shared) | 20 |
+| 20 | **Files that all six engines share** | [`shared`](shared) | 22 |
 | 21 | **Server: its other files** | [`worker`](worker) | 20 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
-| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 40 |
+| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 41 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
 
 ### Every file
@@ -201,7 +201,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>20. Files that all six engines share</b> (20)</summary>
+<summary><b>20. Files that all six engines share</b> (22)</summary>
 
 - [shared/absences.js](shared/absences.js)
 - [shared/af-formula.js](shared/af-formula.js)
@@ -210,6 +210,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [shared/decided.js](shared/decided.js)
 - [shared/edge-lab.js](shared/edge-lab.js)
 - [shared/games-used.js](shared/games-used.js)
+- [shared/learner-honest.js](shared/learner-honest.js)
 - [shared/line-watch.js](shared/line-watch.js)
 - [shared/look.css](shared/look.css)
 - [shared/look.js](shared/look.js)
@@ -217,6 +218,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [shared/match-open.js](shared/match-open.js)
 - [shared/one-rule.js](shared/one-rule.js)
 - [shared/phone-room.js](shared/phone-room.js)
+- [shared/price-receipt.js](shared/price-receipt.js)
 - [shared/price-rule.js](shared/price-rule.js)
 - [shared/push-all.js](shared/push-all.js)
 - [shared/raid.js](shared/raid.js)
@@ -260,7 +262,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>23. Jobs and tools that run on GitHub</b> (40)</summary>
+<summary><b>23. Jobs and tools that run on GitHub</b> (41)</summary>
 
 - [tools/audit.mjs](tools/audit.mjs)
 - [tools/backtest-core.mjs](tools/backtest-core.mjs)
@@ -270,6 +272,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [tools/clock-jobs.mjs](tools/clock-jobs.mjs)
 - [tools/clock.mjs](tools/clock.mjs)
 - [tools/engine-lock.client.js](tools/engine-lock.client.js)
+- [tools/ev-lab.mjs](tools/ev-lab.mjs)
 - [tools/every-ten.mjs](tools/every-ten.mjs)
 - [tools/honest-core.mjs](tools/honest-core.mjs)
 - [tools/lines-check.mjs](tools/lines-check.mjs)
