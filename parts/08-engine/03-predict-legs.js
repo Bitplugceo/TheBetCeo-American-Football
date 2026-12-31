@@ -114,7 +114,7 @@ function afPredictLegs(o) {
       p.book = (p.side === "OVER" ? oo.overBook : oo.underBook) || null;
       p.pAdj = Number(p.pSide);
       p.paid = PriceRule.price(p.side === "OVER" ? oo.overPaid : oo.underPaid);
-      if (!PriceRule.keeps(p.pAdj, p.paid)) { p.pick = "NO PLAY"; p.grade = "NaN"; p.reason = PriceRule.WHY; p.book = null; }
+      const stop = PriceRule.stops(p.pAdj, p.paid); if (stop) { p.pick = "NO PLAY"; p.grade = "NaN"; p.reason = stop; p.book = null; }
     }
     if (o.learn && !o.manual && !q.manual) afLearnRecord(o.fixture, L, null, mk, main.gated ? Object.assign({}, main.p, { pick: "NO PLAY" }) : main.p, { play: !main.gated && main.p.pick !== "NO PLAY", blocked: !!block, src: o.src || "app", fin: afFinalOf(p) });
     rows.push(p);
