@@ -10,6 +10,7 @@ import { booksLast } from "./books.js";
 import { espnCron } from "./espn.js";
 import { linesPage, linesBooks } from "./lines.js";
 import { appMirrorRoute } from "./af-worker-02.js";
+import { evidenceRoute } from "./evidence-route.js";
 /* Design: Every engine is locked by its worker. */
 export const TT_LOCK = createEngineLock({ pinVars: ["TT_ENGINE_PIN"], salt: "tt", bucket: (env) => env && env.TT_BUCKET });
 export const TT_PUSH_CFG = { engine: "af", name: "American Football", subject: "https://bitplugceo.github.io/TheBetCeo-American-Football/" };
@@ -41,6 +42,7 @@ export const engine = {
         const rn = await pushRenew(request, u0, env); if (rn) return rn; /* a phone with a new address: tells it with the app closed, proves itself with its old one */
         const g = await TT_LOCK.gate(request, env, u0); if (g.response) return g.response; request = g.request; }
       const p = new URL(request.url).pathname;
+      if (p.startsWith("/evidence/v2/")) { const er = await evidenceRoute(request, env, json); if (er) return er; }
       if (p === "/usage/v1") return usageRoute(env, json);
       if (p === "/health") return json({ ok: true, build: BUILD, sport: "American Football", store: hasStore(env), see: "/af/health" });
       { const _pu = new URL(request.url); const pr = await pushRoute(request, _pu, env, TT_PUSH_CFG); if (pr) return pr; }
