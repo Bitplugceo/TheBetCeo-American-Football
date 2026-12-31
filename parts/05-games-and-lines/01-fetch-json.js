@@ -80,32 +80,3 @@ function afSportyBookEventRef(ev, fallback) {
   return numeric ? String(numeric).trim() : String(fallback || "");
 }
 /* END LOCKED INPUT */
-function afTimestampMs(v) {
-  if (v == null || v === "") return NaNv;
-  const n = Number(v);
-  if (Number.isFinite(n) && n > 0) return n < 1e12 ? n * 1000 : n;
-  const d = Date.parse(String(v)); return Number.isFinite(d) ? d : NaNv;
-}
-/* LOCKED INPUT afUpcomingFixture: owner order, do not change. */
-function afUpcomingFixture(f, now) {
-  const start = afTimestampMs(f && (f.start != null ? f.start : f.eventDate));
-  const cutoff = Number.isFinite(Number(now)) ? Number(now) : Date.now();
-  return Number.isFinite(start) && start > cutoff;
-}
-/* END LOCKED INPUT */
-/* LOCKED INPUT afSportyPrematchStatus: owner order, do not change. */
-function afSportyPrematchStatus(ev, fixtureStart) {
-  const status = ev && ev.status;
-  if (status != null && String(status).trim() !== "" && Number.isFinite(Number(status)) && Number(status) !== 0)
-    return { ok: false, started: Number(status) === 1, reason: Number(status) === 1 ? "SportyBet confirms this match is live/in-play; prematch prices are locked." : "SportyBet event status is " + String(status) + "; only prematch status 0 is accepted." };
-  const statusText = String(ev && (ev.matchStatus || ev.statusName || ev.statusText) || "").trim();
-  if (statusText && !/not[ _-]?started|scheduled|upcoming|prematch/i.test(statusText) && /live|in[ _-]?play|break|set\s*\d|ended|finished|closed|cancel|abandon|walkover|retired|suspend/i.test(statusText))
-    return { ok: false, started: /live|in[ _-]?play|break|set\s*\d|ended|finished/i.test(statusText), reason: "SportyBet event status is " + statusText + "; prematch prices are not accepted." };
-  const evStart = afTimestampMs(ev && (ev.estimateStartTime != null ? ev.estimateStartTime : ev.startTime != null ? ev.startTime : ev.scheduledStartTime));
-  if (!Number.isFinite(evStart)) return { ok: false, started: false, reason: "SportyBet event has no readable start time; its identity cannot be verified from the team names alone." };
-  if (evStart <= Date.now()) return { ok: false, started: true, reason: "SportyBet event has reached its scheduled start; prematch prices are locked." };
-  const fixtureMs = afTimestampMs(fixtureStart);
-  if (Number.isFinite(fixtureMs) && Math.abs(evStart - fixtureMs) > 2 * 36e5) return { ok: false, started: false, reason: "SportyBet event start time does not match the selected fixture; it may be another game of the same teams." };
-  return { ok: true, started: false, reason: "" };
-}
-/* END LOCKED INPUT */

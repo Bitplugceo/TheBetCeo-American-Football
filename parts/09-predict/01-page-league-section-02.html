@@ -1,0 +1,63 @@
+<!-- PART of index.html. -->
+
+  <div class="section" id="marketSection">
+    <h3>Market Lines <span class="autofill-indicator" id="mAutoTag">✅ Auto-filled</span></h3>
+    <div id="marketAutoStatus" style="font-size: 10px; min-height: 12px; margin: -4px 0 6px"></div>
+
+    <div
+      id="marketCoreGrid"
+      style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0"
+    >
+      <div id="ftMarketCell">
+        <label id="ftMarketLabel" for="ftMarket">Total Points (FT)</label><input id="ftMarket" placeholder="e.g. 44.5" aria-label="Total Points (FT)" inputmode="decimal" />
+      </div>
+      <div id="h1MarketCell">
+        <label id="h1MarketLabel" for="h1Market">1st Half Total</label><input id="h1Market" placeholder="e.g. 21.5" aria-label="1st Half Total" inputmode="decimal" />
+      </div>
+      <div id="tthMarketCell">
+        <label id="tthMarketLabel" for="tthMarket">Home Team Total</label><input id="tthMarket" placeholder="e.g. 23.5" aria-label="Home Team Total" inputmode="decimal" />
+      </div>
+      <div id="ttaMarketCell">
+        <label id="ttaMarketLabel" for="ttaMarket">Away Team Total</label><input id="ttaMarket" placeholder="e.g. 20.5" aria-label="Away Team Total" inputmode="decimal" />
+      </div>
+      <div id="hcpMarketCell">
+        <label id="hcpMarketLabel" for="hcpMarket">Handicap (Home)</label><input id="hcpMarket" placeholder="e.g. -3.5" aria-label="Handicap (Home)" inputmode="decimal" />
+      </div>
+    </div>
+    <div style="font-size: 10px; color: #aaa; margin-top: 4px">Handicap is the home team's line (−3.5 = home gives 3.5). Overtime counts in every full-game market.</div>
+  </div>
+
+  <div class="section" id="teamASection">
+    <h3><span id="teamAHead">Team A - Overall</span> <span class="autofill-indicator" id="aAutoTag">✅ Auto-filled</span><span class="autofill-indicator" id="aIntegrityTag" style="margin-left:4px"></span></h3>
+
+    <div class="market-history-block">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div><label id="aFTScoredLabel" for="aFTScored">Points Scored <span class="last5-label-note" data-count-for="aFTScored">(Last 5)</span></label><input id="aFTScored" placeholder="27,20,31,17,24" aria-label="Points scored (recent → oldest, max 5)" /></div>
+        <div><label id="aFTAllowedLabel" for="aFTAllowed">Points Allowed <span class="last5-label-note" data-count-for="aFTAllowed">(Last 5)</span></label><input id="aFTAllowed" placeholder="17,24,20,27,13" aria-label="Points allowed (recent → oldest, max 5)" /></div>
+        <div><label id="a1HScoredLabel" for="a1HScored">1st Half Scored <span class="last5-label-note" data-count-for="a1HScored">(Last 5)</span></label><input id="a1HScored" placeholder="14,10,17,7,10" aria-label="First-half points scored" /></div>
+        <div><label id="a1HAllowedLabel" for="a1HAllowed">1st Half Allowed <span class="last5-label-note" data-count-for="a1HAllowed">(Last 5)</span></label><input id="a1HAllowed" placeholder="7,10,10,14,3" aria-label="First-half points allowed" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="teamBSection">
+    <h3><span id="teamBHead">Team B - Overall</span> <span class="autofill-indicator" id="bAutoTag">✅ Auto-filled</span><span class="autofill-indicator" id="bIntegrityTag" style="margin-left:4px"></span></h3>
+
+    <div class="market-history-block">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div><label id="bFTScoredLabel" for="bFTScored">Points Scored <span class="last5-label-note" data-count-for="bFTScored">(Last 5)</span></label><input id="bFTScored" placeholder="27,20,31,17,24" aria-label="Points scored (recent → oldest, max 5)" /></div>
+        <div><label id="bFTAllowedLabel" for="bFTAllowed">Points Allowed <span class="last5-label-note" data-count-for="bFTAllowed">(Last 5)</span></label><input id="bFTAllowed" placeholder="17,24,20,27,13" aria-label="Points allowed (recent → oldest, max 5)" /></div>
+        <div><label id="b1HScoredLabel" for="b1HScored">1st Half Scored <span class="last5-label-note" data-count-for="b1HScored">(Last 5)</span></label><input id="b1HScored" placeholder="14,10,17,7,10" aria-label="First-half points scored" /></div>
+        <div><label id="b1HAllowedLabel" for="b1HAllowed">1st Half Allowed <span class="last5-label-note" data-count-for="b1HAllowed">(Last 5)</span></label><input id="b1HAllowed" placeholder="7,10,10,14,3" aria-label="First-half points allowed" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="h2hSection">
+    <h3>
+      H2H
+      <span class="autofill-indicator" id="h2hAutoTag"
+        >✅ Auto-filled</span
+      >
+    </h3>
+

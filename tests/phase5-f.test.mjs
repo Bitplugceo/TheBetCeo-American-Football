@@ -2,9 +2,10 @@
    Made-up data only. Run: node tests/phase5-f.test.mjs */
 /* Phase 5 locked notes guarded by this file: , , , , , — the checks below named by audit issue are their behaviour tests. */
 import fs from "fs";
+import { readSplit } from "../tools/split-text.mjs";
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const raid = fs.readFileSync(new URL("../shared/raid.js", import.meta.url), "utf8");
-const settings = fs.readFileSync(new URL("../tools/settings-core.mjs", import.meta.url), "utf8");
+const settings = readSplit("tools/settings-core.mjs");
 let pass = 0, fail = 0;
 const ok = (name, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + name + (x === undefined ? "" : " — " + JSON.stringify(x).slice(0, 300))); } };
 
