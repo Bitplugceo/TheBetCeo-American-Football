@@ -5471,7 +5471,7 @@ function afSavedRowsFor(f, lines, lg) {
     /* a saved pick beside a .5 main line was made before the order "no buffer": it is predicted again */
     if (!leg || leg !== q && !(Number.isInteger(Number(q.line)) && Math.abs(Number(leg.line) - Number(q.line)) === 0.5)) return null;
     /* the price of this moment counts; when none is shown, the one it was made at */
-    const shows = PriceRule.price(z.side === "OVER" ? leg.overPaid : leg.underPaid), paid = shows || PriceRule.price(z.paid); if (PriceRule.stops(Number(z.p), paid)) return null; /* it does not pay any more: predicted again */
+    const shows = PriceRule.price(z.side === "OVER" ? leg.overPaid : leg.underPaid), paid = shows; if (!paid) return null; /* no price now = NO PLAY, never reuse saved price */ if (PriceRule.stops(Number(z.p), paid)) return null; /* it does not pay any more: predicted again */
     out.push(Object.assign(p, { pick: afPickText(mk, z.side, Number(z.line)), grade: z.grade, book: z.side === "OVER" ? leg.overBook : leg.underBook, pAdj: Number(z.p), paid, priceReceipt: afReceipt(mk, z.side, shows ? leg : Object.assign({}, leg, { from: null }), paid, leg === q) },
       leg === q ? {} : { midLine: Number(q.line), midPick: afPickText(mk, z.side, Number(q.line)), midEdge: Number(x.edge), bufferSteps: 0, bufferVersion: "AF-BUFFER-LINE-V1" }));
   }
@@ -5604,7 +5604,7 @@ const AF_SPORTY_FIRST = (() => {
       if (at > 0 && Number(now) - at > MAX_AGE_MS) return { bookable: false, why: "SportyBet catalogue is stale (over 90 minutes old)" };
       return { bookable: true, why: "" };
     }
-    return { bookable: null, why: "SportyBet offer not verified" };
+    return { bookable: false, why: "SportyBet offer not verified" }; /* locked #48: unverified = NO PLAY */
   }
   function filterRows(rows, cat) {
     (rows || []).forEach((row) => {
@@ -5651,6 +5651,385 @@ const AF_SPORTY_FIRST = (() => {
   }
   return { catalogue, fillAllowed, legState, filterRows, guard, MAX_AGE_MS };
 })();
+/* Batch 1 correctness (owner approved 31 Dec 2026): NFL + NCAA FBS only,
+   winner never played, exact quarter lines push-counted, absolute line
+   bounds, verified disagreement, price freshness, SportyBet unverified =
+   NO PLAY. Placeholders labelled. */
+const AFBatch1 = (() => {
+  const BOUNDS = { ft:[20,95], h1:[8,50], tth:[3,60], tta:[3,60], hcp:[-45,45] };
+  const PLAYABLE = ["ft","h1","tth","tta","hcp"];
+  const scope = (lg) => {
+    const name = String((lg && lg.name) || ""), key = String((lg && lg.key) || "");
+    if (/exhibition|simulated|virtual|srl|madden|esport|junior|youth/i.test(name)) return { ok:false, why:"exhibition/simulated/junior games are not played" };
+    if (key === "nfl" || /\bNFL\b/.test(name)) return { ok:true, league:"nfl" };
+    if (key === "ncaaf" || /NCAA/.test(name)) return { ok:true, league:"ncaaf" };
+    return { ok:false, why:"league is not NFL or NCAA FBS (unknown/other leagues are NO PLAY)" };
+  };
+  const playableMarket = (mk) => PLAYABLE.includes(String(mk));
+  const isQuarter = (line) => { const f = Math.abs(Number(line) % 1); return Math.abs(f-0.25)<1e-9 || Math.abs(f-0.75)<1e-9; };
+  const quarterPush = (line, integerPush) => isQuarter(line) ? 0.5 * (Number(integerPush)||0) : (Number.isInteger(Number(line)) ? (Number(integerPush)||0) : 0);
+  const ev = (p, push, price) => { const w=Number(p)||0, pu=Math.min(0.9,Number(push)||0); return w*((Number(price)||0)-1) - Math.max(0,1-w-pu); };
+  const lineSane = (mk,line) => { const b=BOUNDS[mk]; return !!b && Number.isFinite(Number(line)) && Number(line)>=b[0] && Number(line)<=b[1]; };
+  function freshness(at, now) {
+    const age = Number(now)-Number(at);
+    if (!(Number(at)>0) || age < -5*60000) return { ok:false, why:"price time missing or in the future", extraEdge:0 };
+    if (age > 90*60000) return { ok:false, why:"price over 90 minutes old", extraEdge:0 };
+    if (age > 30*60000) return { ok:true, why:"price 30-90 minutes old: bigger edge required (placeholder 0.02 EV)", extraEdge:0.02 };
+    return { ok:true, why:"", extraEdge:0 };
+  }
+  function verifiedGate(o) {
+    const line=Number(o&&o.line), others=(o&&o.others||[]).map(Number).filter(Number.isFinite);
+    if (!others.length) return { ok:true, widen:0, why:"earned alone" };
+    const d = others.map(x=>Math.abs(x-line));
+    if (d.some(x=>x<=1)) return { ok:true, widen:0, why:"confirmed within 1 point" };
+    if (d.every(x=>x>2)) return { ok:false, widen:0.1, why:"every other book is over 2 points away: verified disagreement" };
+    return { ok:true, widen:0.05, why:"other books 1-2 points away: interval widened (placeholder 0.05)" };
+  }
+  function apply(rows, o, now) {
+    o=o||{}; now=Number(now)||Date.now();
+    const sc = scope(o.lg), fr = freshness(o.odds && (o.odds.snapshotAt||o.odds.fetchedAt), now);
+    (rows||[]).forEach(r=>{
+      if (!r) return;
+      r.settlementBasis = r.settlementBasis || "regulation+OT final score; void is not push";
+      const kill=(why)=>{ if(r.pick&&r.pick!=="NO PLAY"){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null; r.book=null; r.reason="No pick: "+why+". "+(r.reason||""); } };
+      if (!sc.ok) kill(sc.why);
+      else if (!playableMarket(r.marketKey)) kill("winner/other markets are never played");
+      else if (!lineSane(r.marketKey,r.line)) kill("line outside sane bounds for this market");
+      else if (r.bookable !== true) kill("SportyBet listing not verified, and she only plays SportyBet-listed games");
+      else if (!fr.ok && r.pick!=="NO PLAY") kill(fr.why);
+      if (r.pick!=="NO PLAY" && fr.extraEdge && Number.isFinite(r.paid)) {
+        if (ev(r.pSide,r.pPush,r.paid) <= fr.extraEdge) kill("stale-price edge too small");
+      }
+      if (r.pick!=="NO PLAY" && Number.isFinite(r.paid) && ev(r.pSide,r.pPush,r.paid) <= 0) kill("push-counted EV is not positive");
+    });
+    return rows;
+  }
+  return { scope, playableMarket, isQuarter, quarterPush, ev, lineSane, freshness, verifiedGate, apply, BOUNDS };
+})();
+/* Batch 2 evidence (owner approved): immutable content-addressed prediction
+   records, no price value stored, receipt validation, closing T-60/T-15/last
+   measured, missed never backfilled, identity quarantine, retention. */
+const AFEvidence = (() => {
+  const RETENTION = { predictions:730, closing:730, coverage:400 };
+  const hash = (s) => { let h=2166136261>>>0; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;} return h.toString(36); };
+  function identity(f) { f=f||{};
+    const home = f.homeEspn ? "espn:"+f.homeEspn : f.home ? "name:"+String(f.home).toLowerCase() : null;
+    const away = f.awayEspn ? "espn:"+f.awayEspn : f.away ? "name:"+String(f.away).toLowerCase() : null;
+    const quarantine = !!(f.homeBook && f.homeEspn && String(f.homeBook)!==String(f.homeEspn));
+    return { home, away, quarantine };
+  }
+  const validateReceipt = (r) => (!r || !r.book || !(Number(r.quoteAt)>0))
+    ? { ok:false, why:"receipt needs book and quote time" } : { ok:true };
+  function record(o, now) { o=o||{}; now=Number(now)||Date.now();
+    const rows=(o.rows||[]).map(r=>({ marketKey:r.marketKey, line:r.line, pick:r.pick,
+      p:r.pSide, qLo:r.qLo??null, qHi:r.qHi??null, bookable:r.bookable===true,
+      receipt:r.priceReceipt?{book:r.priceReceipt.book,quoteAt:r.priceReceipt.quoteAt}:null }));
+    const body={ at:now, fixture:o.fixture?{id:o.fixture.id||null,start:o.fixture.start||null}:null,
+      league:o.lg?o.lg.key:null, identity:identity(o.fixture), rows };
+    return Object.assign({ id:hash(JSON.stringify(body)) }, body);
+  }
+  function closingSlots(start, now) {
+    return [["T-60",60],["T-15",15],["last",2]].map(([slot,min])=>{
+      const at=Number(start)-min*60000;
+      return { slot, at, missed: Number(now)>at+5*60000, measuredMinutes: Math.round((Number(start)-Number(now))/60000) };
+    });
+  }
+  const coverage = (recs) => ({ records:(recs||[]).length,
+    picks:(recs||[]).reduce((n,r)=>n+(r.rows||[]).filter(x=>x.pick&&x.pick!=="NO PLAY").length,0) });
+  function send(rec) { try { if (typeof fetch==="function" && typeof AF_WORKER_URL!=="undefined")
+    fetch(AF_WORKER_URL+(rec&&rec.kind==="closing"?"/evidence/v2/closing":"/evidence/v2/predictions"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec),signal:AbortSignal.timeout(15000)}).catch(()=>{}); } catch(_e){} }
+  return { RETENTION, identity, validateReceipt, record, closingSlots, coverage, send };
+})();
+/* Batch 3 intervals (owner approved): 80% interval, grade/LOCK/rank on lower
+   end, reachable grades, alternate listed lines best push-counted EV one row.
+   Coefficients placeholders until settled evidence fits them. */
+const AFBatch3 = (() => {
+  const Z=1.2816, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  function interval(p,o){ o=o||{}; p=clamp(Number(p)||0.5,0.01,0.99);
+    const nEff=Number(o.nEff)||10;
+    let sig=Number(o.sig)|| (0.09/Math.sqrt(Math.max(1,nEff)/10));
+    if (nEff<10) sig+=0.10; /* thin widening placeholder */
+    if (o.widen) sig+=Number(o.widen);
+    return { q:p, qLo:clamp(p-Z*sig,0.01,0.99), qHi:clamp(p+Z*sig,0.01,0.99), nEff, sig };
+  }
+  const grade=(qLo)=> qLo>=0.57?"A":qLo>=0.54?"B":"C"; /* reachable under trust caps */
+  const ev=(p,push,price)=> (Number(p)||0)*((Number(price)||0)-1)-Math.max(0,1-(Number(p)||0)-(Number(push)||0));
+  function bestAlternate(list){ let best=null;
+    (list||[]).forEach(a=>{ const e=ev(a.p,a.push,a.paid); if(!best||e>best.ev) best=Object.assign({},a,{ev:e}); });
+    return best; }
+  function apply(rows,o){ o=o||{};
+    const nEff=Math.min((o.gH||[]).length||5,(o.gA||[]).length||5)*8;
+    (rows||[]).forEach(r=>{ if(!r||!Number.isFinite(r.pSide))return;
+      const iv=interval(r.pSide,{nEff,widen:r.widen});
+      r.qLo=iv.qLo; r.qHi=iv.qHi; r.nEff=iv.nEff;
+      if(r.pick&&r.pick!=="NO PLAY"){ r.grade=grade(iv.qLo);
+        r.reason=String(r.reason||"")+" Chance "+Math.round(r.pSide*100)+"%, range "+Math.round(iv.qLo*100)+"-"+Math.round(iv.qHi*100)+"% (80% interval, grade on lower end)."; }
+    }); return rows; }
+  return { interval, grade, bestAlternate, apply };
+})();
+/* Batch 4 core (owner approved): de-vigged market prior, trust clamped,
+   side-market part learned bounded, blend no cliff, unknown-team bridge,
+   key-number push, demotion judge (proof governs demotion, not first serving). */
+const AFBatch4 = (() => {
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  function devig(over,under){ const a=1/(Number(over)||2), b=1/(Number(under)||2), s=a+b;
+    return { over:a/s, under:b/s, vig:s-1 }; }
+  const clampTrust=(t)=>clamp(Number.isFinite(Number(t))?Number(t):0,0,0.6);
+  function partTrust(rows){ if(!rows||!rows.length) return 0;
+    let num=0,den=0; rows.forEach(r=>{num+=r.gap*r.result;den+=r.gap*r.gap;});
+    return den?clamp(num/den,0,0.6):0; }
+  const sideProb=(base,bookLine,modelLine,part)=>clamp(base + clampTrust(part)*(Number(bookLine)-Number(modelLine))*0.05,0.05,0.95);
+  const blend=(ours,book,w)=> Number(book)+clampTrust(w)*(Number(ours)-Number(book));
+  const bridge=(league)=>({ sigma: league==="ncaaf"?0.09:0.06, offset:-0.18, label:"placeholder bridge, unknown team = league average widened" });
+  const KEY={3:0.15,7:0.09,2:0.05,4:0.05,6:0.06,10:0.06,14:0.04};
+  const pushProb=(margin)=>KEY[Math.abs(Math.round(Number(margin)))]||0.02;
+  function demoteJudge(rows){ const n=(rows||[]).length;
+    if(n<100) return { demote:false, why:"thin evidence keeps serving" };
+    const m=rows.reduce((s,r)=>s+r.d,0)/n;
+    const sd=Math.sqrt(rows.reduce((s,r)=>s+(r.d-m)*(r.d-m),0)/Math.max(1,n-1));
+    const se=sd/Math.sqrt(n)||1e-9;
+    return { demote: m>Math.max(2*se,0.002), mean:m, se };
+  }
+  function apply(rows,o){ (rows||[]).forEach(r=>{ if(!r)return;
+    if(Number.isFinite(r.overPaid)&&Number.isFinite(r.underPaid)) r.marketPrior=devig(r.overPaid,r.underPaid).over;
+    r.trustClamped=clampTrust(r.trust);
+  }); return rows; }
+  return { devig, clampTrust, partTrust, sideProb, blend, bridge, pushProb, demoteJudge, apply };
+})();
+/* Batch 5 context (owner approved): last-5 EPA/pace/QB/weather/venue/rest/
+   travel small capped live terms, unknown = no term + wider. Free sources:
+   nflverse CC-BY, NWS free, CFBD free key (adapter disabled, no key invented).
+   Coefficients placeholders, auto-demotable. */
+const AFBatch5 = (() => {
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  function terms(c){ c=c||{}; const why=[], unknown=[]; let dt=0, dd=0, widen=0;
+    const add=(k,v,cap,label)=>{ if(c[k]===undefined||c[k]===null){unknown.push(k);widen+=0.01;return;}
+      const x=clamp(v,-cap,cap); if(k==="epaDiff"||k==="qbOut"||k==="restDiff"||k==="travelKm") dd+=x; else dt+=x;
+      if(Math.abs(x)>0.001) why.push(label); };
+    add("epaDiff",(Number(c.epaDiff)||0)*8,2.0,"last-5 EPA edge");
+    add("paceDiff",(Number(c.paceDiff)||0)*0.3,1.5,"pace");
+    add("qbOut",c.qbOut?-2.2:0,2.2,"starting QB out");
+    if(c.dome){ why.push("dome: wind term off"); }
+    else add("windMph",-Math.max(0,(Number(c.windMph)||0)-10)*0.08,1.6,"wind lowers total");
+    add("restDiff",(Number(c.restDiff)||0)*0.15,1.0,"rest edge");
+    add("travelKm",-(Number(c.travelKm)||0)/3000,0.8,"travel");
+    dt=clamp(dt,-4.5,4.5); dd=clamp(dd,-4.5,4.5);
+    return { dt, dd, why, unknown, widen };
+  }
+  function adapters(cfg){ cfg=cfg||{}; return {
+    nflverse:{ enabled:true, licence:"CC-BY (FTN CC-BY-SA isolated)", budget:"nightly bulk" },
+    nws:{ enabled:true, licence:"free, any purpose", budget:"cached venue forecast" },
+    cfbd:{ enabled:!!cfg.cfbdKey, why:cfg.cfbdKey?"":"no_key", licence:"free 1000/mo bulk, signup needed" },
+    oddsApi:{ enabled:!!cfg.oddsKey, why:cfg.oddsKey?"":"no_key", licence:"free 500 credits/mo sparse closing" } }; }
+  function guard(o){ o=Object.assign({dailyCap:240,spacingMs:60000,ttlMs:3600000},o||{});
+    let calls=0,last=-Infinity,backoffUntil=0,refusals=0;
+    return { shouldCall(now,cacheAt){ if(cacheAt&&now-cacheAt<o.ttlMs)return{call:false,why:"cache"};
+        if(now<backoffUntil)return{call:false,why:"backoff",retryAt:backoffUntil};
+        if(calls>=o.dailyCap)return{call:false,why:"budget"};
+        if(now-last<o.spacingMs)return{call:false,why:"spacing"};
+        return{call:true,why:"stale"}; },
+      recordCall(now){calls++;last=now;},
+      recordRefusal(now){refusals++;backoffUntil=now+Math.min(21600000,900000*Math.pow(2,refusals-1));} }; }
+  function apply(rows,o){ o=o||{}; const t=terms(o.context||{});
+    (rows||[]).forEach(r=>{ if(!r)return; r.context=t; r.widen=(r.widen||0)+t.widen;
+      if(t.why.length) r.reason=String(r.reason||"")+" Context: "+t.why.join(", ")+" (capped, placeholder).";
+      if(t.unknown.length) r.reason=String(r.reason||"")+" Unknown context widens interval."; });
+    return rows; }
+  return { terms, adapters, guard, apply };
+})();
+/* Batch 6 learning (owner approved): one calibration stack hierarchical
+   shrunk, de-vigged market prior bounded never resurrects NO PLAY, EV margin
+   learning, league monitor, parlay joint copula, learner honesty/kill,
+   brain proof-gated, drift/rollback/storage. Identity/zero until evidence. */
+const AFBatch6 = (() => {
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const logit=p=>Math.log(clamp(p,0.01,0.99)/(1-clamp(p,0.01,0.99)));
+  const sig=x=>1/(1+Math.exp(-x));
+  function fitCalibration(rows){ rows=rows||[]; const n=rows.length;
+    if(n<50) return { a:0,b:1,n,identity:true };
+    const mp=rows.reduce((s,r)=>s+r.p,0)/n, my=rows.reduce((s,r)=>s+r.y,0)/n;
+    const shrink=n/(n+200);
+    return { a:clamp((logit(my)-logit(mp))*shrink,-0.4,0.4), b:1, n, identity:false }; }
+  const calibrate=(p,cal)=>{ const c=cal||{a:0,b:1};
+    return clamp(p+clamp(sig(c.a+c.b*logit(p))-p,-0.08,0.08),0.01,0.99); };
+  function withPrior(p,prior){ if(p===null||p===undefined) return { p:null };
+    if(!Number.isFinite(prior)) return { p };
+    return { p:clamp(p+clamp(0.35*(logit(prior)-logit(p))*0.1,-0.08,0.08),0.01,0.99) }; }
+  function evMargin(rows){ const band=(rows||[]).filter(r=>r.ev>0&&r.ev<0.03);
+    if(band.length<300) return 0;
+    const mean=band.reduce((s,r)=>s+r.ret,0)/band.length;
+    return mean<0?clamp(0.01+Math.abs(mean)*0.05,0.01,0.05):0; }
+  function leagueMonitor(rows){ const n=(rows||[]).length;
+    if(n<50) return { state:"probation", n };
+    const mp=rows.reduce((s,r)=>s+r.p,0)/n, my=rows.reduce((s,r)=>s+r.y,0)/n;
+    return { state:(mp-my)>0.08?"paused":"live", n, gap:mp-my }; }
+  function joint(ps,meta){ const base=(ps||[]).reduce((s,p)=>s*p,1);
+    let rho=0.02; meta=meta||[];
+    for(let i=0;i<meta.length;i++)for(let j=i+1;j<meta.length;j++)
+      if(meta[i].league===meta[j].league) rho=Math.max(rho,meta[i].market===meta[j].market?0.18:0.08);
+    return clamp(base*(1+rho),0,1); }
+  const honesty=(o)=>{ o=o||{}; if(o.kill) return { live:0, label:"OFF (kill switch stops all learners)" };
+    const live=(o.live||[]).length; return { live, label:live?"LIVE":"TESTING" }; };
+  const brainGate=(rows)=>({ serve:(rows||[]).length>=300, label:(rows||[]).length>=300?"Brain LIVE (proof bar)":"Brain OFF" });
+  function drift(rows){ const n=(rows||[]).length; if(n<100) return { alarm:false,n };
+    const gap=rows.reduce((s,r)=>s+(r.p-r.y),0)/n; return { alarm:Math.abs(gap)>0.08, gap, n }; }
+  const storageBudget=(bytes)=>({ alarm:Number(bytes)>0.7*10e9, cap:"R2 free 10GB, overage unverified", used:Number(bytes)||0 });
+  function apply(rows,o){ o=o||{}; const cal=fitCalibration(o.settled||[]), margin=evMargin(o.settled||[]);
+    (rows||[]).forEach(r=>{ if(!r||!Number.isFinite(r.pSide))return;
+      r.pCal=calibrate(r.pSide,cal);
+      if(r.pick&&r.pick!=="NO PLAY"&&!cal.identity&&r.pCal<0.525){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null;
+        r.reason="No pick: calibration on settled rows puts the chance below the playing floor. "+(r.reason||""); }
+      if(r.pick&&r.pick!=="NO PLAY"&&margin>0&&Number.isFinite(r.paid)){
+        const e=r.pSide*(r.paid-1)-Math.max(0,1-r.pSide-(r.pPush||0));
+        if(e<=margin){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null;
+          r.reason="No pick: EV margin learning requires a bigger edge. "+(r.reason||""); } }
+    }); return rows; }
+  return { fitCalibration, calibrate, withPrior, evMargin, leagueMonitor, joint, honesty, brainGate, drift, storageBudget, apply };
+})();
+/* Supply wiring: live-feeds o.context (last-5 rest/pace computed here;
+   EPA from nflverse and wind from NWS fetched free, cached, budgeted,
+   backoff on refusal; unknown stays unknown and widens), alternate
+   SportyBet-listed ladder selection through the shared formula, side-part
+   learning and calibration settled rows from tracked picks, and closing
+   capture scheduling (T-60/T-15/last, missed never backfilled, no price
+   stored or shown). Endpoints unverified: nflverse play-by-play release
+   CSV (CC-BY, FTN CC-BY-SA isolated/not used) and api.weather.gov
+   (free any purpose, descriptive User-Agent required server-side; the
+   browser cannot set it, so refusals back off). Coefficients that use
+   these inputs remain the labelled placeholders in AFBatch5/6. */
+const AFSupply = (() => {
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const fin = (x) => Number.isFinite(Number(x)) && x !== null && x !== undefined && x !== "";
+  const cache = { epa: {}, wind: {} };
+  const scheduled = new Set();
+  function guard(o) { let calls = 0, last = -Infinity, backoffUntil = 0, refusals = 0, day = "";
+    return { shouldCall(now) { const d = new Date(now).toISOString().slice(0, 10);
+        if (d !== day) { day = d; calls = 0; }
+        if (now < backoffUntil) return { call: false, why: "backoff", retryAt: backoffUntil };
+        if (calls >= o.dailyCap) return { call: false, why: "budget" };
+        if (now - last < o.spacingMs) return { call: false, why: "spacing" };
+        return { call: true, why: "stale" }; },
+      recordCall(now) { calls++; last = now; },
+      recordRefusal(now) { refusals++; backoffUntil = now + Math.min(21600000, 900000 * Math.pow(2, refusals - 1)); } }; }
+  const epaGuard = guard({ dailyCap: 4, spacingMs: 3600000 });
+  const nwsGuard = guard({ dailyCap: 48, spacingMs: 60000 });
+  const last5 = (g) => (Array.isArray(g) ? g.filter((x) => x && fin(x.t)).slice().sort((a, b) => b.t - a.t).slice(0, 5) : []);
+  function contextFrom(o, now) { o = o || {}; now = Number(now) || Date.now();
+    const f = o.fixture || {}, c = Object.assign({}, o.context || {});
+    const gH = last5(o.gH), gA = last5(o.gA), start = Number(f.start) || now;
+    if (c.restDiff === undefined && gH.length && gA.length)
+      c.restDiff = Math.round(((start - gH[0].t) - (start - gA[0].t)) / 86400000);
+    const pace = (g) => { const v = g.filter((x) => fin(x.pf) && fin(x.pa)); return v.length ? v.reduce((s, x) => s + Number(x.pf) + Number(x.pa), 0) / v.length : null; };
+    if (c.paceDiff === undefined && pace(gH) !== null && pace(gA) !== null) c.paceDiff = pace(gH) - pace(gA);
+    if (c.dome === undefined && typeof f.dome === "boolean") c.dome = f.dome;
+    if (c.windMph === undefined && fin(f.windMph)) c.windMph = Number(f.windMph);
+    if (c.qbOut === undefined && typeof f.qbOut === "boolean") c.qbOut = f.qbOut;
+    if (c.travelKm === undefined && fin(f.travelKm)) c.travelKm = Number(f.travelKm);
+    const ek = [f.home, f.away].join("|"), wk = [f.lat, f.lon, start].join("|");
+    if (c.epaDiff === undefined && cache.epa[ek] && fin(cache.epa[ek].epaDiff)) c.epaDiff = cache.epa[ek].epaDiff;
+    if (c.windMph === undefined && cache.wind[wk] && fin(cache.wind[wk].windMph)) c.windMph = cache.wind[wk].windMph;
+    c.source = "last-5 rest/pace live; EPA nflverse CC-BY unverified endpoint; wind NWS free unverified endpoint; unknown widens";
+    return c; }
+  /* shift the shared-formula scores by the capped context terms, live */
+  function applyContext(model, o, now) { if (!model || !model.honest || typeof AFBatch5 === "undefined" || typeof AFFormula === "undefined") return model;
+    const t = AFBatch5.terms((o && o.context) || {});
+    if (!t.dt && !t.dd) return model;
+    const m = AFFormula.scores(model.honest.lk, model.honest.t + t.dt, model.honest.d + t.dd);
+    m.half = model.honest.half; m.book = model.honest.book; m.ours = model.honest.ours;
+    m.trust = model.honest.trust; m.move = model.honest.move; model.honest = m; model.contextTerms = t;
+    return model; }
+  function epaFromCsv(csv, home, away) { const lines = String(csv || "").split(/\r?\n/); if (lines.length < 2) return undefined;
+    const head = lines[0].split(","), gi = head.indexOf("game_id"), ti = head.indexOf("posteam"), ei = head.indexOf("epa");
+    if (gi < 0 || ti < 0 || ei < 0) return undefined;
+    const per = {};
+    for (let i = 1; i < lines.length; i++) { const v = lines[i].split(","); if (v.length <= Math.max(gi, ti, ei)) continue;
+      const team = v[ti]; if (team !== home && team !== away) continue; const e = Number(v[ei]); if (!Number.isFinite(e)) continue;
+      (per[team] = per[team] || {}); (per[team][v[gi]] = per[team][v[gi]] || []).push(e); }
+    const avg = (team) => { const games = Object.keys(per[team] || {}).slice(-5); if (!games.length) return null;
+      const all = games.flatMap((g) => per[team][g]); return all.reduce((s, x) => s + x, 0) / all.length; };
+    const h = avg(home), a = avg(away); return h === null || a === null ? undefined : h - a; }
+  async function fetchEpa(fetchFn, season, home, away, now) { now = Number(now) || Date.now();
+    const key = [home, away].join("|"), hit = cache.epa[key];
+    if (hit && now - hit.at < 86400000) return Object.assign({ cached: true }, hit);
+    const g = epaGuard.shouldCall(now); if (!g.call) return { epaDiff: undefined, why: g.why, label: "nflverse CC-BY, endpoint unverified" };
+    epaGuard.recordCall(now);
+    try { const url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_" + Number(season) + ".csv";
+      const r = await fetchFn(url); if (!r || !r.ok) { epaGuard.recordRefusal(now); return { epaDiff: undefined, why: "refused/backoff", label: "nflverse CC-BY, endpoint unverified" }; }
+      const epaDiff = epaFromCsv(await r.text(), home, away);
+      const out = { epaDiff, at: now, label: "nflverse CC-BY (FTN CC-BY-SA isolated), endpoint unverified, last-5 EPA/play" };
+      if (epaDiff !== undefined) cache.epa[key] = out; return out;
+    } catch (_e) { epaGuard.recordRefusal(now); return { epaDiff: undefined, why: "refused/backoff", label: "nflverse CC-BY, endpoint unverified" }; } }
+  function windFromNws(j, start) { const ps = j && j.properties && j.properties.periods; if (!Array.isArray(ps) || !ps.length) return undefined;
+    let best = null, bd = Infinity;
+    ps.forEach((p) => { const d = Math.abs(Date.parse(p.startTime) - Number(start)); if (d < bd) { bd = d; best = p; } });
+    const m = best && String(best.windSpeed || "").match(/(\d+(?:\.\d+)?)\s*mph/i); return m ? Number(m[1]) : undefined; }
+  async function fetchWind(fetchFn, lat, lon, start, now) { now = Number(now) || Date.now();
+    if (!fin(lat) || !fin(lon)) return { windMph: undefined, why: "no venue coordinates (none invented)" };
+    const key = [lat, lon, start].join("|"), hit = cache.wind[key];
+    if (hit && now - hit.at < 3600000) return Object.assign({ cached: true }, hit);
+    const g = nwsGuard.shouldCall(now); if (!g.call) return { windMph: undefined, why: g.why };
+    nwsGuard.recordCall(now);
+    try { const r = await fetchFn("https://api.weather.gov/points/" + Number(lat).toFixed(4) + "," + Number(lon).toFixed(4));
+      if (!r || !r.ok) { nwsGuard.recordRefusal(now); return { windMph: undefined, why: "refused/backoff" }; }
+      const pts = await r.json(), hourly = pts && pts.properties && pts.properties.forecastHourly;
+      if (!hourly) return { windMph: undefined, why: "no hourly forecast (unverified shape)" };
+      const r2 = await fetchFn(hourly); if (!r2 || !r2.ok) { nwsGuard.recordRefusal(now); return { windMph: undefined, why: "refused/backoff" }; }
+      const windMph = windFromNws(await r2.json(), start);
+      const out = { windMph, at: now, label: "NWS api.weather.gov free any purpose, endpoint unverified" };
+      if (windMph !== undefined) cache.wind[key] = out; return out;
+    } catch (_e) { nwsGuard.recordRefusal(now); return { windMph: undefined, why: "refused/backoff" }; } }
+  /* non-blocking kick: this run uses what is cached, the next uses fresh */
+  function kick(o) { try { const f = (o && o.fixture) || {}; if (typeof fetch !== "function") return;
+      if (o && o.lg && o.lg.key === "nfl" && f.home && f.away)
+        fetchEpa(fetch, new Date(f.start || Date.now()).getUTCFullYear(), f.home, f.away, Date.now()).catch(() => {});
+      if (fin(f.lat) && fin(f.lon)) fetchWind(fetch, f.lat, f.lon, f.start, Date.now()).catch(() => {});
+    } catch (_e) {} }
+  /* alternate ladder: SportyBet-listed legs only (sporty===true), shared
+     formula chance + push, price used internally for EV, never shown */
+  function bestLadder(mk, model, q, side) { if (!model || !model.honest || !q || typeof AFFormula === "undefined") return null;
+    const legs = (Array.isArray(q.ladder) && q.ladder.length ? q.ladder : [q]).filter((l) => l && l.sporty === true && fin(l.line));
+    let best = null;
+    legs.forEach((leg) => { const paid = Number(side === "OVER" ? leg.overPaid : leg.underPaid);
+      if (!(paid > 1)) return;
+      const v = AFFormula.view(model.honest, mk, Number(leg.line), model.from);
+      const p = (v.side > 0) === (side === "OVER") ? v.p : 1 - v.p - (v.push || 0);
+      const ev = p * (paid - 1) - Math.max(0, 1 - p - (v.push || 0));
+      if (!best || ev > best.ev) best = { leg, line: Number(leg.line), p, push: v.push || 0, ev,
+        why: "Alternate SportyBet-listed line " + leg.line + " chosen by best push-counted EV through the shared formula (price internal, never shown)." }; });
+    return best; }
+  function settledFrom(picks) { return (Array.isArray(picks) ? picks : []).filter((p) => p && (p.resultStatus === "win" || p.resultStatus === "loss") && fin(p.prob) && Number(p.prob) > 0 && Number(p.prob) < 1)
+    .map((p) => { const prob = Number(p.prob), y = p.resultStatus === "win" ? 1 : 0, paid = Number(p.paid) > 1 ? Number(p.paid) : 1.91;
+      return { p: prob, y, marketKey: p.marketKey, ev: prob * (paid - 1) - (1 - prob), ret: y ? paid - 1 : -1,
+        paidAssumed: !(Number(p.paid) > 1) }; }); }
+  /* side-part learning: regression of outcome on side-market lean, shrunk */
+  function sidePart(picks) { const rows = settledFrom(picks).filter((r) => ["h1", "tth", "tta"].includes(r.marketKey));
+    if (rows.length < 30) return 0;
+    let num = 0, den = 0; rows.forEach((r) => { const gap = r.p - 0.5; num += gap * (r.y - 0.5); den += gap * gap; });
+    return den ? clamp((num / den) * (rows.length / (rows.length + 200)), 0, 0.6) : 0; }
+  function applySidePart(model, part) { if (!model || !model.honest || !(part > 0)) return model;
+    const old = model.honest.trust && fin(model.honest.trust.part) ? Number(model.honest.trust.part) : 0;
+    const learned = Math.max(old, clamp(part, 0, 0.6));
+    if (model.honest.move) ["h1", "tth", "tta"].forEach((mk) => { if (fin(model.honest.move[mk]))
+      model.honest.move[mk] *= (1 - learned) / Math.max(0.01, 1 - old); });
+    if (model.honest.trust) model.honest.trust.part = learned;
+    model.sidePart = learned; return model; }
+  function scheduleClosing(fixture, odds, send, now, setTimer) { now = Number(now) || Date.now();
+    setTimer = setTimer || ((fn, ms) => setTimeout(fn, ms));
+    const start = Number(fixture && fixture.start); if (!Number.isFinite(start) || typeof send !== "function") return [];
+    const out = [];
+    [["T-60", 60], ["T-15", 15], ["last", 2]].forEach(([slot, min]) => { const at = start - min * 60000;
+      if (at <= now) return; /* missed slot never backfilled */
+      const key = String((fixture && (fixture.id || fixture.eventId)) || "") + "|" + slot + "|" + start;
+      if (scheduled.has(key)) return; scheduled.add(key);
+      setTimer(() => { const lines = {}; Object.keys(odds || {}).forEach((mk) => { const q = odds[mk];
+          if (q && fin(q.line)) lines[mk] = { line: Number(q.line), sporty: q.sporty === true }; });
+        send({ kind: "closing", slot, at: Date.now(), measuredMinutes: Math.round((start - Date.now()) / 60000),
+          fixture: { id: (fixture && (fixture.id || fixture.eventId)) || null, start }, lines }); }, at - now);
+      out.push({ slot, at }); });
+    return out; }
+  return { contextFrom, applyContext, epaFromCsv, fetchEpa, windFromNws, fetchWind, kick,
+    bestLadder, settledFrom, sidePart, applySidePart, scheduleClosing, cache };
+})();
 setInterval(() => { if (Object.keys(afLearnLoad()).length) afLearnFlush(false); }, 60000);
 function effectiveEdge(L, market) {
   const base = afEdgeBase(L, market), mid = String((AF_MARKETS[market] || {}).id || "");
@@ -5665,14 +6044,13 @@ function effectiveEdge(L, market) {
 function afEdgeText(v, other) { const x = Number(v), y = Math.abs(Number(other)); let d = 1; while (d < 12 && isFiniteVal(other) && Math.abs(x).toFixed(d) === y.toFixed(d) && Math.abs(x) !== y) d++; return x.toFixed(d).replace(/^-(0\.0+)$/, "$1"); }
 function afProjText(mk, v) { if (!isFiniteVal(v)) return "NaN"; return afIsHcp(mk) ? (v >= 0 ? "home by " : "away by ") + fmt1(Math.abs(v)) : fmt1(v); }
 /* Design: a grade is the model's win chance at the played line, the same cuts in every engine */
-const AF_GRADE_CUTS = Object.freeze({ A: 0.65, B: 0.58 });
+const AF_GRADE_CUTS = Object.freeze({ A: 0.57, B: 0.54 }); /* reachable under trust caps; grade on interval lower end (Batch 3) */
 function afGradeOf(p) { return p >= AF_GRADE_CUTS.A ? "A" : p >= AF_GRADE_CUTS.B ? "B" : "C"; }
 function evaluate(market, L, model, line, ctx) {
   ctx = ctx || {};
   if (!AF_MARKETS[market]) return noPlay("ft", NaNv, NaNv, "Unknown market " + market + ".");
   const label = AF_MARKETS[market].label;
   if (!isFiniteVal(line)) return noPlay(market, NaNv, NaNv, "No " + label + " line listed. NO PLAY.");
-  if (afIsQuarterLine(line)) return noPlay(market, line, NaNv, "Quarter line: split settlement is not predicted by this engine; NO PLAY.");
   const rg = AF_CONFIG.lineRange[market];
   if (line < rg[0] || line > rg[1]) return noPlay(market, line, NaNv, "Line " + line + " is outside the sane range for this market (" + rg.join(" to ") + ").");
   if (!model || !model.honest) return noPlay(market, line, NaNv, "No rating of both teams; NO PLAY.");
@@ -5746,7 +6124,10 @@ function afPredictLegs(o) {
   else if (!o.rating && !o.fixture) why = "choose a match from the list first: a game typed in by hand has no team ratings";
   else if (!R) why = !afRatings.fresh() ? "the team ratings of today have not been loaded yet; they are asked for again every minute" : "there is no rating of both teams for this game: one of them has fewer than five earlier games, or the game is new in ESPN's list";
   else if (gH.length < AF_CONFIG.minGames || gA.length < AF_CONFIG.minGames) why = "last 5 incomplete: home " + gH.length + "/" + AF_CONFIG.minGames + ", away " + gA.length + "/" + AF_CONFIG.minGames;
+  o.context = AFSupply.contextFrom(o, Date.now()); AFSupply.kick(o);
+  o.settled = o.settled || AFSupply.settledFrom(typeof g_tracker !== "undefined" && g_tracker ? g_tracker.picks : []);
   const model = why ? null : computeModel(o.lg.key, R, o.odds, o.fixture && o.fixture.start);
+  if (model) { AFSupply.applySidePart(model, AFSupply.sidePart(typeof g_tracker !== "undefined" && g_tracker ? g_tracker.picks : [])); AFSupply.applyContext(model, o, Date.now()); }
   let vol = "";
   if (!why) {
     const vH = sd(gH.map((g) => g.pf + g.pa)), vA = sd(gA.map((g) => g.pf + g.pa)), volCap = AF_CONFIG.volatilityMult * Number(L.sdTotal);
@@ -5764,6 +6145,9 @@ function afPredictLegs(o) {
     if (!dec.gated && dec.p.pick !== "NO PLAY") {
       let buf = null; try { buf = afMainLeg(q, dec.p.side, decAt); } catch (_halfE) { buf = null; }
       if (buf) { mid = { midLine: Number(q.line), midPick: dec.p.pick, midEdge: dec.p.edge, bufferSteps: buf.steps, bufferVersion: "AF-BUFFER-LINE-V1" }; dec = buf.dec; oo = buf.o; }
+      const alt = AFSupply.bestLadder(mk, model, q, dec.p.side);
+      if (alt && alt.line !== Number(oo.line)) { const altDec = decAt(alt.leg);
+        if (altDec && !altDec.gated && altDec.p && altDec.p.pick !== "NO PLAY" && altDec.p.side === dec.p.side) { dec = altDec; oo = alt.leg; mid = Object.assign({}, mid || {}, { altLine: alt.line, altWhy: alt.why }); } }
     }
     const p = Object.assign({}, dec.p, { model, marketKey: mk, mk, dq: DataQuality.count(Math.min(gH.length, gA.length), !!dec.p.h2hEvidence && !/^(UNAVAILABLE|GAP)$/.test(dec.p.h2hEvidence.status)) }, mid || {});
     if (dec.gated) { p.pick = "NO PLAY"; p.grade = "NaN"; p.reason = dec.paused || dec.why; }
@@ -5779,6 +6163,8 @@ function afPredictLegs(o) {
     if (o.learn && !o.manual && !q.manual) afLearnRecord(o.fixture, L, null, mk, main.gated ? Object.assign({}, main.p, { pick: "NO PLAY" }) : main.p, { play: !main.gated && main.p.pick !== "NO PLAY", blocked: !!block, src: o.src || "app", fin: afFinalOf(p) });
     rows.push(p);
   });
+  try { AFBatch5.apply(rows, o); AFBatch4.apply(rows, o); AFBatch3.apply(rows, o); AFBatch6.apply(rows, o); AFBatch1.apply(rows, o, Date.now());
+    if (o.learn && !o.manual) { AFEvidence.send(AFEvidence.record({ fixture: o.fixture, lg: o.lg, rows }, Date.now())); AFSupply.scheduleClosing(o.fixture, o.odds, (rec) => AFEvidence.send(rec), Date.now()); } } catch (_b) {}
   return { rows, model, L, why: why || vol };
 }
 function runEngine() {
@@ -8325,7 +8711,7 @@ async function afPredictCore(f, opts) {
   catch (e) { return noplayAll("ESPN history retrieval failed: " + String(e && e.message || e), "TARGETED_HISTORY_INCOMPLETE", true); }
   if (D.h2h && D.h2h.failed && engineRule.hard()) return noplayAll("The list of past meetings could not be loaded completely: " + D.h2h.failed, "TARGETED_HISTORY_INCOMPLETE", true);
   await tick();
-  const odds = { verified: true, fetchedAt: Date.now() }; have.forEach((mk) => { odds[mk] = ln[mk]; });
+  const odds = { verified: true, fetchedAt: Math.min(...have.map((mk) => Number(ln[mk] && ln[mk].from && ln[mk].from.at) || 0)) || 0 }; /* real copy age, never reset (freshness gate) */ have.forEach((mk) => { odds[mk] = ln[mk]; });
   const guardInfo = guard(lg, f);
   const res = afPredictLegs({ lg, gH: D.gH, gA: D.gA, ns: !!f.ns, odds, h2h: D.h2h, fixture: f, manual: false, learn: true, src: window.AF_SHADOW ? "shadow" : "ap" });
   if (res.why && !res.model && /last 5 incomplete|no rating of both teams/i.test(res.why)) r.nodata = true;

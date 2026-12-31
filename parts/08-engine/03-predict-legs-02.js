@@ -8,7 +8,10 @@ function afPredictLegs(o) {
   else if (!o.rating && !o.fixture) why = "choose a match from the list first: a game typed in by hand has no team ratings";
   else if (!R) why = !afRatings.fresh() ? "the team ratings of today have not been loaded yet; they are asked for again every minute" : "there is no rating of both teams for this game: one of them has fewer than five earlier games, or the game is new in ESPN's list";
   else if (gH.length < AF_CONFIG.minGames || gA.length < AF_CONFIG.minGames) why = "last 5 incomplete: home " + gH.length + "/" + AF_CONFIG.minGames + ", away " + gA.length + "/" + AF_CONFIG.minGames;
+  o.context = AFSupply.contextFrom(o, Date.now()); AFSupply.kick(o);
+  o.settled = o.settled || AFSupply.settledFrom(typeof g_tracker !== "undefined" && g_tracker ? g_tracker.picks : []);
   const model = why ? null : computeModel(o.lg.key, R, o.odds, o.fixture && o.fixture.start);
+  if (model) { AFSupply.applySidePart(model, AFSupply.sidePart(typeof g_tracker !== "undefined" && g_tracker ? g_tracker.picks : [])); AFSupply.applyContext(model, o, Date.now()); }
   let vol = "";
   if (!why) {
     const vH = sd(gH.map((g) => g.pf + g.pa)), vA = sd(gA.map((g) => g.pf + g.pa)), volCap = AF_CONFIG.volatilityMult * Number(L.sdTotal);
@@ -26,6 +29,9 @@ function afPredictLegs(o) {
     if (!dec.gated && dec.p.pick !== "NO PLAY") {
       let buf = null; try { buf = afMainLeg(q, dec.p.side, decAt); } catch (_halfE) { buf = null; }
       if (buf) { mid = { midLine: Number(q.line), midPick: dec.p.pick, midEdge: dec.p.edge, bufferSteps: buf.steps, bufferVersion: "AF-BUFFER-LINE-V1" }; dec = buf.dec; oo = buf.o; }
+      const alt = AFSupply.bestLadder(mk, model, q, dec.p.side);
+      if (alt && alt.line !== Number(oo.line)) { const altDec = decAt(alt.leg);
+        if (altDec && !altDec.gated && altDec.p && altDec.p.pick !== "NO PLAY" && altDec.p.side === dec.p.side) { dec = altDec; oo = alt.leg; mid = Object.assign({}, mid || {}, { altLine: alt.line, altWhy: alt.why }); } }
     }
     const p = Object.assign({}, dec.p, { model, marketKey: mk, mk, dq: DataQuality.count(Math.min(gH.length, gA.length), !!dec.p.h2hEvidence && !/^(UNAVAILABLE|GAP)$/.test(dec.p.h2hEvidence.status)) }, mid || {});
     if (dec.gated) { p.pick = "NO PLAY"; p.grade = "NaN"; p.reason = dec.paused || dec.why; }
@@ -42,6 +48,6 @@ function afPredictLegs(o) {
     rows.push(p);
   });
   try { AFBatch5.apply(rows, o); AFBatch4.apply(rows, o); AFBatch3.apply(rows, o); AFBatch6.apply(rows, o); AFBatch1.apply(rows, o, Date.now());
-    if (o.learn && !o.manual) AFEvidence.send(AFEvidence.record({ fixture: o.fixture, lg: o.lg, rows }, Date.now())); } catch (_b) {}
+    if (o.learn && !o.manual) { AFEvidence.send(AFEvidence.record({ fixture: o.fixture, lg: o.lg, rows }, Date.now())); AFSupply.scheduleClosing(o.fixture, o.odds, (rec) => AFEvidence.send(rec), Date.now()); } } catch (_b) {}
   return { rows, model, L, why: why || vol };
 }

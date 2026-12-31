@@ -30,6 +30,6 @@ const AFEvidence = (() => {
   const coverage = (recs) => ({ records:(recs||[]).length,
     picks:(recs||[]).reduce((n,r)=>n+(r.rows||[]).filter(x=>x.pick&&x.pick!=="NO PLAY").length,0) });
   function send(rec) { try { if (typeof fetch==="function" && typeof AF_WORKER_URL!=="undefined")
-    fetch(AF_WORKER_URL+"/evidence/v2/predictions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec),signal:AbortSignal.timeout(15000)}).catch(()=>{}); } catch(_e){} }
+    fetch(AF_WORKER_URL+(rec&&rec.kind==="closing"?"/evidence/v2/closing":"/evidence/v2/predictions"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec),signal:AbortSignal.timeout(15000)}).catch(()=>{}); } catch(_e){} }
   return { RETENTION, identity, validateReceipt, record, closingSlots, coverage, send };
 })();

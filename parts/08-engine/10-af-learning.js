@@ -39,6 +39,8 @@ const AFBatch6 = (() => {
   function apply(rows,o){ o=o||{}; const cal=fitCalibration(o.settled||[]), margin=evMargin(o.settled||[]);
     (rows||[]).forEach(r=>{ if(!r||!Number.isFinite(r.pSide))return;
       r.pCal=calibrate(r.pSide,cal);
+      if(r.pick&&r.pick!=="NO PLAY"&&!cal.identity&&r.pCal<0.525){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null;
+        r.reason="No pick: calibration on settled rows puts the chance below the playing floor. "+(r.reason||""); }
       if(r.pick&&r.pick!=="NO PLAY"&&margin>0&&Number.isFinite(r.paid)){
         const e=r.pSide*(r.paid-1)-Math.max(0,1-r.pSide-(r.pPush||0));
         if(e<=margin){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null;

@@ -7,3 +7,8 @@ export function closingSlots(start, now) {
   });
 }
 export const RECORDED_ONLY = [{ market: "winner", played: false }];
+
+/* Slots due in (lastRun, now]: scheduling only, missed never backfilled. */
+export function dueSlots(start, now, lastRun) {
+  return closingSlots(start, now).filter((s) => s.at > Number(lastRun || 0) && s.at <= Number(now) && !s.missed);
+}
