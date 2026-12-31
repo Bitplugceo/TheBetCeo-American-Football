@@ -1,4 +1,4 @@
-/* LOCKED #44: American football is last 5 only (owner, 31 Dec 2026): form, meetings, inputs, worker and tools; no trace of the old window anywhere. */
+/* LOCKED #46: American football is last 5 only (owner, 31 Dec 2026): form, meetings, inputs, worker and tools; no trace of the old window anywhere. */
 import fs from "node:fs"; import { createRequire } from "node:module"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " — " + JSON.stringify(x).slice(0, 700))); } };
