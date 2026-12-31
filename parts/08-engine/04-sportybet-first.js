@@ -39,7 +39,7 @@ const AF_SPORTY_FIRST = (() => {
       if (at > 0 && Number(now) - at > MAX_AGE_MS) return { bookable: false, why: "SportyBet catalogue is stale (over 90 minutes old)" };
       return { bookable: true, why: "" };
     }
-    return { bookable: null, why: "SportyBet offer not verified" };
+    return { bookable: false, why: "SportyBet offer not verified" }; /* locked #48: unverified = NO PLAY */
   }
   function filterRows(rows, cat) {
     (rows || []).forEach((row) => {

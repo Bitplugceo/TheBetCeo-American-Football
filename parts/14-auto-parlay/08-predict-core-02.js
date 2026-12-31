@@ -35,7 +35,7 @@ async function afPredictCore(f, opts) {
   catch (e) { return noplayAll("ESPN history retrieval failed: " + String(e && e.message || e), "TARGETED_HISTORY_INCOMPLETE", true); }
   if (D.h2h && D.h2h.failed && engineRule.hard()) return noplayAll("The list of past meetings could not be loaded completely: " + D.h2h.failed, "TARGETED_HISTORY_INCOMPLETE", true);
   await tick();
-  const odds = { verified: true, fetchedAt: Date.now() }; have.forEach((mk) => { odds[mk] = ln[mk]; });
+  const odds = { verified: true, fetchedAt: Math.min(...have.map((mk) => Number(ln[mk] && ln[mk].from && ln[mk].from.at) || 0)) || 0 }; /* real copy age, never reset (freshness gate) */ have.forEach((mk) => { odds[mk] = ln[mk]; });
   const guardInfo = guard(lg, f);
   const res = afPredictLegs({ lg, gH: D.gH, gA: D.gA, ns: !!f.ns, odds, h2h: D.h2h, fixture: f, manual: false, learn: true, src: window.AF_SHADOW ? "shadow" : "ap" });
   if (res.why && !res.model && /last 5 incomplete|no rating of both teams/i.test(res.why)) r.nodata = true;

@@ -17,7 +17,7 @@ function afSavedRowsFor(f, lines, lg) {
     /* a saved pick beside a .5 main line was made before the order "no buffer": it is predicted again */
     if (!leg || leg !== q && !(Number.isInteger(Number(q.line)) && Math.abs(Number(leg.line) - Number(q.line)) === 0.5)) return null;
     /* the price of this moment counts; when none is shown, the one it was made at */
-    const shows = PriceRule.price(z.side === "OVER" ? leg.overPaid : leg.underPaid), paid = shows || PriceRule.price(z.paid); if (PriceRule.stops(Number(z.p), paid)) return null; /* it does not pay any more: predicted again */
+    const shows = PriceRule.price(z.side === "OVER" ? leg.overPaid : leg.underPaid), paid = shows; if (!paid) return null; /* no price now = NO PLAY, never reuse saved price */ if (PriceRule.stops(Number(z.p), paid)) return null; /* it does not pay any more: predicted again */
     out.push(Object.assign(p, { pick: afPickText(mk, z.side, Number(z.line)), grade: z.grade, book: z.side === "OVER" ? leg.overBook : leg.underBook, pAdj: Number(z.p), paid, priceReceipt: afReceipt(mk, z.side, shows ? leg : Object.assign({}, leg, { from: null }), paid, leg === q) },
       leg === q ? {} : { midLine: Number(q.line), midPick: afPickText(mk, z.side, Number(q.line)), midEdge: Number(x.edge), bufferSteps: 0, bufferVersion: "AF-BUFFER-LINE-V1" }));
   }

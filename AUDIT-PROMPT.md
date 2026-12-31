@@ -176,7 +176,7 @@ The rule of the rewalk holds on every level, not only in a section.
 2. File walk B: starting from what other files expect of this file, and from what it does when they send something broken.
 3. When one of these two finds something new, open the section it stands in again (chapter 3), close it, and do both again. Go on until a complete audit of the whole file finds nothing new: A and B both empty, one after the other.
 
-**The family of a fault.** For every fault you found, search for its family: the same pattern in the rest of this file, in all other parts of this engine, and in the other five engines. A place in a file you had already closed opens that section again. For each engine say: the same fault, not there, or that part does not exist there. When you can not reach an engine, add its repository to the session if you can; if not, say that this engine is still open. Never guess it.
+**The family of a fault.A place in a file you had already closed opens that section again. For each engine say: the same fault, not there, or that part does not exist there. When you can not reach an engine, add its repository to the session if you can; if not, say that this engine is still open. Never guess it.
 
 **The whole subject.** After the last file of a folder, follow one real game through all its files, with numbers, from the first value to the last. Then follow one broken game: moved, with a missing price, with a team name that is written another way. When one of the two finds something new, open that file again, close it, and follow both games again. Go on until both come through with nothing new.
 
@@ -227,4 +227,4 @@ Give the report to the owner as a file. Do not save it in the repository: it is 
 
 ## 9. What you change
 
-Nothing. This is an audit. Do not touch the code, not even for something small, until the owner says "fix". Then rule 1, rule 3, rule 4 and rule 5 of `CLAUDE.md` hold: a test that fails first, the fix in all six engines, the whole suite, and then `node tools/audit.mjs found FILE NUMBER` for a file with proven faults, or `node tools/audit.mjs clean FILE` for a file whose whole audit found nothing. A clean audit of a file and the second one that finishes it are two separate audits, made in two separate sessions.
+Nothing. This is an audit. Do not touch the code, not even for something small, until the owner says "fix". Then rule 1, rule 3, rule 4 and rule 5 of `CLAUDE.mjs found FILE NUMBER` for a file with proven faults, or `node tools/audit.mjs clean FILE` for a file whose whole audit found nothing. A clean audit of a file and the second one that finishes it are two separate audits, made in two separate sessions.

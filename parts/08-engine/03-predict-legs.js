@@ -13,14 +13,13 @@ function effectiveEdge(L, market) {
 function afEdgeText(v, other) { const x = Number(v), y = Math.abs(Number(other)); let d = 1; while (d < 12 && isFiniteVal(other) && Math.abs(x).toFixed(d) === y.toFixed(d) && Math.abs(x) !== y) d++; return x.toFixed(d).replace(/^-(0\.0+)$/, "$1"); }
 function afProjText(mk, v) { if (!isFiniteVal(v)) return "NaN"; return afIsHcp(mk) ? (v >= 0 ? "home by " : "away by ") + fmt1(Math.abs(v)) : fmt1(v); }
 /* Design: a grade is the model's win chance at the played line, the same cuts in every engine */
-const AF_GRADE_CUTS = Object.freeze({ A: 0.65, B: 0.58 });
+const AF_GRADE_CUTS = Object.freeze({ A: 0.57, B: 0.54 }); /* reachable under trust caps; grade on interval lower end (Batch 3) */
 function afGradeOf(p) { return p >= AF_GRADE_CUTS.A ? "A" : p >= AF_GRADE_CUTS.B ? "B" : "C"; }
 function evaluate(market, L, model, line, ctx) {
   ctx = ctx || {};
   if (!AF_MARKETS[market]) return noPlay("ft", NaNv, NaNv, "Unknown market " + market + ".");
   const label = AF_MARKETS[market].label;
   if (!isFiniteVal(line)) return noPlay(market, NaNv, NaNv, "No " + label + " line listed. NO PLAY.");
-  if (afIsQuarterLine(line)) return noPlay(market, line, NaNv, "Quarter line: split settlement is not predicted by this engine; NO PLAY.");
   const rg = AF_CONFIG.lineRange[market];
   if (line < rg[0] || line > rg[1]) return noPlay(market, line, NaNv, "Line " + line + " is outside the sane range for this market (" + rg.join(" to ") + ").");
   if (!model || !model.honest) return noPlay(market, line, NaNv, "No rating of both teams; NO PLAY.");
