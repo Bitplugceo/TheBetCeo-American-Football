@@ -181,7 +181,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 89 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 11, 17, 48, 54, 56, 59, 63, 85, 90 | open |
 | 90 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 1, 3, 4, 6, 7, 11, 15, 17, 89, 99 | open |
 | 91 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 28, 48, 53, 89 | open |
-| 92 | `shared/one-rule.js` | 57 | num, need, count, form, agree, reach, hard, paint and 2 more | 25, 26, 35, 36, 38, 40, 41, 42, 43, 45 | open |
+| 92 | `shared/one-rule.js` | 58 | num, need, count, form, agree, reach, hard, paint and 2 more | 25, 26, 35, 36, 38, 40, 41, 42, 43, 45 | open |
 | 93 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 17, 20, 25, 27, 28, 34, 49, 80, 81, 87 | open |
 | 94 | `shared/price-rule.js` | 27 | price, shut, keeps, key, list, of, PriceRule | 12, 18, 41, 54, 81 | open |
 | 95 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 49, 61, 89 | open |

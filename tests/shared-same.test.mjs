@@ -14,7 +14,7 @@ const SAME = {
   "look.js": "e0dd49b824183bdc",
   "match-list.js": "4da663fccb807356",
   "match-open.js": "2b9ae95bab0faddd",
-  "one-rule.js": "85f3d9efdd5370f0",
+  "one-rule.js": "7f70465b1ecba475",
   "phone-room.js": "dc040d4a6b09e1bc",
   "price-rule.js": "e867182cb3a61aea",
   "push-all.js": "542b988a6f60b6cb",
