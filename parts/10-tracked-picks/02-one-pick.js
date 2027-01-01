@@ -40,7 +40,7 @@ function archiveOldTrackedPicks(nowMs) {
   });
   return changed;
 }
-function trackerSave() { trackerDebug("tracker save", { picks: g_tracker.picks.length, testMode: !!AF_TEST_MODE }); if (AF_TEST_MODE) return; try { if (g_trackerUnread) trackerJoinUnread(); localStorage.setItem(TRACKER_KEY, JSON.stringify(g_tracker)); if (window.__afSaveFailures > 0) { window.__afSaveFailures = 0; setEngineAlert(false); } window.__afSaveFailures = 0; } catch (e) { window.__afSaveFailures = (window.__afSaveFailures || 0) + 1; addIssue("Tracker save failed: " + e.message); } }
+function trackerSave() { trackerDebug("tracker save", { picks: g_tracker.picks.length, testMode: !!AF_TEST_MODE }); if (AF_TEST_MODE) return; try { if (g_trackerUnread) trackerJoinUnread(); (g_tracker.picks || []).forEach((p) => { if (p) delete p.priceReceipt; }); /* price receipt deleted (owner, LOCKED #50): never written to storage again; settlement stays */ localStorage.setItem(TRACKER_KEY, JSON.stringify(g_tracker)); if (window.__afSaveFailures > 0) { window.__afSaveFailures = 0; setEngineAlert(false); } window.__afSaveFailures = 0; } catch (e) { window.__afSaveFailures = (window.__afSaveFailures || 0) + 1; addIssue("Tracker save failed: " + e.message); } }
 function watDayKey(ms) { return Math.floor((ms + 3600000) / 86400000); }
 function trackerCorrelationBlock(lg, A, B) {
   const f = AppState.fixture; const day = watDayKey(f && f.start ? f.start : Date.now());

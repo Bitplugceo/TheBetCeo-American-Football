@@ -45,7 +45,7 @@ function syncPicksToWorker() {
   if (AF_TEST_MODE) return;
   if (afDelOut().length) afSendDeleted().catch((e) => { reportSoftFailure("pick-delete-sync", e); afSyncRetrySoon(); });
   const picks = g_tracker.picks.filter((p) => !p.synced && p.eventId && AF_MARKETS[p.marketKey] && /^\d+$/.test(String(p.espnId || "")) && /^\d+$/.test(String(p.hid || ""))).slice(0, 100); if (!picks.length) return;
-  const sent = picks.map((p) => ({ ref: p, sig: p.signature, fp: afPickFingerprint(p), snap: JSON.parse(JSON.stringify(p)) }));
+  const sent = picks.map((p) => { const snap = JSON.parse(JSON.stringify(p)); delete snap.priceReceipt; return { ref: p, sig: p.signature, fp: afPickFingerprint(p), snap }; }); /* receipt never sent to worker storage */
   const key = (() => { try { return localStorage.getItem("AF_SYNC_KEY") || ""; } catch (_e) { return ""; } })();
   return fetch(AF_WORKER_URL + "/af/picks", { signal: AbortSignal.timeout(15000), method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, key ? { "X-AF-Key": key } : {}), body: JSON.stringify({ picks: sent.map((s) => s.snap) }) })
     .then((r) => r.json().catch(() => null).then((j) => { if (!r.ok || !j || !j.ok) throw new Error("the worker refused the picks (HTTP " + r.status + ")"); window.__afSyncFailures = 0; afAckSyncedPicks(sent); if (g_tracker.picks.some((p) => !p.synced && p.eventId && AF_MARKETS[p.marketKey] && /^\d+$/.test(String(p.espnId || "")) && /^\d+$/.test(String(p.hid || "")))) afSyncRetrySoon(); }))
