@@ -8,19 +8,19 @@ export function unpacked(c) {
   const by = (o, k, all) => (o && o[k] != null ? o[k] : all);
   return { eventId: c.id, estimateStartTime: c.t, __tcat: c.cat, __tn: c.tn, markets: (c.L || []).map((x) => ({ id: x[2], specifier: x[3], status: 0, suspended: !(x[5] && x[7]), favourite: x[8], book: String(by(c.lb, x[0], c.src || "?")).toLowerCase(), at: by(c.lm, x[0], c.la), others: by(c.ot, x[0], {}) })) };
 }
-/* one game: its boxes, and what the other bookmakers say of each */
+/* one game: its Bangbet boxes, and how many SportyBet lists */
 export function gameOf(markets, now) {
-  const by = new Map(), out = { boxes: 0, closed: 0, books: {}, ages: [], same: 0, near: 0, apart: 0, alone: 0 };
+  const by = new Map(), out = { boxes: 0, closed: 0, books: {}, ages: [], listed: 0, unlisted: 0 };
   for (const m of markets || []) { const k = (m._rid || m.id) + ":" + part(m.specifier); if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
   for (const list of by.values()) { out.boxes++; const open = list.filter((m) => m.suspended !== true && Number(m.status) === 0), main = open.find((m) => Number(m.favourite) === 1) || open[0]; if (!main) { out.closed++; continue; }
-    const book = main.book || "?", l = lineIn(main.specifier), others = Object.values(main.others || {}); out.books[book] = (out.books[book] || 0) + 1; if (main.at) out.ages.push((now - main.at) / 6e4);
-    if (!others.length) out.alone++; else if (others.some((x) => x === l)) out.same++; else if (others.some((x) => Math.abs(x - l) <= 1)) out.near++; else out.apart++; }
+    const book = main.book || "?", listed = list.some((m) => m.sportyMarket === true); out.books[book] = (out.books[book] || 0) + 1; if (main.at) out.ages.push((now - main.at) / 6e4);
+    if (listed) out.listed++; else out.unlisted++; }
   return out;
 }
 /* one line for each league: how full its games are. games: [{ league, markets }] */
 export function table(games, now) {
   const by = new Map(); for (const g of games) { const x = by.get(g.league) || { n: 0, got: 0, boxes: [], closed: 0, books: {}, ages: [], same: 0, near: 0, apart: 0, alone: 0 }, a = gameOf(g.markets, now); by.set(g.league, x); x.n++; if (!a.boxes) continue; x.got++; x.boxes.push(a.boxes); for (const k of ["closed", "same", "near", "apart", "alone"]) x[k] += a[k]; x.ages.push(...a.ages); for (const b of Object.keys(a.books)) x.books[b] = (x.books[b] || 0) + a.books[b]; }
-  return [...by].sort((a, b) => b[1].n - a[1].n).map(([k, x]) => k + ": lines for " + x.got + " of " + x.n + " games" + (x.got ? ", boxes " + Math.min(...x.boxes) + "-" + Math.max(...x.boxes) + (x.closed ? " (" + x.closed + " closed)" : "") + ", from " + Object.entries(x.books).sort((a, b) => b[1] - a[1]).map(([b, n]) => b + " " + n).join(", ") + ", read " + Math.max(0, Math.round(mid(x.ages) || 0)) + " min ago in the middle, the oldest " + Math.max(0, Math.round(Math.max(0, ...x.ages))) + "; confirmed " + x.same + ", within a point " + x.near + ", further apart " + x.apart + ", only one shows " + x.alone : ""));
+  return [...by].sort((a, b) => b[1].n - a[1].n).map(([k, x]) => k + ": lines for " + x.got + " of " + x.n + " games" + (x.got ? ", boxes " + Math.min(...x.boxes) + "-" + Math.max(...x.boxes) + (x.closed ? " (" + x.closed + " closed)" : "") + ", from " + Object.entries(x.books).sort((a, b) => b[1] - a[1]).map(([b, n]) => b + " " + n).join(", ") + ", read " + Math.max(0, Math.round(mid(x.ages) || 0)) + " min ago in the middle, the oldest " + Math.max(0, Math.round(Math.max(0, ...x.ages))) + "; SportyBet lists " + x.listed + " boxes, not listed " + x.unlisted : ""));
 }
 export const eventsIn = (j) => (j && Array.isArray(j.events) ? j.events.map((e) => (Array.isArray(e.L) ? unpacked(e) : e)).map((e) => ({ e, t: e.tournament || {}, c: e.category || {} })) : ((j && j.data && j.data.tournaments) || []).flatMap((t) => (t.events || []).map((e) => ({ e, t, c: { name: t.categoryName } }))));
 async function run() {

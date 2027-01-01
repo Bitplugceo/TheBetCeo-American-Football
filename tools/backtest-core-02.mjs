@@ -1,7 +1,7 @@
 /* Split part 2 of 2 of tools/backtest-core.mjs (maximum-split pilot; behaviour unchanged). */
 import { prepare, follow, DAY } from "./ratings-core.mjs";
 import { scoreboard, newCalls, call } from "./scoreboard.mjs";
-import { BOOKED, FORM, HONEST, K, KEEP, LATER_FROM, MIN_GAMES, MOVED, OLD, P0, PICKS, S, SIDES, WAYS, decideOld, formOk, judge, lastFive, lists, metOk, newBook, newSaid, plain, rate, truster } from "./backtest-core-01.mjs";
+import { BOOKED, FORM, HONEST, K, KEEP, LATER_FROM, MIN_GAMES, MOVED, NEED_PCT, OLD, P0, PICKS, S, SIDES, WAYS, decideOld, edgePctOf, formOk, judge, lastFive, lists, metOk, newBook, newSaid, plain, rate, truster } from "./backtest-core-01.mjs";
 /* one league; part of parts: the share of its games that this thread judges */
 export function replay(file, lines, part = 0, parts = 1, each = null) {
   const lk = file.lk, P = prepare(file), K0 = follow(P), raw = new Map(file.games.map((g) => [g[0], g])), L = lists(file, P.wait), board = scoreboard(K, S), loss = new Float64Array(K * S), miss = new Float64Array(K * S), book = newBook(), said = newSaid(), calls = [0, 1].map(() => WAYS.slice(0, 2).map(() => BOOKED.map(newCalls))), out = { games: P.rows.length, judged: 0, app: 0, first: 0, last: 0, cells: board.cells, book, said, calls };
@@ -25,8 +25,8 @@ export function replay(file, lines, part = 0, parts = 1, each = null) {
       BOOKED.concat(SIDES).forEach((mk, k) => {
         const side0 = k >= BOOKED.length, line = all[mk], v = value[mk];
         if (!side0) PICKS.forEach((q, i) => { const x = who[q[1]]; if (!x) return; const side = decideOld(FORM, lk, mk, { mu: x[mk === "ft" ? "t" : "d"], over: q[2] === "app" ? plain(x[mk === "ft" ? "t" : "d"], mk === "ft" ? N.sdTotal : N.sdMargin) : (y) => F.over(mine, mk, y) }, line, form[mk], old[mk], q[3]); if (side) put(book[i][k][w][block], v, line, side); });
-        const V = F.view(m, mk, line, P0.from); HONEST.forEach(([lo, what], i) => { if (V.p >= lo && !(what.cap && V.far > what.cap) && !(what.form && !formOk(FORM, form[mk], line, V.side)) && !(what.met && !(what.met === "totals" && mk === "hcp") && !metOk(old[mk], line, V.side))) put(book[PICKS.length + i][k][w][block], v, line, V.side); });
-        if (V.p >= P0.from && !(V.far > P0.cap)) MOVED.forEach((by, i) => { const l = line - V.side * by, o = F.honestOver(m, mk, l); if (v !== l) call(said[i][w][block], V.side > 0 ? o : 1 - o, (v - l) * V.side > 0); });
+        const V = F.view(m, mk, line), edgeOk = edgePctOf(lk, mk, V.edge, line) >= NEED_PCT[lk][mk]; HONEST.forEach(([lo, what], i) => { if ((lo === "edge" ? edgeOk : V.p >= lo) && !(what.cap && V.far > what.cap) && !(what.form && !formOk(FORM, form[mk], line, V.side)) && !(what.met && !(what.met === "totals" && mk === "hcp") && !metOk(old[mk], line, V.side))) put(book[PICKS.length + i][k][w][block], v, line, V.side); });
+        if (edgeOk && !(V.far > P0.cap)) MOVED.forEach((by, i) => { const l = line - V.side * by, o = F.honestOver(m, mk, l); if (v !== l) call(said[i][w][block], V.side > 0 ? o : 1 - o, (v - l) * V.side > 0); });
         if (w === 1 && !side0) [mine, made[1]].forEach((x, i) => { const o = F.over(x, mk, line); if (v !== line) call(calls[block][i][k], Math.max(o, 1 - o), (v > line) === (o >= 0.5)); });
       });
     });

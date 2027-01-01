@@ -1,11 +1,9 @@
 /* PART of index.html. */
 /* Supply wiring: live-feeds o.context (last-5 rest/pace computed here;
    EPA from nflverse and wind from NWS fetched free, cached, budgeted,
-   backoff on refusal; unknown stays unknown and widens), alternate
-   SportyBet-listed ladder selection through the shared formula, side-part
-   learning and calibration settled rows from tracked picks, and closing
-   capture scheduling (T-60/T-15/last, missed never backfilled, no price
-   stored or shown). Endpoints unverified: nflverse play-by-play release
+   backoff on refusal; unknown stays unknown and widens), side-part
+   learning and calibration settled rows from tracked picks. No odds/price
+   in decisions and no closing capture (owner, 1 Jan 2027). Endpoints unverified: nflverse play-by-play release
    CSV (CC-BY, FTN CC-BY-SA isolated/not used) and api.weather.gov
    (free any purpose, descriptive User-Agent required server-side; the
    browser cannot set it, so refusals back off). Coefficients that use
@@ -14,7 +12,6 @@ const AFSupply = (() => {
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const fin = (x) => Number.isFinite(Number(x)) && x !== null && x !== undefined && x !== "";
   const cache = { epa: {}, wind: {} };
-  const scheduled = new Set();
   function guard(o) { let calls = 0, last = -Infinity, backoffUntil = 0, refusals = 0, day = "";
     return { shouldCall(now) { const d = new Date(now).toISOString().slice(0, 10);
         if (d !== day) { day = d; calls = 0; }
@@ -97,23 +94,9 @@ const AFSupply = (() => {
         fetchEpa(fetch, new Date(f.start || Date.now()).getUTCFullYear(), f.home, f.away, Date.now()).catch(() => {});
       if (fin(f.lat) && fin(f.lon)) fetchWind(fetch, f.lat, f.lon, f.start, Date.now()).catch(() => {});
     } catch (_e) {} }
-  /* alternate ladder: SportyBet-listed legs only (sporty===true), shared
-     formula chance + push, price used internally for EV, never shown */
-  function bestLadder(mk, model, q, side) { if (!model || !model.honest || !q || typeof AFFormula === "undefined") return null;
-    const legs = (Array.isArray(q.ladder) && q.ladder.length ? q.ladder : [q]).filter((l) => l && l.sporty === true && fin(l.line));
-    let best = null;
-    legs.forEach((leg) => { const paid = Number(side === "OVER" ? leg.overPaid : leg.underPaid);
-      if (!(paid > 1)) return;
-      const v = AFFormula.view(model.honest, mk, Number(leg.line), model.from);
-      const p = (v.side > 0) === (side === "OVER") ? v.p : 1 - v.p - (v.push || 0);
-      const ev = p * (paid - 1) - Math.max(0, 1 - p - (v.push || 0));
-      if (!best || ev > best.ev) best = { leg, line: Number(leg.line), p, push: v.push || 0, ev,
-        why: "Alternate SportyBet-listed line " + leg.line + " chosen by best push-counted EV through the shared formula (price internal, never shown)." }; });
-    return best; }
   function settledFrom(picks) { return (Array.isArray(picks) ? picks : []).filter((p) => p && (p.resultStatus === "win" || p.resultStatus === "loss") && fin(p.prob) && Number(p.prob) > 0 && Number(p.prob) < 1)
-    .map((p) => { const prob = Number(p.prob), y = p.resultStatus === "win" ? 1 : 0, paid = Number(p.paid) > 1 ? Number(p.paid) : 1.91;
-      return { p: prob, y, marketKey: p.marketKey, ev: prob * (paid - 1) - (1 - prob), ret: y ? paid - 1 : -1,
-        paidAssumed: !(Number(p.paid) > 1) }; }); }
+    .map((p) => { const prob = Number(p.prob), y = p.resultStatus === "win" ? 1 : 0;
+      return { p: prob, y, marketKey: p.marketKey }; }); }
   /* side-part learning: regression of outcome on side-market lean, shrunk */
   function sidePart(picks) { const rows = settledFrom(picks).filter((r) => ["h1", "tth", "tta"].includes(r.marketKey));
     if (rows.length < 30) return 0;
@@ -126,20 +109,6 @@ const AFSupply = (() => {
       model.honest.move[mk] *= (1 - learned) / Math.max(0.01, 1 - old); });
     if (model.honest.trust) model.honest.trust.part = learned;
     model.sidePart = learned; return model; }
-  function scheduleClosing(fixture, odds, send, now, setTimer) { now = Number(now) || Date.now();
-    setTimer = setTimer || ((fn, ms) => setTimeout(fn, ms));
-    const start = Number(fixture && fixture.start); if (!Number.isFinite(start) || typeof send !== "function") return [];
-    const out = [];
-    [["T-60", 60], ["T-15", 15], ["last", 2]].forEach(([slot, min]) => { const at = start - min * 60000;
-      if (at <= now) return; /* missed slot never backfilled */
-      const key = String((fixture && (fixture.id || fixture.eventId)) || "") + "|" + slot + "|" + start;
-      if (scheduled.has(key)) return; scheduled.add(key);
-      setTimer(() => { const lines = {}; Object.keys(odds || {}).forEach((mk) => { const q = odds[mk];
-          if (q && fin(q.line)) lines[mk] = { line: Number(q.line), sporty: q.sporty === true }; });
-        send({ kind: "closing", slot, at: Date.now(), measuredMinutes: Math.round((start - Date.now()) / 60000),
-          fixture: { id: (fixture && (fixture.id || fixture.eventId)) || null, start }, lines }); }, at - now);
-      out.push({ slot, at }); });
-    return out; }
   return { contextFrom, applyContext, epaFromCsv, fetchEpa, windFromNws, fetchWind, kick,
-    bestLadder, settledFrom, sidePart, applySidePart, scheduleClosing, cache };
+    settledFrom, sidePart, applySidePart, cache };
 })();

@@ -1,78 +1,77 @@
-/* The line recorder: the answers of the three bookmakers are put away unread, then taken apart and folded into day files under the game's own number.
-   The same file stands in the ice hockey, American football, tennis and baseball engines; what differs is in the block SPORT. Made-up prices. Run: node tests/lines.test.mjs */
-import { linesPage, linesBooks } from "../worker/lines.js"; import * as S from "../worker/lines-sport.js"; import * as L from "../tools/lines-core.mjs"; import { MARKETS } from "../worker/books-sport.js"; import { scoreDays, trouble } from "../tools/lines-job.mjs"; import { late } from "../tools/clock.mjs"; import { JOBS } from "../tools/clock-jobs.mjs";
+/* LOCKED #19 superseded by LOCKED #50: the line recorder keeps Bangbet line
+   values only (no odds, chance or price, no other bookmaker), folded into
+   day files under the game's own number with final scores. */
+import { linesBooks } from "../worker/lines.js"; import * as S from "../worker/lines-sport.js"; import * as L from "../tools/lines-core.mjs"; import { MARKETS } from "../worker/books-sport.js"; import { scoreDays, trouble } from "../tools/lines-job.mjs"; import { late } from "../tools/clock.mjs"; import { JOBS } from "../tools/clock-jobs.mjs";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } }, eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ": " + JSON.stringify(a)), j = JSON.stringify;
-const T0 = Date.UTC(2026, 11, 22, 12, 0), MIN = 60e3, HOUR = 60 * MIN, START = T0 + 5 * HOUR;
-/* SPORT: American football, in the shape the bookmakers and Sportradar really answer */
-const SR_ID = 71516156;
-const BOOK = (step) => ({ ["225|" + (step ? 5 : 5.5)]: [2.1, 1.62], "225|4.5": [1.55, 2.3], "227|2.5": [1.8, 1.9], "228|2.5": [2.06, 1.66], "236:1|1.5": [1.9, 1.8], "223|-1.5": [2.55, 1.43], "219|": [1.6, 2.4] }), SHUT = { "236:2|1.5": T0 };
-function sporty(start) {
-  const o = (id, odds, probability) => ({ id, odds, probability, isActive: 1 }), m = (id, specifier, ids, a, b, fav) => ({ id, specifier, status: 0, favourite: fav ? 1 : 0, outcomes: [o(ids[0], a), o(ids[1], b)] }), ev = (id, h, a, c, t) => ({ eventId: "sr:match:" + id, homeTeamName: h, awayTeamName: a, homeTeamId: "sr:competitor:4345", awayTeamId: "sr:competitor:4413", estimateStartTime: start, status: 0, sport: { category: { name: c, tournament: { id: "sr:tournament:31", name: t } } },
-    markets: [m("225", "total=44.5", ["12", "13"], "1.90", "1.90", true), m("225", "total=41.5", ["12", "13"], "1.50", "2.50"), m("227", "total=23.5", ["12", "13"], "1.70", "2.10", true), m("68", "total=21.5", ["12", "13"], "1.80", "1.90", true), m("223", "hcp=-2.5", ["1714", "1715"], "2.60", "1.50"), { id: "1", specifier: "", status: 0, outcomes: [o("1", "2.2"), o("2", "4"), o("3", "2.8")] }] });
-  return { bizCode: 10000, data: { tournaments: [{ name: "NFL", categoryName: "USA", events: [ev(SR_ID, "Pittsburgh Steelers", "Baltimore Ravens", "USA", "NFL"), ev(5, "A SRL", "B SRL", "Simulated Reality League", "SRL")] }] } };
-}
+const T0 = Date.UTC(2026, 11, 22, 12, 0), MIN = 60e3, HOUR = 60 * MIN, START = T0 + 5 * HOUR, SR_ID = 71516156;
+const LINES = (step) => ({ ["225|" + (step ? 45 : 44.5)]: 1, "225|41.5": 0, "227|23.5": 1, "228|21.5": 1, "236:1|10.5": 1, "223|-2.5": 1, "219|": 1 }), SHUT = { "236:2|10.5": T0 };
 function scores(start, how) {
   const end = how === "end", m = { _id: SR_ID, _seasonid: 139396, _dt: { uts: start / 1000 }, teams: { home: { uid: 4345, name: "Pittsburgh", mediumname: "Pittsburgh Steelers", abbr: "PIT", nickname: "Steelers" }, away: { uid: 4413, name: "Baltimore", mediumname: "Baltimore Ravens", abbr: "BAL", nickname: "Ravens" } }, matchstatus: how === "open" ? "upcoming" : "result", neutralground: false,
     status: { _id: end ? 110 : how === "void" ? 70 : 0 }, result: end ? { home: 19, away: 13, winner: "home" } : {}, periods: end ? { p1: { home: 0, away: 0 }, p2: { home: 10, away: 7 }, p3: { home: 0, away: 0 }, p4: { home: 3, away: 6 }, ft: { home: 13, away: 13 }, ot: { home: 19, away: 13 } } : null };
-  return { doc: [{ data: { sport: { realcategories: [{ name: "USA", tournaments: [{ name: "NFL", _utid: 31, seasonid: 139396, matches: [m] }] }, { name: "Simulated Reality League", tournaments: [{ name: "SRL", _utid: 9, matches: [Object.assign({}, m, { _id: 6 })] }] }] } } }] };
+  return { doc: [{ data: { sport: { realcategories: [{ name: "USA", tournaments: [{ name: "NFL", _utid: 31, seasonid: 139396, matches: [m] }] }] } } }] };
 }
-const WANT = {
-  book: ["219", "223", "225", "227", "228", "236.1", "236.2"], sporty: ["223", "225", "227", "68"], result: [[19, 13], [13, 13], [[0, 0], [10, 7], [0, 0], [3, 6]]],
-  rows: { 225: [[5.5, 4355, 0, 210, 162], [4.5, 5974, 0, 155, 230]], 223: [[-1.5, 3593, 0, 255, 143]], 219: [[0, 6000, 0, 160, 240]], "236.1": [[1.5, 4865, 0, 190, 180]], "236.2": [[1.5, null, 2]] },
-  sportyRows: { 225: [[44.5, 5000, 1, 190, 190], [41.5, 6250, 0, 150, 250]], 223: [[-2.5, 3659, 0, 260, 150]], 68: [[21.5, 5135, 1, 180, 190]] },
-  turned: { 223: [[1.5, 6407, 0, 143, 255]], 227: [[2.5, 4462, 0, 206, 166]], 228: [[2.5, 5135, 0, 180, 190]], 219: [[0, 4000, 0, 240, 160]] },
-};
-const DAY = L.dayOf(START), key = String(SR_ID), TOT = S.TOTAL, NAMED = sporty(START).data.tournaments[0].events[0], CLOSED_AT = Object.keys(SHUT)[0];
-/* what books.js keeps of one game, and the game in its list; step 1: the total has moved */
-const kept = (book, at, step = 0, o) => [Object.assign({ v: 1, book, id: key, at, start: START, home: NAMED.homeTeamName, away: NAMED.awayTeamName, league: "Somewhere - A League", p: BOOK(step), shut: SHUT }, o), { at: START, hi: "77", ai: "78", t: "99" }];
-const bb = (at, step, o) => L.packBook([kept("bangbet", at, step, o)], "bb", at), sp = (at, step, o) => L.packBook([kept("superbet", at, step, o)], "sp", at), sb = (at = T0) => L.packSporty(sporty(START), 1, at), score = (how, at = T0) => L.packScores(scores(START, how), DAY, at);
+const DAY = L.dayOf(START), key = String(SR_ID), TOT = S.TOTAL;
+const kept = (at, step = 0, o) => [Object.assign({ v: 2, book: "bangbet", id: key, at, start: START, home: "Pittsburgh Steelers", away: "Baltimore Ravens", league: "USA - NFL", lines: LINES(step), shut: SHUT }, o), { at: START, hi: "77", ai: "78", t: "99" }];
+const bb = (at, step, o) => L.packBook([kept(at, step, o)], "bb", at), score = (how, at = T0) => L.packScores(scores(START, how), DAY, at);
 function bucket() { const m = new Map(); return { m, puts: 0, get: async (k) => (m.has(k) ? { text: async () => m.get(k) } : null), async put(k, v) { this.puts++; m.set(k, String(v)); } }; }
 const raw = (B, src) => [...B.m.keys()].filter((k) => k.startsWith(S.PREFIX + "raw/" + src + "-")).sort();
 
-/* 1. the Worker's part: put away as it came, one piece for each bookmaker, and nothing is asked for it */
-{ const B = bucket(), text = j(sporty(START)); ok(await linesPage(B, { text, page: 2, at: T0 }), "SportyBet's page is put away"); const s = JSON.parse(B.m.get(raw(B, "sb-p2")[0])); ok(s.page === 2 && s.at === T0 && j(s.raw) === text, "as it came");
-  eq([await linesPage(B, null), await linesPage(B, {}), await linesPage(B, { text: "<html>" }), await linesPage(B, { text: '{"cut' }), await linesPage(null, { text }), B.puts], [false, false, false, false, false, 1], "no page, a page that is no list or one cut short: no piece");
-  const got = [kept("bangbet", T0), kept("superbet", T0), kept("bangbet", T0, 1), kept("cloudbet", T0), null], P = bucket(); eq([await linesBooks(P, got, T0), P.puts, await linesBooks(P, [], T0), await linesBooks(P, null, T0), await linesBooks(null, got, T0), P.puts], [{ bb: 2, sp: 1 }, 2, {}, {}, {}, 2], "Bangbet and Superbet: one piece each, nothing for anybody else and nothing when nobody answered");
-  const one = JSON.parse(P.m.get(raw(P, "bb")[0])); eq([one.src, one.at, one.n, one.raw[0]], ["bb", T0, 2, kept("bangbet", T0)], "with the kept answer and the game of its list"); eq([L.unpack(one).src, L.unpack(one).g.length, L.unpack(JSON.parse(P.m.get(raw(P, "sp")[0]))).src, L.unpack(s).g.length, L.unpack({ src: "cb", raw: {}, at: 1 })], ["bb", 2, "sp", 1, null], "the hourly job reads each piece by its mark"); }
+{ const got = [kept(T0), kept(T0, 1), [{ v: 2, book: "other", id: key, at: T0, start: START, lines: {} }, null], null], P = bucket();
+  eq([await linesBooks(P, got, T0), P.puts, await linesBooks(P, [], T0), await linesBooks(null, got, T0)], [{ bb: 2 }, 1, {}, {}], "Bangbet: one piece; nothing for anybody else");
+  const one = JSON.parse(P.m.get(raw(P, "bb")[0])); eq([one.src, one.at, one.n], ["bb", T0, 2], "piece mark/time/count");
+  eq([L.unpack(one).src, L.unpack(one).g.length, L.unpack({ src: "sb", raw: {}, at: 1 }).g.length, L.unpack({ src: "sp", raw: {}, at: 1 }).g.length], ["bb", 2, 0, 0], "old pieces of bookmakers no longer read fold to nothing"); }
 
-/* 2. the answers taken apart */
-const A = bb(T0).g[0], Q = sb().g[0];
-eq(Object.keys(A.m).sort(), WANT.book, "Bangbet's markets"); eq(Object.keys(Q.m).sort(), WANT.sporty, "SportyBet's markets"); for (const [k, rows] of Object.entries(WANT.rows)) eq(A.m[k], rows, "the rows of " + k); for (const [k, rows] of Object.entries(WANT.sportyRows)) eq(Q.m[k], rows, "SportyBet's rows of " + k);
-ok(Object.keys(MARKETS).every((id) => S.SPORTY.includes(id)), "every market that is read is recorded"); eq([A.i, A.t, A.l, A.c, A.hi, A.ai, A.li], [SR_ID, START, "A League", "Somewhere", 77, 78, 99], "the game with its number, league, land and teams");
-ok(bb(START).g.length === 0 && L.packSporty(sporty(START), 1, START).g.length === 0, "a game that has begun gives no line"); ok(L.packSporty(sporty(START), 1, T0).g.length === 1, "a simulated game is left out"); ok(L.packBook([kept("bangbet", T0, 0, { league: "World - Simulated Reality League" }), null, [null, null], [{}]], "bb", T0).g.length === 0 && L.packBook(null, "bb", T0).g.length === 0, "at Bangbet too, and what is no answer");
-eq(L.packBook([kept("bangbet", T0, 0, { p: { [TOT + "|5.5"]: [1.9, 1], [TOT + "|6.5"]: [1.9] }, shut: {} })], "bb", T0).g.length, 0, "a line without both prices is no line");
-{ const x = sporty(START), page = (f) => { const y = JSON.parse(j(x)), z = y.data.tournaments[0].events[0]; f(z); return L.packSporty(y, 1, T0).g; }, flag = (g) => g[0].m[TOT].map((r) => r[2]), at = NAMED.markets.findIndex((m) => m.id === TOT);
-  eq([page((z) => { z.status = 1; }).length, page(() => {}).length], [0, 1], "a match that is on is not written down"); eq([page((z) => { z.markets[at].status = 1; }), page((z) => { z.markets[at].outcomes[0].isActive = 0; }), page((z) => { z.markets[at].outcomes[1].isActive = 0; }), page((z) => { z.markets[at].suspended = true; }), page(() => {})].map(flag), [[3, 0], [3, 0], [3, 0], [3, 0], [1, 0]], "a closed market, a closed side, a market put aside: written as closed"); }
+const A = bb(T0).g[0];
+eq(Object.keys(A.m).sort(), ["223", "225", "227", "228", "236.1", "236.2"], "Bangbet markets, winner 219 never recorded");
+eq(A.m["225"], [[41.5, null, 0], [44.5, null, 1]], "rows are line values with main flag, no chance/price");
+eq(A.m["236.2"], [[10.5, null, 2]], "closed line row");
+ok(!/odds|price|1\.9/.test(j(A)), "no odds anywhere in a packed piece");
+ok(Object.keys(MARKETS).filter((id) => id !== "219").every((id) => S.SPORTY.includes(id)), "every recorded market is kept, winner excluded");
+eq([A.i, A.t, A.l, A.c, A.hi, A.ai, A.li], [SR_ID, START, "NFL", "USA", 77, 78, 99], "game identity");
+ok(bb(START).g.length === 0, "a game that has begun gives no line");
+ok(L.packBook([kept(T0, 0, { league: "World - Simulated Reality League" }), null, [null, null], [{}]], "bb", T0).g.length === 0 && L.packBook(null, "bb", T0).g.length === 0, "simulated and non-answers left out");
+{ const old = L.packBook([[Object.assign(kept(T0)[0], { v: 1, lines: undefined, p: { "225|44.5": [1.9, 1.9] } }), kept(T0)[1]]], "bb", T0);
+  eq(old.g[0].m["225"], [[44.5, null, 0]], "an old copy's odds are dropped, line value kept"); }
 
-/* 3. one look, one move */
-eq(L.fairLine([[5.5, 4000, 0], [4.5, 6000, 0]]), 5, "the line where the bookmaker sees 50%"); eq(L.look(7, [[5.5, 4000, 1 | 2], [4.5, 6000, 0]]), [7, 4.5, 6000, null, 0], "an open line goes before a closed main line"); eq(L.look(7, [[5.5, null, 1 | 4]]), [7, 5.5, null, null, 2], "a line without a price is kept as such");
-eq(L.look(7, [[5.5, 4000, 1 | 2], [4.5, 6000, 2]]), [7, 5.5, 4000, 5, 1], "every line closed: told as closed, its main line kept"); eq(L.look(7, [[5.5, 4000, 1 | 2], [4.5, null, 4]]), [7, 4.5, null, null, 2], "closed beside one without a price: the one without a price"); eq(L.look(7, [[6.5, 3000, 2], [4.5, 5200, 2], [3.5, 7000, 2]]), [7, 4.5, 5200, 4.68, 1], "no main line marked: the one nearest to even");
+eq(L.look(7, [[44.5, null, 1 | 2], [41.5, null, 0]]), [7, 41.5, null, null, 0], "an open line goes before a closed main line");
+eq(L.look(7, [[44.5, null, 1 | 2], [41.5, null, 2]]), [7, 44.5, null, null, 1], "every line closed: told as closed, main kept");
+eq(L.look(7, [[47.5, null, 2], [44.5, null, 2], [41.5, null, 2]]), [7, 44.5, null, null, 1], "no main marked: the middle line");
+ok(L.fairLine === undefined, "no fair/chance line any more");
 
-/* 4. folding: first line, moves, last line, score, and all bookmakers under one number */
-const full = () => { const st = L.newStore(); let used = 0; L.foldPiece(st, score("open")); for (let i = 0; i <= 20; i++) used += L.foldPiece(st, bb(T0 + i * 15 * MIN, i < 10 ? 0 : 1)); used += L.foldPiece(st, sb()); used += L.foldPiece(st, sp(T0 + 5 * MIN)); return [st, used]; };
-{ const [st, used] = full(), day = st.days.get(DAY), g = day[key], b = g.bb, T1 = TOT, x = b.m[T1], was = A.m[T1], then = bb(T0, 1).g[0].m[T1], t2 = T0 + 150 * MIN, end = START - 15 * MIN;
-  eq([used, Object.keys(day)], [22, [key]], "20 looks before the start, one of SportyBet and one of Superbet, all at one game"); eq([b.n, b.first, b.last, b.seen, b.s], [20, T0, end, end, [T0 / 6e4, ...Array(19).fill(15)]], "every look is timed");
-  eq([x.o, x.c, x.mv, x.p], [[T0, was], [end, then], [L.look(T0, was), L.look(t2, then)], 1], "first list, last list and the one move"); ok(j(was) !== j(then) && x.mv[0][5] > 100 && x.mv[0][6] > 100, "and they are two different lines, with both prices");
-  const y = g.sb.m[TOT], rows = Q.m[TOT]; eq([g.sb.n, g.sb.first, g.sb.last, y.o, y.c, y.mv], [1, T0, T0, [T0, rows], [T0, rows], [L.look(T0, rows)]], "SportyBet's look"); eq([g.sp.n, g.sp.m[T1].o], [1, [T0 + 5 * MIN, was]], "and Superbet's"); eq([g.h, g.a, g.hi, g.ai, g.li], [NAMED.homeTeamName, NAMED.awayTeamName, ...[NAMED.homeTeamId, NAMED.awayTeamId, NAMED.sport.category.tournament.id].map((v) => Number(/\d+$/.exec(v)[0]))], "the names and numbers are SportyBet's"); ok(g.t === START && !g.r && g.st, "the game is still open");
-  const c = b.m[CLOSED_AT.split("|")[0].replace(":", ".")]; ok(c && c.mv[0][4] === 1 && !c.p && !c.o, "a market that was only ever closed has no first line: " + j(c));
-  const before = j([...st.days]); eq([L.foldPiece(st, bb(end, 1)), L.foldPiece(st, bb(T0 + 15 * MIN)), L.foldPiece(st, sb()), L.foldPiece(st, sp(T0 + 5 * MIN)), j([...st.days]) === before], [0, 0, 0, 0, true], "a piece read a second time changes nothing");
-  const file = JSON.parse(j({ games: day })), s2 = L.newStore(); L.loadDay(s2, DAY, file); L.foldPiece(s2, bb(START - 10 * MIN, 1)); const g2 = s2.days.get(DAY)[key]; eq([g2.bb.n, g2.bb.m[T1].c, g2.bb.m[T1].mv.length, j(g2.sb) === j(g.sb)], [21, [START - 10 * MIN, then], 2, true], "after the file was read again a later piece goes to the same game");
-  L.foldPiece(s2, score("end", START + 4 * HOUR)); eq([g2.r.r, g2.r.ft, g2.r.p], WANT.result, "the final score"); eq((({ games, of, both, score: s, bb: b2, sb: s3, sp: p2 }) => [games, of, both, s, b2.first, b2.last, b2.lastMin, s3.last, s3.lastMin, p2.games])(L.coverage(s2.days.get(DAY), START + 6 * HOUR)), [1, 1, 1, 100, 100, 100, 10, 0, 300, 1], "how much of the day each covers");
-  const s3 = L.newStore(); L.loadDay(s3, DAY, JSON.parse(j({ games: day }))); L.foldPiece(s3, score("void", START + 4 * HOUR)); ok(s3.days.get(DAY)[key].void > 0 && !s3.days.get(DAY)[key].r, "a cancelled game is closed without a score");
-  /* what was recorded of the bookmaker that is no longer read stays as it is */
-  const old = { games: { [key]: { t: START, h: "A", a: "B", cb: { n: 3, seen: T0 + 9 * HOUR, m: { [T1]: { o: [1, was] } } } } } }, s4 = L.newStore(); L.loadDay(s4, DAY, JSON.parse(j(old))); L.foldPiece(s4, bb(T0)); eq([s4.days.get(DAY)[key].cb, s4.days.get(DAY)[key].bb.n], [old.games[key].cb, 1], "a record of before 30 December 2026 stays beside the new ones"); }
+{ const st = L.newStore(); let used = 0; L.foldPiece(st, score("open"));
+  for (let i = 0; i <= 20; i++) used += L.foldPiece(st, bb(T0 + i * 15 * MIN, i < 10 ? 0 : 1));
+  const day = st.days.get(DAY), g = day[key], b = g.bb, x = b.m[TOT], was = A.m[TOT], then = bb(T0, 1).g[0].m[TOT], end = START - 15 * MIN;
+  eq([used, Object.keys(day)], [20, [key]], "20 looks before the start at one game");
+  eq([b.n, b.first, b.last, b.seen], [20, T0, end, end], "every look timed");
+  eq([x.o, x.c, x.mv], [[T0, was], [end, then], [L.look(T0, was), L.look(T0 + 150 * MIN, then)]], "first list, last list, one move, no prices");
+  ok(g.t === START && !g.r && g.st, "game still open");
+  const before = j([...st.days]); eq([L.foldPiece(st, bb(end, 1)), j([...st.days]) === before], [0, true], "a piece read twice changes nothing");
+  const s2 = L.newStore(); L.loadDay(s2, DAY, JSON.parse(j({ games: day }))); L.foldPiece(s2, score("end", START + 4 * HOUR));
+  eq([s2.days.get(DAY)[key].r.r, s2.days.get(DAY)[key].r.ft], [[19, 13], [13, 13]], "final score");
+  const cov = L.coverage(s2.days.get(DAY), START + 6 * HOUR);
+  eq([cov.games, cov.of, cov.score, cov.bb.first, cov.bb.last], [1, 1, 100, 100, 100], "coverage counts Bangbet only");
+  ok(cov.sb === undefined && cov.sp === undefined, "no other bookmaker in coverage"); }
 
-/* 5. a bookmaker that writes the teams the other way round: the game's own order counts, whoever comes first */
-{ const round = { home: NAMED.awayTeamName, away: NAMED.homeTeamName }, st = L.newStore(); L.foldPiece(st, score("open")); L.foldPiece(st, sp(T0, 0, round)); L.foldPiece(st, sb()); const g = st.days.get(DAY)[key]; for (const [k, rows] of Object.entries(WANT.turned)) eq(g.sp.m[k].c[1], rows, "turned rows of " + k); eq([g.h, g.a], [NAMED.homeTeamName, NAMED.awayTeamName], "the game keeps its own order"); L.foldPiece(st, sp(T0 + 15 * MIN, 0, round)); eq(g.sp.m[Object.keys(WANT.turned)[0]].mv.length, 1, "and the next piece is turned as well"); }
+{ const st = L.newStore(); L.foldPiece(st, score("open"));
+  L.foldPiece(st, bb(T0, 0, { home: "Baltimore Ravens", away: "Pittsburgh Steelers" }));
+  const g = st.days.get(DAY)[key];
+  eq(g.bb.m["223"].c[1], [[2.5, null, 1]], "teams the other way round: handicap turned to the game's order");
+  eq([g.h, g.a], ["Pittsburgh", "Baltimore"], "game keeps its own order"); }
 
-/* 6. the job and the clock */
-{ eq(scoreDays(Date.UTC(2026, 11, 22, 13), false), ["2026-12-21", "2026-12-22"], "every hour two lists"); eq(scoreDays(Date.UTC(2026, 11, 22, 12), false), ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26"], "every six hours seven, from two back to four ahead"); eq(scoreDays(Date.UTC(2026, 11, 22, 13), true).length, 7, "the first time too"); eq([...Array(24).keys()].filter((h) => scoreDays(Date.UTC(2026, 11, 22, h), false).length === 7), [0, 6, 12, 18], "every six hours");
-  const seen = L.pieceCount(), good = { at: T0 - MIN, bangbet: { okAt: T0 - MIN } }; eq(trouble(good, seen, T0), "no score list was read", "no list of scores at all is an error"); seen.sr.pieces = 2; eq(trouble(good, seen, T0), null, "a time without games is none"); ok(/stands still/.test(trouble(null, seen, T0)) && /stands still/.test(trouble({ at: T0 - 4 * HOUR, bangbet: { okAt: T0 } }, seen, T0)), "a reader that stands still is an error");
-  const shut = { at: T0 - MIN, bangbet: { okAt: T0 - 4 * HOUR, err: "list http_403" } }; ok(/no bookmaker has let a read through for 240 min .*http_403/.test(trouble(shut, seen, T0)), "nobody answers: an error, with the reason: " + trouble(shut, seen, T0)); seen.sb.pieces = 1; eq(trouble(shut, seen, T0), null, "Bangbet refuses but SportyBet answers: no error");
-  const run = (min, status, conclusion) => ({ created_at: new Date(T0 - min * MIN).toISOString(), status: status || "completed", conclusion: conclusion || "success" }), J = JOBS["shadow-run.yml"]; ok(!late(J, [run(60)], T0) && late(J, [run(100)], T0) && !late(J, [run(200, "in_progress")], T0) && late(J, [run(10, "completed", "cancelled"), run(100)], T0), "a job that is late is started once"); eq(["shadow-run.yml", "clock.yml"].map((k) => [late(JOBS[k], [run(83)], T0), late(JOBS[k], [run(84)], T0)]), [[false, true], [false, true]], "the hourly jobs are late after 84 minutes, not at 83"); }
+{ eq(scoreDays(Date.UTC(2026, 11, 22, 13), false), ["2026-12-21", "2026-12-22"], "every hour two lists");
+  eq(scoreDays(Date.UTC(2026, 11, 22, 12), false).length, 7, "every six hours seven");
+  const seen = L.pieceCount(), good = { at: T0 - MIN, bangbet: { okAt: T0 - MIN } };
+  eq(trouble(good, seen, T0), "no score list was read", "no scores is an error"); seen.sr.pieces = 2;
+  eq(trouble(good, seen, T0), null, "a time without games is none");
+  ok(/stands still/.test(trouble(null, seen, T0)), "a reader that stands still is an error");
+  const shut = { at: T0 - MIN, bangbet: { okAt: T0 - 4 * HOUR, err: "list http_403" } };
+  ok(/Bangbet has let no read through for 240 min/.test(trouble(shut, seen, T0)), "Bangbet refusing is an error: " + trouble(shut, seen, T0));
+  seen.bb.pieces = 1; eq(trouble(shut, seen, T0), null, "pieces arriving is no error");
+  const run = (min, status, conclusion) => ({ created_at: new Date(T0 - min * MIN).toISOString(), status: status || "completed", conclusion: conclusion || "success" }), J = JOBS["shadow-run.yml"];
+  ok(!late(J, [run(60)], T0) && late(J, [run(100)], T0), "a late job is started once"); }
 
-/* 7. a slash in the name of a tournament is no doubles; games that are only covered in part */
-{ const n = (cup) => bb(T0, 0, { league: "World - " + cup }).g.length; eq([n("Davis Cup, Europe/Africa Group III"), n("Billie Jean King Cup, Asia/Oceania Group I"), n("Davis Cup, World Group I"), n("Test")], [1, 1, 1, 1], "a tournament with a slash in its name keeps its games");
-  const g = (first, last, more) => Object.assign({ t: START, bb: { first: START - first * HOUR, last: START - last * HOUR } }, more), day = { a: g(5, 0.25, { r: { r: [1, 0] } }), b: g(0.5, 0.5), c: g(5, 5), d: { t: START, r: { r: [1, 0] } }, e: { t: START, sb: { first: START - 2 * HOUR, last: START - 0.75 * HOUR }, void: 70 }, f: { t: START, sb: { first: START - 2 * HOUR + 1, last: START - 0.75 * HOUR - 1 } }, g: Object.assign(g(9, 0.1), { t: START + 9 * HOUR }) }, c = L.coverage(day, START + 5 * HOUR);
-  eq(c, { games: 5, of: 6, both: 0, sb: { games: 2, first: 50, last: 50, lastMin: 45 }, bb: { games: 3, first: 66.7, last: 66.7, lastMin: 30 }, sp: { games: 0, first: null, last: null, lastMin: null }, score: 50 }, "the shares of a day that is covered in part"); }
+{ const g = (first, last, more) => Object.assign({ t: START, bb: { first: START - first * HOUR, last: START - last * HOUR } }, more),
+    day = { a: g(5, 0.25, { r: { r: [1, 0] } }), b: g(0.5, 0.5), c: g(5, 5), d: { t: START, r: { r: [1, 0] } } },
+    c = L.coverage(day, START + 5 * HOUR);
+  eq(c, { games: 3, of: 4, bb: { games: 3, first: 66.7, last: 66.7, lastMin: 30 }, score: 50 }, "shares of a partly covered day"); }
 console.log("line recorder (sport " + S.SPORTRADAR + "): " + pass + " passed, " + fail + " failed"); if (fail) process.exit(1);

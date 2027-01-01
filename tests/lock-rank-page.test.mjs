@@ -15,10 +15,10 @@ const R = await page.evaluate(() => {
   g_afNumbers.nfl = { n: 200, first: now - 100 * day, last: now - 2 * day, avgTotal: 44, sdTotal: 13.5, avgH1: 21.5, sdH1: 9.5, avgTeam: 22, sdTeam: 9.5, avgTeamH1: 10.75, sdTeamH1: 6.5, sdMargin: 13.5, sdMarginH1: 9, homeEdge: 2, homeEdgeH1: 1, league: "USA - NFL", key: "nfl" };
   const games = (pf, pa) => Array.from({ length: 10 }, (_, i) => ({ id: "g" + i, t: now - (i + 1) * 7 * day, home: i % 2 === 0, ns: false, pf: pf + (i % 3) - 1, pa: pa + (i % 2), pf1: Math.round(pf / 2), pa1: Math.round(pa / 2), oppPF: 22, oppPA: 22, oppPF1: 11, oppPA1: 11 }));
   const gH = games(27, 19), gA = games(18, 24);
-  const tot = (id, ln, o, u) => ({ id, book: "sportybet", sporty: true, specifier: "total=" + ln, status: 0, outcomes: [{ id: "12", desc: "Over " + ln, paid: o, isActive: 1 }, { id: "13", desc: "Under " + ln, paid: u, isActive: 1 }] });
-  const hcp = (x, h, a) => ({ id: 223, book: "sportybet", sporty: true, specifier: "hcp=" + x, status: 0, outcomes: [{ id: "1714", desc: "Home (" + x + ")", paid: h, isActive: 1 }, { id: "1715", desc: "Away (" + (-x) + ")", paid: a, isActive: 1 }] });
+  const tot = (id, ln, o, u) => ({ id, book: "bangbet", sportyMarket: true, specifier: "total=" + ln, status: 0, outcomes: [{ id: "12", desc: "Over " + ln, isActive: 1 }, { id: "13", desc: "Under " + ln, isActive: 1 }] });
+  const hcp = (x, h, a) => ({ id: 223, book: "bangbet", sportyMarket: true, specifier: "hcp=" + x, status: 0, outcomes: [{ id: "1714", desc: "Home (" + x + ")", isActive: 1 }, { id: "1715", desc: "Away (" + (-x) + ")", isActive: 1 }] });
   const markets = [tot(225, 44.5, 1.9, 1.9), tot(225, 47.5, 2.2, 1.65), tot(68, 21.5, 1.88, 1.92), tot(227, 23.5, 1.9, 1.9), tot(228, 20.5, 1.9, 1.9), hcp(-3.5, 1.9, 1.9), hcp(-6.5, 2.3, 1.6)];
-  const ev = { homeTeamName: "Home FC", awayTeamName: "Away FC" };
+  const ev = { homeTeamName: "Home FC", awayTeamName: "Away FC", sportyMarkets: [225, 68, 227, 228, 223], catalogueAt: now };
   const L5 = afLinesFromMarkets(markets, "sr:match:900", ev);
   const odds = Object.assign({ verified: true, fetchedAt: now }, L5);
   const h2h = [0, 1, 2].map((i) => ({ eventId: "m" + i, t: now - (i + 1) * 200 * day, home: 30, away: 14, h1Home: 17, h1Away: 7, ft: 44 + i * 4, h1: 24, tth: 30, tta: 14, hcp: 16 }));

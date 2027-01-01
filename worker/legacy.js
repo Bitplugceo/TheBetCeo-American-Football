@@ -3,7 +3,6 @@
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
 import { sbJson, gateStatus, gateMode, GAP_MS } from "./gate.js";
 import { getJson, putJson, hasStore, PREFIX } from "./store.js";
-import { cleanSelections, bookSelections, bookingLookup } from "./book.js";
 import { bookEvents, bookEvent } from "./book-list.js";
 import { booksHealth, booksMeta } from "./books.js";
 import { AF_LEAGUES, LEAGUE_BY_KEY, loadFinals, loadSched, matchGame, lastGames, leagueNumbers, headToHead, espnState, validFinal } from "./espn.js";
@@ -29,8 +28,10 @@ export function leagueOf(t, ev) {
   return c ? leagueOfName(c.name, c.tournament && c.tournament.name) : null;
 }
 
-/* Design: lines only. SportyBet's side prices are read once, here, to mark the most balanced line of each market as the
-   main one (favourite 1), and go on only as `paid`, for the engine: no page shows them */
+/* Design (owner, 1 Jan 2027): SportyBet's stored copy is only the market
+   catalogue. Its odds are read once, here, transiently to mark the most
+   balanced line of each market as the main one (favourite 1), then dropped:
+   no odds or price is stored, sent or used in any decision. */
 export function linesOnly(markets) {
   const best = {}, own = {}, P = (o) => Number(o && o.odds);
   /* SportyBet marks its main line itself: that mark stays. Only a market without one gets it from the two prices. */
@@ -41,7 +42,7 @@ export function linesOnly(markets) {
   });
   return markets.map((m, i) => {
     const k = String(m && m.id), o = Object.assign({}, m); if (best[k] && !own[k]) o.favourite = best[k].i === i ? 1 : 0;
-    if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.odds; delete y.probability; if (P(x) > 1 && Number(x.isActive) === 1) y.paid = P(x); return y; });
+    if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.odds; delete y.probability; delete y.paid; return y; });
     return o;
   });
 }
@@ -114,7 +115,7 @@ export function tagEspn(events, games) {
 const listText = (L, events, at, tid) => JSON.stringify({ id: tid || "", key: L.key, name: L.name.split(" - ").slice(1).join(" - "), categoryName: L.name.split(" - ")[0], at, events });
 export async function writeLists(env, snap) {
   const now = Date.now(), by = snapshotByLeague(snap, now), res = {};
-  /* the games and lines of the three bookmakers, joined (book-list.js) */
+  /* Bangbet lines with the SportyBet market catalogue (book-list.js) */
   const joined = await bookEvents(env.TT_BUCKET, Object.values(by).flat(), leagueOfName, now);
   for (const L of AF_LEAGUES) {
     const games = (await loadSched(env, L.key)).concat(await loadFinals(env, L.key));
@@ -162,7 +163,7 @@ export async function legacyCron(env, when, espnStep, onPage) {
   if (!hasStore(env)) return { skipped: "no_r2_binding" };
   const now = when || Date.now(), out = {};
   if (espnStep) { try { out.espn = await espnStep(env, now); } catch (e) { out.espn = { error: String(e && e.message || e) }; } }
-  /* the lists are written in every run: Bangbet's and Superbet's lines are newer than SportyBet's page */
+  /* the lists are written in every run: Bangbet's lines are newer than SportyBet's catalogue page */
   try { const s0 = (await getJson(env, K.snap, null)).value; out.lists = await writeLists(env, s0 && s0.v === 2 ? s0 : null); } catch (e) { out.lists = { error: String(e && e.message || e) }; }
   const g = await gateStatus(env);
   if (now < (g.pausedUntil || 0)) return Object.assign(out, { skipped: "gate_paused", until: g.pausedUntil });
@@ -206,7 +207,7 @@ async function eventRoute(url, env) {
     try {
       const now = Date.now(), snap = (await getJson(env, K.snap, null)).value, own = (snapshotByLeague(snap, now)[ev.lk] || []).find((e) => String(e.eventId) === String(ev.eventId));
       const got = await bookEvent(env.TT_BUCKET, ev, own || null, now, url.searchParams.get("fresh") === "1");
-      if (got.markets.length || !(ev.markets || []).length) return jres({ ok: true, data: got, checkedAt: got.checkedAt || now, source: "three-books" });
+      if (got.markets.length || !(ev.markets || []).length) return jres({ ok: true, data: got, checkedAt: got.checkedAt || now, source: "bangbet-lines" });
     } catch (e) { console.log("lines of one game", String(e && e.message || e)); }
     return jres({ ok: true, data: ev, checkedAt: ev.checkedAt || o.at, source: "stored-list" });
   }
@@ -256,15 +257,6 @@ async function healthRoute(env, build) {
 export async function legacyRoute(request, env, ctx, build) {
   const url = new URL(request.url), p = url.pathname;
   if (p === "/af/health") return healthRoute(env, build);
-  if (p === "/sporty/book" || p === "/sporty/booking") {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: Object.assign({ "Access-Control-Max-Age": "86400" }, CORS) });
-    if (p === "/sporty/booking") { if (request.method !== "GET") return jres({ ok: false, error: "method_not_allowed" }, 405); const r = await bookingLookup(env, url.searchParams.get("code")); const st = r.status; delete r.status; return jres(r, st); }
-    if (request.method !== "POST") return jres({ ok: false, error: "method_not_allowed" }, 405);
-    let body = null; try { body = await request.json(); } catch (_e) {}
-    if (!body || typeof body !== "object" || Array.isArray(body)) return jres({ ok: false, error: "body_must_be_object" }, 400);
-    const c = cleanSelections(body.selections); if (c.error) return jres({ ok: false, error: c.error }, 400);
-    const r = await bookSelections(env, c.selections); const st = r.status; delete r.status; return jres(r, st);
-  }
   if (!["/sporty/af/list", "/sporty/af/event", "/af/history", "/af/h2h", "/af/finals"].includes(p)) return null;
   if (!hasStore(env)) return jres({ ok: false, error: "no_r2_binding" }, 503);
   if (p === "/sporty/af/list") return listRoute(url, env);

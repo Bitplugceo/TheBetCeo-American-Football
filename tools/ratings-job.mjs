@@ -18,12 +18,13 @@ export const ID = F.ID + "/" + RATING_ID, SINCE = Date.UTC(2026, 11, 20) / 1000,
 const day = (s) => new Date(s * 1000).toISOString().slice(0, 10), r3 = (x) => Math.round(x * 1e3) / 1e3;
 export const ready = (start) => Math.floor((start - RUN) / DAY) * DAY + RUN;
 /* Design: The past seasons decide which market plays. Every day all past games are played again at the bookmakers' first and last lines
-   (tools/backtest-job.mjs). A market is open when its picks won at least what the usual price of 1.91 needs, over all seasons and also in the newer ones,
-   and when there were enough of them to say so. The others are predicted and shown, but not played, until they pass. */
-export const OPEN = { picks: 100, won: 0.524 };
+   (tools/backtest-job.mjs). A market is open when the app's percentage-edge rule won more often than not (over 50%, pushes left out),
+   over all seasons and also in the newer ones, with at least 100 decided picks. No odds or price is in this proof (owner, 1 Jan 2027).
+   The others are predicted and shown, but not played, until they pass. */
+export const OPEN = { picks: 100, won: 0.5 };
 export function openOf(league) {
-  const at = PICKS.length + HONEST.findIndex(([lo, w]) => lo === F.PLAY.from && w.cap === F.PLAY.cap && !w.form && !w.met), out = {};
-  BOOKED.concat(SIDES).forEach((mk, k) => { const c = league.book[at][k], add = (blocks) => { let n = 0, won = 0; for (const line of c) for (const b of blocks) { n += line[b][0] - line[b][2]; won += line[b][1]; } return [n, n ? won / n : 0]; }, all = add([0, 1]), since = add([1]); out[mk] = [all[0] >= OPEN.picks && all[1] >= OPEN.won && since[1] >= OPEN.won ? 1 : 0, all[0], r3(all[1]), since[0], r3(since[1])]; });
+  const at = PICKS.length + HONEST.findIndex(([lo, w]) => lo === "edge" && w.cap === F.PLAY.cap && !w.form && !w.met), out = {};
+  BOOKED.concat(SIDES).forEach((mk, k) => { const c = league.book[at][k], add = (blocks) => { let n = 0, won = 0; for (const line of c) for (const b of blocks) { n += line[b][0] - line[b][2]; won += line[b][1]; } return [n, n ? won / n : 0]; }, all = add([0, 1]), since = add([1]); out[mk] = [all[0] >= OPEN.picks && all[1] > OPEN.won && since[0] > 0 && since[1] > OPEN.won ? 1 : 0, all[0], r3(all[1]), since[0], r3(since[1])]; });
   return out;
 }
 /* the last five finished games of a team before a time, and the last meetings of two teams, the newest first, over the end of a season */

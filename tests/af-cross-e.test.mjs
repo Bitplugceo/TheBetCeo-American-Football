@@ -2,6 +2,7 @@ import "./no-pin-open.mjs";
 /* Cross-engine fixes (basketball audit issues 201-243) that stand in American football too, plus the ones already guarded here. Made-up data only, no network. */
 /* Phase 5 locked notes guarded by this file: , , , , , , , , , , , — the checks below named by audit issue are their behaviour tests. */
 import fs from "fs"; import os from "os"; import path from "path"; import { execFileSync } from "child_process"; import { createRequire } from "module";
+const retired = (f) => { try { return /^\/\* Retired/.test(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8")); } catch (_e) { return true; } }; /* a retired stub holds no code: the push tool cannot delete a file */
 const need = createRequire(import.meta.url); let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " " + JSON.stringify(x).slice(0, 400))); } };
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -88,17 +89,12 @@ ok("score callback", /score: \(p\) => \(afScoreOk\(p\.score\) \? p\.score : ""\)
   const req = () => new Request("https://x/af/picks", { method: "POST", body: "null" });
   ok("null body 400", (await picksMod.picksPost(req(), {})).status === 400 && (await learn.learnPost(req(), {})).status === 400);
 }
-/* book route fields and failure reason */
+/* LOCKED #50: no SportyBet booking route at all */
 {
-  const book = await import("../worker/book.js");
-  ok("object productId refused", !!book.cleanSelections([{ eventId: "sr:match:1", marketId: "225", outcomeId: "12", specifier: "total=41.5", productId: { x: 1 } }]).error);
-  ok("huge productId refused", !!book.cleanSelections([{ eventId: "sr:match:1", marketId: "225", outcomeId: "12", productId: "x".repeat(500) }]).error);
-  ok("normal selection still passes", !!book.cleanSelections([{ eventId: 123, marketId: 225, outcomeId: 12, specifier: "total=41.5", productId: 7 }]).selections);
-  ok("object/whitespace fields refused", !!book.cleanSelections([{ eventId: { x: 1 }, marketId: ["a"], outcomeId: " ", specifier: "x".repeat(1000) }]).error);
   const W = (await import("../worker/af-worker.js")).default;
-  const big = await W.fetch(new Request("https://x/sporty/book", { method: "POST", headers: { "Content-Type": "application/json", "Content-Length": "70000" }, body: "{}" }), {}, { waitUntil() {} });
-  ok("oversized book body 413", big.status === 413, big.status);
-  ok("failure reason is not ok (source)", /missing_share_code/.test(fs.readFileSync(new URL("../worker/book.js", import.meta.url), "utf8")));
+  const r = await W.fetch(new Request("https://x/sporty/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }), {}, { waitUntil() {} });
+  ok("SportyBet booking route is gone (404)", r.status === 404, r.status);
+  ok("worker/book.js deleted", retired("worker/book.js"));
 }
 console.log((fail ? "FAIL" : "PASS") + " af-cross-e: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

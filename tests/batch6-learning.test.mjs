@@ -7,11 +7,9 @@ function load(file, name, extra={}) { const ctx={window:{}, console, ...extra}; 
 
 const L=load("parts/08-engine/10-af-learning.js","AFBatch6");
 const cal=L.fitCalibration([]); ok("calibration identity no evidence", Math.abs(L.calibrate(0.56,cal)-0.56)<1e-9);
-const rows=Array.from({length:400},(_,i)=>({p:0.56,y:i%2,market:"ft",league:"nfl",ev:0.02,ret:i%2?0.91:-1}));
+const rows=Array.from({length:400},(_,i)=>({p:0.56,y:i%2,market:"ft",league:"nfl"}));
 const cal2=L.fitCalibration(rows); ok("calibration bounded move", Math.abs(L.calibrate(0.56,cal2)-0.56)<=0.08);
-ok("market prior bounded no resurrect", L.withPrior(0.56,0.5).p<=0.64 && L.withPrior(null,0.5).p===null);
-ok("ev margin zero start", L.evMargin([])===0);
-ok("ev margin proven losing band", L.evMargin(Array.from({length:400},()=>({ev:0.01,ret:-1})))>0);
+ok("no market prior / EV margin (LOCKED #50)", L.withPrior===undefined && L.evMargin===undefined);
 ok("league monitor pause not kill", L.leagueMonitor(Array.from({length:100},()=>({y:0,p:0.56}))).state==="paused");
 ok("parlay joint correlated", L.joint([0.6,0.6],[{league:"nfl",market:"ft"},{league:"nfl",market:"ft"}])>0.36);
 ok("learner honesty kill stops all", L.honesty({kill:true}).live===0);

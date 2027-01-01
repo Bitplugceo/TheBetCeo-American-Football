@@ -15,7 +15,7 @@ ok("line-watch rejects boolean/array/blank", s.LineWatch.judge({ side: "over", f
 ok("line-watch keeps numbers and numeric strings", s.LineWatch.judge({ side: "over", first: "44.5", now: 44.5, step: 1 }).first === 44.5);
 s = load("shared/edge-lab.js");
 s.EdgeLab.pure.use({ engine: "american-football", picks: () => [], market: (p) => p.marketKey, score: () => "", dq: () => null });
-ok("edge-lab clv rejects boolean line", s.EdgeLab.pure.clv({ line: true, openLine: 44.5, side: "over" }) === null && s.EdgeLab.pure.clv({ line: 44.5, openLine: 45.5, side: "over" }) === -1);
+ok("edge-lab line-move rejects boolean line, no CLV (LOCKED #50)", s.EdgeLab.pure.clv === undefined && s.EdgeLab.pure.moveOf({ line: true, openLine: 44.5, side: "over" }) === null && s.EdgeLab.pure.moveOf({ line: 44.5, openLine: 45.5, side: "over" }) === -1);
 const now = Date.now();
 ok("learner rejects boolean line, missing home id, uppercase market", cleanLearnRow({ id: "sr:match:1", mk: "ft", t: now + 36e5, line: true, edge: 1, need: 1, thr: 1, base: 1, lk: "nfl", espnId: "1", hid: "2", at: now }, now) === null && cleanLearnRow({ id: "sr:match:1", mk: "ft", t: now + 36e5, line: 44.5, edge: 1, need: 1, thr: 1, base: 1, lk: "nfl", espnId: "1", hid: "", at: now }, now) === null && cleanLearnRow({ id: "sr:match:1", mk: "FT", t: now + 36e5, line: 44.5, edge: 1, need: 1, thr: 1, base: 1, lk: "nfl", espnId: "1", hid: "2", at: now }, now) === null);
 
@@ -42,7 +42,7 @@ ctx.f(g);
 ok("apWaitAgain clears shadow identity", g.status === "pending" && g.src === "" && g.pub === undefined && g.svAt === undefined && g.sig === undefined && g.nPlays === undefined && g.best === null);
 
 /* a booking with every leg dropped is an error, not a code */
-ok("bookSafe refuses zero legs", /if \(!r\.legs\.length\) throw new Error\("SportyBet left out every game/.test(html));
+ok("no SportyBet bookSafe; Bangbet code only (LOCKED #50)", !/bookSafe|sporty\/book/.test(html) && /Bangbet code/.test(html));
 
 /* saved prediction found under any id form */
 ok("saved rows try sr and bare id forms", /ids\.push\("sr:match:" \+ s\)/.test(html) && /ids\.map\(\(id\) => m\[id \+ "\|" \+ mk\]\)/.test(html));

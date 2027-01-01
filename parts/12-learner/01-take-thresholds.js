@@ -15,7 +15,7 @@ function readTeam(s) {
 function computeModel(lk, R, lines, start) {
   if (!R) return null; const only = {}; AF_ACTIVE_MARKETS.forEach((mk) => { const q = lines && lines[mk]; if (q && isFiniteVal(q.line)) only[mk] = Number(q.line); });
   const m = AFFormula.honest(lk, { t: R.t, d: R.d }, only, Math.max(0, (Number(start) || Date.now()) - Date.now()) / 36e5, R.trust); if (!m) return null;
-  return { honest: m, lk, open: R.open, from: AFFormula.PLAY.from, ours: { t: R.t, d: R.d, n: R.n }, book: { t: m.book.t, d: m.book.d }, t: m.t, d: m.d };
+  return { honest: m, lk, open: R.open, ours: { t: R.t, d: R.d, n: R.n }, book: { t: m.book.t, d: m.book.d }, t: m.t, d: m.d };
 }
 /* why a market is not played yet, from the daily replay of the past seasons */
 function afShutWhy(open, lk, mk) {

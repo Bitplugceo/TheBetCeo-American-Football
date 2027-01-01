@@ -29,11 +29,11 @@ function afShowLines(f, result) {
   const lines = afLinesFromMarkets(Array.isArray(ev.markets) ? ev.markets : [], bookEventId, ev);
   const checkedAt = Number(result.checkedAt || ev.checkedAt) || Date.now();
   AppState.marketSnapshot = { ev, id: result.id, bookEventId, checkedAt, fixtureId: String(f.eventId || "") };
-  AppState.odds = Object.assign({ eventId: bookEventId, lookupId: result.id, verified: true, fetchedAt: checkedAt, snapshotAt: Number(result.checkedAt || ev.checkedAt) || 0 }, lines);
+  AppState.odds = Object.assign({ eventId: bookEventId, lookupId: result.id, verified: true, fetchedAt: checkedAt, snapshotAt: Number(result.checkedAt || ev.checkedAt) || 0, sportyMarkets: Array.isArray(ev.sportyMarkets) ? ev.sportyMarkets : null, catalogueAt: Number(ev.catalogueAt || 0) || null }, lines);
   afFillLineBoxes(lines);
   const have = AF_ACTIVE_MARKETS.filter((mk) => lines[mk]);
   if (!have.length) { setTag("mAutoTag", false); marketStatus("The match is listed, but none of the five markets has a line yet.", true); return; }
   setTag("mAutoTag", true);
-  marketStatus("Lines: " + have.map((mk) => AF_MARKETS[mk].label + " " + afLineBoxValue(mk, lines[mk].line)).join("; ") + (have.length < 5 ? ". Not listed: " + AF_ACTIVE_MARKETS.filter((mk) => !lines[mk]).map((mk) => AF_MARKETS[mk].label).join(", ") + "." : "."), false);
+  marketStatus("Bangbet lines: " + have.map((mk) => AF_MARKETS[mk].label + " " + afLineBoxValue(mk, lines[mk].line)).join("; ") + (have.length < 5 ? ". Not listed: " + AF_ACTIVE_MARKETS.filter((mk) => !lines[mk]).map((mk) => AF_MARKETS[mk].label).join(", ") + "." : "."), false);
 }
 /* END LOCKED INPUT */

@@ -1,7 +1,6 @@
 /* PART of index.html. */
 /* Batch 6 learning (owner approved): one calibration stack hierarchical
-   shrunk, de-vigged market prior bounded never resurrects NO PLAY, EV margin
-   learning, league monitor, parlay joint copula, learner honesty/kill,
+   shrunk, league monitor, parlay joint copula, learner honesty/kill,
    brain proof-gated, drift/rollback/storage. Identity/zero until evidence. */
 const AFBatch6 = (() => {
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -14,13 +13,6 @@ const AFBatch6 = (() => {
     return { a:clamp((logit(my)-logit(mp))*shrink,-0.4,0.4), b:1, n, identity:false }; }
   const calibrate=(p,cal)=>{ const c=cal||{a:0,b:1};
     return clamp(p+clamp(sig(c.a+c.b*logit(p))-p,-0.08,0.08),0.01,0.99); };
-  function withPrior(p,prior){ if(p===null||p===undefined) return { p:null };
-    if(!Number.isFinite(prior)) return { p };
-    return { p:clamp(p+clamp(0.35*(logit(prior)-logit(p))*0.1,-0.08,0.08),0.01,0.99) }; }
-  function evMargin(rows){ const band=(rows||[]).filter(r=>r.ev>0&&r.ev<0.03);
-    if(band.length<300) return 0;
-    const mean=band.reduce((s,r)=>s+r.ret,0)/band.length;
-    return mean<0?clamp(0.01+Math.abs(mean)*0.05,0.01,0.05):0; }
   function leagueMonitor(rows){ const n=(rows||[]).length;
     if(n<50) return { state:"probation", n };
     const mp=rows.reduce((s,r)=>s+r.p,0)/n, my=rows.reduce((s,r)=>s+r.y,0)/n;
@@ -36,15 +28,11 @@ const AFBatch6 = (() => {
   function drift(rows){ const n=(rows||[]).length; if(n<100) return { alarm:false,n };
     const gap=rows.reduce((s,r)=>s+(r.p-r.y),0)/n; return { alarm:Math.abs(gap)>0.08, gap, n }; }
   const storageBudget=(bytes)=>({ alarm:Number(bytes)>0.7*10e9, cap:"R2 free 10GB, overage unverified", used:Number(bytes)||0 });
-  function apply(rows,o){ o=o||{}; const cal=fitCalibration(o.settled||[]), margin=evMargin(o.settled||[]);
+  function apply(rows,o){ o=o||{}; const cal=fitCalibration(o.settled||[]);
     (rows||[]).forEach(r=>{ if(!r||!Number.isFinite(r.pSide))return;
       r.pCal=calibrate(r.pSide,cal);
-      if(r.pick&&r.pick!=="NO PLAY"&&!cal.identity&&r.pCal<0.525){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null;
+      if(r.pick&&r.pick!=="NO PLAY"&&!cal.identity&&r.pCal<=0.5){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN";
         r.reason="No pick: calibration on settled rows puts the chance below the playing floor. "+(r.reason||""); }
-      if(r.pick&&r.pick!=="NO PLAY"&&margin>0&&Number.isFinite(r.paid)){
-        const e=r.pSide*(r.paid-1)-Math.max(0,1-r.pSide-(r.pPush||0));
-        if(e<=margin){ r.blockedPick=r.pick; r.pick="NO PLAY"; r.grade="NaN"; r.paid=null;
-          r.reason="No pick: EV margin learning requires a bigger edge. "+(r.reason||""); } }
     }); return rows; }
-  return { fitCalibration, calibrate, withPrior, evMargin, leagueMonitor, joint, honesty, brainGate, drift, storageBudget, apply };
+  return { fitCalibration, calibrate, leagueMonitor, joint, honesty, brainGate, drift, storageBudget, apply };
 })();

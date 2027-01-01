@@ -1,8 +1,8 @@
 /* Immutable evidence: append-only day shards, compareAndSwap via etag when
-   available, receipt validation, no price value stored. */
+   available. No price, receipt or closing record is stored (1 Jan 2027). */
 export function validateRecord(rec) {
   if (!rec || !rec.id || !Array.isArray(rec.rows)) return { ok: false, why: "bad record" };
-  if (JSON.stringify(rec).includes('"paid"')) return { ok: false, why: "price value must not be stored" };
+  if (/"(paid|priceReceipt|receipt|shadowPrice)"/.test(JSON.stringify(rec))) return { ok: false, why: "price/receipt must not be stored" };
   return { ok: true };
 }
 export async function appendOnly(bucket, key, rec) {

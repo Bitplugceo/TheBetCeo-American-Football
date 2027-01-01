@@ -11,21 +11,20 @@ function afSavedRowsFor(f, lines, lg) {
     if (!z || x.mv !== AF_MODEL_VERSION || x.mode !== mode || Number(x.line) !== Number(q.line) || !(now - Number(x.at) <= AF_SAVED_MAX_AGE_MS) || afPlayedSince(f, x.at)) return null;
     if (Math.abs(Number(x.thr) - Number(effectiveEdge(L, mk))) > 1e-3 || (paused ? z.pick : /^LEAGUE (PAUSED|TRUST NOT LOADED)/.test(String(z.why || "")))) return null;
     const p = { marketKey: mk, mk, name: AF_MARKETS[mk].label, line: Number(z.line), proj: Number(x.proj), edge: Number(z.edge), needEdge: Number(x.need), side: z.side, pSide: Number(z.p), pPush: Number(z.push) || 0, reason: String(z.why || ""), h2hEvidence: z.h2h || null, formEvidence: z.form || null, reach: z.reach || null, dq: z.dq || null, saved: true };
-    if (!z.pick) { out.push(Object.assign(p, { pick: "NO PLAY", grade: "NaN" })); continue; }
-    if (!PriceRule.price(z.paid)) return null; /* a pick saved without its price (before the owner's order of 31 December 2026): predicted again */
+    const mst = AF_SPORTY_FIRST.marketState(AF_SPORTY_FIRST.catalogue(lines.sportyMarkets, lines.catalogueAt, now), mk);
+    p.bookable = mst.bookable; p.bookableLabel = mst.bookable ? "Market listed on SportyBet" : "Not listed on SportyBet";
+    if (!z.pick || !mst.bookable) { out.push(Object.assign(p, { pick: "NO PLAY", grade: "NaN", reason: mst.bookable ? p.reason : "No pick: " + mst.why + ". NO PLAY for this market only." })); continue; }
     const leg = Number(z.line) === Number(q.line) ? q : Number.isInteger(Number(q.line)) && Math.abs(Number(z.line) - Number(q.line)) === 0.5 ? afHalfLeg(q, Number(z.line), q.ladder) : null;
     /* a saved pick beside a .5 main line was made before the order "no buffer": it is predicted again */
     if (!leg || leg !== q && !(Number.isInteger(Number(q.line)) && Math.abs(Number(leg.line) - Number(q.line)) === 0.5)) return null;
-    /* the price of this moment counts; when none is shown, the one it was made at */
-    const shows = PriceRule.price(z.side === "OVER" ? leg.overPaid : leg.underPaid), paid = shows; if (!paid) return null; /* no price now = NO PLAY, never reuse saved price */ if (PriceRule.stops(Number(z.p), paid)) return null; /* it does not pay any more: predicted again */
-    out.push(Object.assign(p, { pick: afPickText(mk, z.side, Number(z.line)), grade: z.grade, book: z.side === "OVER" ? leg.overBook : leg.underBook, pAdj: Number(z.p), paid, priceReceipt: afReceipt(mk, z.side, shows ? leg : Object.assign({}, leg, { from: null }), paid, leg === q) },
+    out.push(Object.assign(p, { pick: afPickText(mk, z.side, Number(z.line)), grade: z.grade, book: z.side === "OVER" ? leg.overBook : leg.underBook, pAdj: Number(z.p) },
       leg === q ? {} : { midLine: Number(q.line), midPick: afPickText(mk, z.side, Number(q.line)), midEdge: Number(x.edge), bufferSteps: 0, bufferVersion: "AF-BUFFER-LINE-V1" }));
   }
   return out.length ? out : null;
 }
 function afFinalOf(p) {
   const n3 = (v) => (isFiniteVal(v) ? Math.round(Number(v) * 1000) / 1000 : null), hh = p.h2hEvidence;
-  return { pick: p.pick !== "NO PLAY", grade: p.pick !== "NO PLAY" ? p.grade : "", side: p.side || "", line: Number(p.line), edge: n3(p.edge), p: n3(p.pSide), push: n3(p.pPush), paid: p.paid || undefined, dq: p.dq || null, reach: p.reach || null, why: String(p.reason || "").slice(0, 240),
+  return { pick: p.pick !== "NO PLAY", grade: p.pick !== "NO PLAY" ? p.grade : "", side: p.side || "", line: Number(p.line), edge: n3(p.edge), p: n3(p.pSide), push: n3(p.pPush), dq: p.dq || null, reach: p.reach || null, why: String(p.reason || "").slice(0, 240),
     h2h: hh ? { status: hh.status, support: hh.support, against: hh.against, n: hh.n == null ? null : hh.n, required: hh.required } : null, form: p.formEvidence ? { status: p.formEvidence.status, text: String(p.formEvidence.text || "").slice(0, 120) } : null };
 }
 /* Design: A paused league is still predicted and still learnt from, so it can earn its way back. */

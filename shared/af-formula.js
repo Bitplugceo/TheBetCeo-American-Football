@@ -87,20 +87,21 @@
   /* the line over which the chance is p */
   function lineAt(m, mk, p, near) { var by = m.move && m.move[mk] || 0, a = near - 40, b = near + 40; for (var i = 0; i < 16; i++) { var c = (a + b) / 2; if (overAt(m, mk, c - by) > p) a = c; else b = c; } return (a + b) / 2; }
 
-  /* Design: What plays. A pick needs a chance that pays: from 52.5% on (the usual price of 1.91 needs 52.4%). Where our number
-     stands more than `cap` points from the bookmaker's, he knows something that we do not (an absence, another game), and nothing plays. */
-  var PLAY = { from: 0.525, cap: 14 };
-  /* Design: Which market plays is not a matter of taste. Its picks have to have won on past games, at the bookmakers' own lines, more than the usual price
-     needs. This was the list on 22 December 2026; the past seasons are played again every day (tools/ratings-job.mjs), and the newest list goes before
+  /* Design: What plays (owner, 1 Jan 2027: no odds/price in decisions, no value
+     door). The percentage edge threshold in the app decides; here only the cap:
+     where our number stands more than `cap` points from the bookmaker's, he
+     knows something that we do not (an absence, another game), and nothing plays. */
+  var PLAY = { cap: 14 };
+  /* Design: Which market plays is not a matter of taste. Its picks have to have won on past games, at the bookmakers' own lines, more often than not, by the proof bar in tools/ratings-job.mjs (won more often than not). This was the list on 22 December 2026; the past seasons are played again every day (tools/ratings-job.mjs), and the newest list goes before
      this one. The other markets are predicted, shown and learnt from, but not played, until they pass. */
   var OPEN = { nfl: {}, ncaaf: { ft: 1 } };
   function opened(O, lk, mk) { var x = ((O && O[lk]) || OPEN[lk] || {})[mk]; return (x && x.length ? x[0] : x) === 1; }
   /* a line of a market as the app shows it: fair: the line that would be an even bet; edge: how far the line on offer stands from it; side: 1 over or home,
-     -1 under or away; p: the chance of that side, push: that the money comes back; need: the edge at which the chance reaches `from`; far: how far our own
+     -1 under or away; p: the chance of that side, push: chance of a push; far: how far our own
      number stands from the bookmaker's */
-  function view(m, mk, line, from) {
+  function view(m, mk, line) {
     var fair = lineAt(m, mk, 0.5, line), o = honestOver(m, mk, line), side = o >= 0.5 ? 1 : -1, x = m.ours, b = m.book, t = x && b ? Math.abs(x.t - b.t) : 0, d = x && b ? Math.abs(x.d - b.d) : 0;
-    return { fair: fair, edge: fair - line, side: side, p: side > 0 ? o : 1 - o, push: Number.isInteger(Number(line)) ? chance(m, mk, line).push : 0, need: Math.abs(fair - lineAt(m, mk, side > 0 ? from : 1 - from, line)), far: mk === "ft" ? t : mk === "hcp" ? d : mk === "h1" ? 0 : Math.max(t, d) };
+    return { fair: fair, edge: fair - line, side: side, p: side > 0 ? o : 1 - o, push: Number.isInteger(Number(line)) ? chance(m, mk, line).push : 0, far: mk === "ft" ? t : mk === "hcp" ? d : mk === "h1" ? 0 : Math.max(t, d) };
   }
 
   /* Design: every pick carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen */

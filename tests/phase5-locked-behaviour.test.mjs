@@ -34,8 +34,8 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
   const M = [row(44.5, 1.9, 1.9), row(45.5, 1.85, 1.95), row(46.5, 2.0, 1.8)];
   const g = { home: "H", away: "A", best: { marketKey: "ft", pick: "OVER 43.5", line: 43.5, projection: 50, book: { eventId: "sr:match:7", marketId: "225", specifier: "total=43.5", outcomeId: "12" } } };
   const others = S.others(g, M, (n, r) => ({ pick: n.best.pick, line: r.line }));
-  ok("refused leg is offered other lines, balanced first",
-    others.length === 3 && others[0].line === 44.5 && others.every((o) => o.pick === "OVER " + o.line), others);
+  ok("refused leg is offered the main line only, no alternate lines",
+    others.length === 1 && others[0].line === 44.5 && others.every((o) => o.pick === "OVER " + o.line), others);
   const beyond = S.others({ ...g, best: { ...g.best, projection: 44 } }, M, (n, r) => r.line);
   ok("a line beyond the engine's own number is no pick", beyond.length === 0, beyond);
 }
@@ -43,11 +43,8 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
 /* one wording for a booking that stops; no answer in time. */
 {
   const S = req("../shared/slip-book.js");
-  ok("locked booking says PIN required", /^PIN required/.test(S.say({ error: "locked" }, 401)));
-  ok("daily limit wording", /own daily limit/.test(S.say({ error: "rate_limited", reason: "gate_cap" }, 429)));
-  ok("ok answer says nothing", S.say({ ok: true }, 200) === "" && S.say(null, 200) === "");
-  const e = S.noAnswer(Object.assign(new Error("aborted"), { name: "AbortError" }));
-  ok("no answer in time is named as unknown", /did not answer in time.*not known/.test(e.message), e.message);
+  ok("no SportyBet booking words machinery (LOCKED #50)", S.say === undefined && S.run === undefined && S.LIMIT === 50);
+  ok("no SportyBet no-answer wording either", S.noAnswer === undefined);
 }
 
 /* whole-number lines in the learners. */
@@ -143,6 +140,7 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
     AF_ACTIVE_MARKETS: ["ft"], AF_MARKETS: { ft: { label: "Total Points" } },
     AF_MODEL_VERSION: "v-test", AF_SAVED_MAX_AGE_MS: 6 * 3600000,
     afSavedMap: () => saved, afRatings: { games: () => null }, engineRule: { tag: () => "m-test" },
+    AF_SPORTY_FIRST: { catalogue: (ids, at, now) => ({ ids, at, now }), marketState: (cat, mk) => ({ bookable: Array.isArray(cat.ids) && cat.ids.includes(225), why: "market not listed" }) },
     effectiveEdge: () => 3, afPickText: (mk, side, line) => side + " " + line, afHalfLeg: () => null });
   vm.runInContext(trustSeg + "\n" + savedSeg +
     "\nglobalThis.__={set trust(v){g_afTrust=v},gate:afLeaguePauseGate,savedRows:afSavedRowsFor};", cx);
@@ -163,7 +161,7 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
      NO PLAY is reused while unknown, and once trust loads unpaused the held
      row is refused so the match is predicted again (recovery). */
   const f = { eventId: "sr:match:77", start: Date.now() + 9e6 };
-  const lines = { ft: { line: 44.5, overBook: {}, underBook: {}, ladder: [] } };
+  const lines = { ft: { line: 44.5, overBook: {}, underBook: {}, ladder: [] }, sportyMarkets: [225], catalogueAt: Date.now() };
   const put = (pick, why) => { saved["sr:match:77|ft"] = { id: "sr:match:77", mk: "ft", t: f.start, line: 44.5, edge: 3, need: 3, thr: 3, proj: 50, mode: "m-test", mv: "v-test", at: Date.now(), fin: { pick, grade: pick ? "B" : "", side: "OVER", line: 44.5, edge: 3, p: 0.6, push: 0, why } }; };
   cx.__.trust = null;
   put(true, "");

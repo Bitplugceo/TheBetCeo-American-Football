@@ -1,72 +1,66 @@
 /* PART of index.html. */
-/* LOCKED NOTE #48: chosen by the owner, see LOCKED-NOTES.md. */
-/* SportyBet-first (owner order 31 Dec 2026): she only plays on SportyBet, so the
-   engine predicts only games/markets/lines SportyBet listed. The catalogue is seen
-   FIRST from the existing snapshot/joined read (no new scraping, minimal calls):
-   a joined market with sporty===true is a SportyBet-listed line whose price another
-   book may fill; book==="sportybet" is SportyBet's own. Bangbet/Superbet only
-   complete a line or confirm a price inside that universe, never introduce a
-   market/line. Not listed = NO PLAY. A catalogue older than 90 minutes (stale,
-   e.g. SportyBet rate-limiting) is unusable: NO PLAY, never a guessed listing. */
+/* LOCKED NOTE #50: chosen by the owner, see LOCKED-NOTES.md.
+   Main line only, SportyBet market only (owner, 1 Jan 2027, LOCKED #51). */
+/* Owner decisions 1 Jan 2027: lines are Bangbet's only and booking is a
+   Bangbet code (at most 50) that she converts to SportyBet. SportyBet is a
+   market-level catalogue check before predicting, nothing more: the cached
+   catalogue says which markets SportyBet lists for this game. A market not
+   listed, or a stale/absent catalogue, is NO PLAY for that market only, not
+   the game. The Bangbet line itself need not match a SportyBet line. No
+   odds or price enters any decision. Minimal SportyBet calls: the catalogue
+   is the worker's cached snapshot (30-minute pages, gate budget/backoff). */
 const AF_SPORTY_FIRST = (() => {
   const MAX_AGE_MS = 90 * 60000;
-  const key = (mk, line) => String(mk) + "|" + (line === null || line === undefined ? "" : Number(line));
-  function catalogue(markets, at, now) {
-    const keys = new Set(), mks = new Set();
-    let seen = false;
-    (Array.isArray(markets) ? markets : []).forEach((m) => {
-      if (!m || !AF_MARKET_OF_ID[Number(m.id)]) return;
-      if (m.book === undefined && m.sporty === undefined) return; /* unlabelled raw market: says nothing */
-      seen = true;
-      if (m.sporty === true || m.book === "sportybet") {
-        const mk = AF_MARKET_OF_ID[Number(m.id)], line = afSpecLine(mk, m.specifier);
-        if (Number.isFinite(line)) { keys.add(key(mk, line)); mks.add(mk); }
-      }
-    });
+  /* marketIds: SportyBet market numbers listed for the game, or null when no
+     catalogue was seen at all. at: when the catalogue was read. */
+  function catalogue(marketIds, at, now) {
+    const seen = Array.isArray(marketIds), mks = new Set();
+    if (seen) marketIds.forEach((id) => { const mk = AF_MARKET_OF_ID[Number(id)]; if (mk) mks.add(mk); });
     const age = Number(now) - Number(at);
-    const stale = !(Number(at) > 0) || !(age >= -60000 && age <= MAX_AGE_MS);
-    return { known: seen && !stale, seen, stale: seen && stale, keys, markets: mks, at: Number(at) || null,
-      offered: (mk, line) => keys.has(key(mk, line)),
+    const stale = seen && (!(Number(at) > 0) || !(age >= -60000 && age <= MAX_AGE_MS));
+    return { known: seen && !stale, seen, stale, markets: mks, at: Number(at) || null,
       offersMarket: (mk) => mks.has(String(mk)) };
   }
-  const fillAllowed = (cat, mk, line) => !!(cat && cat.known && cat.offered(mk, line));
-  /* leg-level offer as pickMainLine recorded it: true listed, false joined from
-     another book only / invented half line / typed line, undefined unlabelled */
-  function legState(leg, odds, now) {
-    const at = Number(odds && (odds.snapshotAt || odds.fetchedAt)) || 0;
-    if (leg && leg.sporty === false) return { bookable: false, why: "not offered on SportyBet" };
-    if (leg && leg.sporty === true) {
-      if (at > 0 && Number(now) - at > MAX_AGE_MS) return { bookable: false, why: "SportyBet catalogue is stale (over 90 minutes old)" };
-      return { bookable: true, why: "" };
-    }
-    return { bookable: false, why: "SportyBet offer not verified" }; /* locked #48: unverified = NO PLAY */
+  function marketState(cat, mk) {
+    if (!cat || !cat.seen) return { bookable: false, why: "SportyBet catalogue absent/not verified for this game" };
+    if (cat.stale || !cat.known) return { bookable: false, why: "SportyBet catalogue is stale (over 90 minutes old)" };
+    if (!cat.offersMarket(mk)) return { bookable: false, why: "this market is not listed on SportyBet" };
+    return { bookable: true, why: "" };
   }
   function filterRows(rows, cat) {
     (rows || []).forEach((row) => {
       if (!row || !row.marketKey) return;
-      if (!cat || !cat.known) {
-        row.bookable = false; row.bookableLabel = "Not offered on SportyBet";
-        if (row.pick && row.pick !== "NO PLAY") {
-          row.pick = "NO PLAY"; row.grade = "NaN"; row.paid = null; row.book = null;
-          row.reason = String(row.reason || "") + " No pick: the SportyBet catalogue is " + (cat && cat.stale ? "stale (over 90 minutes old)" : "not verified") + ", and she only plays SportyBet-listed games. Other bookmakers only complete SportyBet lines.";
-        }
-        return;
-      }
-      const okLine = cat.offered(row.marketKey, row.line);
-      row.bookable = okLine;
-      row.bookableLabel = okLine ? "Bookable on SportyBet" : "Not offered on SportyBet";
-      if (!okLine && row.pick && row.pick !== "NO PLAY") {
-        row.pick = "NO PLAY"; row.grade = "NaN"; row.paid = null; row.book = null;
-        row.reason = String(row.reason || "") + " No pick: this market/line is not offered on SportyBet, and she only plays there. Other bookmakers only complete SportyBet lines.";
-      } else if (!okLine) row.reason = String(row.reason || "") + " Not offered on SportyBet.";
+      const st = marketState(cat, row.marketKey);
+      row.bookable = st.bookable;
+      row.bookableLabel = st.bookable ? "Market listed on SportyBet" : "Not listed on SportyBet";
+      if (!st.bookable && row.pick && row.pick !== "NO PLAY") {
+        row.blockedPick = row.pick; row.pick = "NO PLAY"; row.grade = "NaN"; row.book = null;
+        row.reason = "No pick: " + st.why + ". NO PLAY for this market only. " + String(row.reason || "");
+      } else if (!st.bookable) row.reason = String(row.reason || "") + " " + st.why + ".";
     });
     return rows;
   }
-  /* Rate-limit guard for SportyBet reads: cache first, daily budget, spacing, and
-     refusal backoff that stops calling until the window passes (degrade to cache,
-     then NO PLAY when the cache is stale). Numbers are design budgets, not
-     promised SportyBet limits (terms unverified). The worker gate remains the
-     hard server-side enforcement. */
+  /* Percentage edge thresholds (owner, 1 Jan 2027), adapted from the audited
+     point thresholds so the bar is about the same at a usual line:
+       NFL  ft 0.9pt@44=2.0%  h1 0.6@22=2.7%  team 0.6@22=2.7%  hcp 0.8/44=1.8%
+       FBS  ft 1.0pt@55=1.8%  h1 0.7@27=2.6%  team 0.65@27.5=2.4% hcp 1.0/55=1.8%
+     Totals are a percentage of the line; the spread is a percentage of the
+     league total base (a spread near zero would make % of line meaningless).
+     The learner still scales these in proportion (effectiveEdge/base). */
+  const NEED_PCT = { nfl: { ft: 2.0, h1: 2.7, tth: 2.7, tta: 2.7, hcp: 1.8 },
+                     ncaaf: { ft: 1.8, h1: 2.6, tth: 2.4, tta: 2.4, hcp: 1.8 } };
+  const BASE_TOTAL = { nfl: 44, ncaaf: 55 };
+  const needPct = (leagueKey, mk) => (NEED_PCT[leagueKey] || NEED_PCT.nfl)[mk] || 2.0;
+  const baseTotal = (leagueKey, avgTotal) => Number(avgTotal) > 0 ? Number(avgTotal) : (BASE_TOTAL[leagueKey] || 44);
+  /* denominator the percentage is of, in points */
+  const edgeBasePts = (mk, line, leagueKey, avgTotal) => mk === "hcp" ? baseTotal(leagueKey, avgTotal) : Math.abs(Number(line));
+  const edgePct = (mk, edgePts, line, base) => {
+    const d = mk === "hcp" ? Number(base) : Math.abs(Number(line));
+    return d > 0 && Number.isFinite(Number(edgePts)) ? 100 * Math.abs(Number(edgePts)) / d : NaN;
+  };
+  /* Rate-limit guard for SportyBet reads: cache first, daily budget, spacing,
+     refusal backoff. The worker gate is the hard server-side enforcement;
+     the catalogue normally arrives inside the cached list, no extra call. */
   function guard(opts) {
     const o = Object.assign({ dailyCap: 150, spacingMs: 60000, ttlMs: 240000, backoffMs: 900000 }, opts || {});
     let calls = [], lastCall = -Infinity, backoffUntil = 0, refusals = 0;
@@ -84,5 +78,5 @@ const AF_SPORTY_FIRST = (() => {
       recordOk() { refusals = 0; backoffUntil = 0; },
       state: () => ({ calls: calls.length, backoffUntil, refusals }) };
   }
-  return { catalogue, fillAllowed, legState, filterRows, guard, MAX_AGE_MS };
+  return { catalogue, marketState, filterRows, guard, MAX_AGE_MS, NEED_PCT, needPct, baseTotal, edgeBasePts, edgePct };
 })();

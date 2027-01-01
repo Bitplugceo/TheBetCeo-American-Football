@@ -25,19 +25,24 @@ function evaluate(market, L, model, line, ctx) {
   if (!model || !model.honest) return noPlay(market, line, NaNv, "No rating of both teams; NO PLAY.");
   /* fair: the line that would be an even bet; the edge is how far the line on offer stands from it */
   const V = AFFormula.view(model.honest, market, line, model.from), cap = AFFormula.PLAY.cap, side = V.side > 0 ? "OVER" : "UNDER", pSide = V.p, pPush = V.push;
-  const needEdge = Math.round(1000 * V.need * effectiveEdge(L, market) / afEdgeBase(L, market)) / 1000, proj = V.fair, edge = V.edge;
-  const base = { marketKey: market, name: label, line, proj, edge, prob: side === "OVER" ? pSide : 1 - pSide, needEdge, side, pSide, pPush };
+  /* percentage edge threshold (locked #50): totals % of the line, spread % of
+     the league total base; the learner scales it in proportion. Units shown. */
+  const lk = L.key || leagueKeyOf(L.league), basePts = AF_SPORTY_FIRST.edgeBasePts(market, line, lk, L.avgTotal);
+  const needEdgePct = Math.round(100 * AF_SPORTY_FIRST.needPct(lk, market) * effectiveEdge(L, market) / afEdgeBase(L, market)) / 100;
+  const needEdge = Math.round(1000 * needEdgePct / 100 * basePts) / 1000, proj = V.fair, edge = V.edge;
+  const edgePct = AF_SPORTY_FIRST.edgePct(market, edge, line, basePts), pctOf = market === "hcp" ? "league total base " + fmt1(basePts) + " pts" : "line " + line + " pts";
+  const base = { marketKey: market, name: label, line, proj, edge, edgePct, needEdgePct, edgeBasePts: basePts, prob: side === "OVER" ? pSide : 1 - pSide, needEdge, side, pSide, pPush };
   if (![V.p, V.edge, V.fair].every(Number.isFinite)) return noPlay(market, line, NaNv, "The numbers of this game are broken; NO PLAY.");
   if (!AFFormula.opened(model.open, model.lk, market)) base.shut = true;
   if (pSide > AF_CONFIG.maxProbSide) base.broken = true; /* wrong line, wrong game or broken data: nothing is learnt from it, whatever else stops it */
   if (V.far > cap) return Object.assign(base, { pick: "NO PLAY", grade: "NaN", far: true, reason: "Our number stands " + fmt1(V.far) + " points from the bookmaker's: he may know something that we do not. More than " + cap + " is never played." });
-  if (Math.abs(edge) < needEdge - 1e-3) return Object.assign(base, { pick: "NO PLAY", grade: "NaN", reason: `Below ${L.league} threshold: edge ${afEdgeText(edge, needEdge)} (need ±${afEdgeText(needEdge, edge)}), win chance ${fmtPct(pSide)}.` });
+  if (edgePct < needEdgePct - 1e-9) return Object.assign(base, { pick: "NO PLAY", grade: "NaN", reason: `Below ${L.league} threshold: edge ${afEdgeText(edge, needEdge)} pts (${edgePct.toFixed(2)}% of ${pctOf}, need ${needEdgePct.toFixed(2)}% = ${afEdgeText(needEdge, edge)} pts), win chance ${fmtPct(pSide)}.` });
   if (base.shut) return Object.assign(base, { pick: "NO PLAY", grade: "NaN", reason: afShutWhy(model.open, model.lk, market) });
   if (ctx.blockReason) return Object.assign(base, { pick: "NO PLAY", grade: "NaN", reason: ctx.blockReason });
   if (pSide > AF_CONFIG.maxProbSide) return Object.assign(base, { pick: "NO PLAY", grade: "NaN", reason: `Win chance ${fmtPct(pSide)} is above ${fmtPct(AF_CONFIG.maxProbSide)}: no line is that wrong — wrong line, wrong game or broken data.` });
   const grade = afGradeOf(pSide);
   return Object.assign(base, { pick: afPickText(market, side, line), grade,
-    reason: `${afPickText(market, side, line)}: fair line ${afProjText(market, proj)} vs line ${line} (edge ${afEdgeText(edge, needEdge)}, need ±${afEdgeText(needEdge, edge)}); win chance ${fmtPct(pSide)}${pPush > 0.001 ? " (push " + fmtPct(pPush) + ")" : ""}.` });
+    reason: `${afPickText(market, side, line)}: fair line ${afProjText(market, proj)} vs line ${line} (edge ${afEdgeText(edge, needEdge)} pts = ${edgePct.toFixed(2)}% of ${pctOf}, need ${needEdgePct.toFixed(2)}%); win chance ${fmtPct(pSide)}${pPush > 0.001 ? " (push " + fmtPct(pPush) + ")" : ""}.` });
 }
 function afExpectedOpenTotalMarketIssues(markets, parsed) {
   const out = [];
@@ -75,12 +80,8 @@ function afManualOdds() {
   AF_ACTIVE_MARKETS.forEach((mk) => {
     const line = afReadLine(mk); if (!isFiniteVal(line)) return;
     const same = !!(fetched && fetched[mk] && Number(fetched[mk].line) === line);
-    out[mk] = same ? Object.assign({}, fetched[mk], { manual: true }) : { line, manual: true, sporty: false }; /* a typed line SportyBet did not list is not played (locked #48) */ any = true;
+    out[mk] = same ? Object.assign({}, fetched[mk], { manual: true }) : { line, manual: true }; /* a typed line still needs its market listed on SportyBet (locked #50) */ any = true;
   });
+  if (any && fetched) { out.sportyMarkets = fetched.sportyMarkets; out.catalogueAt = fetched.catalogueAt; }
   return any ? out : null;
-}
-/* what a pick was made against, for the engine only (shared/price-receipt.js). leg: the line it stands on, main: is that the bookmaker's own main line */
-function afReceipt(mk, side, leg, paid, main) {
-  const over = side === "OVER", b = (over ? leg.overBook : leg.underBook) || {}, from = leg.from || {};
-  return PriceReceipt.make({ marketKey: mk, side: afIsHcp(mk) ? (over ? "home" : "away") : side, line: leg.line, price: paid, oppositePrice: over ? leg.underPaid : leg.overPaid, book: from.book, quoteAt: from.at, marketId: b.marketId, specifier: b.specifier, outcomeId: b.outcomeId, eventId: b.eventId, mainLine: main, sourceRoute: "lines" });
 }

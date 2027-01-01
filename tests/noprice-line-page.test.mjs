@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { joinLines } = await import("../worker/book-lines.js");
 const NOW = Date.now(), shut = {}, boxes = { 225: [33, 34, 35, 36, 37, 38, 39, 40, 41], 68: [17.5, 18.5, 19.5], 227: [23.5, 24.5, 25.5], 228: [12.5, 13.5, 14.5], 223: [-11.5, -10.5, -9.5] };
 for (const [id, lines] of Object.entries(boxes)) for (const l of lines) shut[id + "|" + (l === null ? "" : l)] = NOW;
-const markets = joinLines([{ book: "sportybet", at: NOW, home: "Kansas City Chiefs", away: "New England Patriots", p: {}, shut }], { home: "Kansas City Chiefs", away: "New England Patriots" }, NOW, true).markets;
+const markets = joinLines([{ book: "bangbet", at: NOW, home: "Kansas City Chiefs", away: "New England Patriots", lines: {}, shut }], { home: "Kansas City Chiefs", away: "New England Patriots" }, NOW, { marketIds: ["225", "68", "227", "228", "223"], at: NOW }).markets;
 let pass = 0, fail = 0; const ok = (name, c, extra) => { if (c) pass++; else { fail++; console.log("  FAIL " + name + (extra ? " — " + extra : "")); } };
 const browser = await chromium.launch(); const page = await browser.newPage();
 await page.addInitScript(() => { try { if (!localStorage.getItem("AF_LEAGUE_TRUST_V1")) localStorage.setItem("AF_LEAGUE_TRUST_V1", JSON.stringify({ ok: true, leagues: {}, fetchedAt: Date.now() })); } catch (_e) {} }); /* the league records are there, as on a phone that has asked the learner; without them every pick is held (tests/league-hold-page.test.mjs) */

@@ -8,7 +8,7 @@ import { picksGet, picksPost, settlePicks, SETTLE_EVERY_MIN } from "./picks.js";
 import { legacyRoute, legacyCron } from "./legacy.js";
 import { booksLast } from "./books.js";
 import { espnCron } from "./espn.js";
-import { linesPage, linesBooks } from "./lines.js";
+import { linesBooks } from "./lines.js";
 import { appMirrorRoute } from "./af-worker-02.js";
 import { evidenceRoute } from "./evidence-route.js";
 /* Design: Every engine is locked by its worker. */
@@ -60,13 +60,12 @@ export const engine = {
         const r = request.method === "POST" ? await picksPost(request, env) : request.method === "GET" ? await picksGet(request, new URL(request.url), env) : { status: 405, body: { ok: false, error: "method_not_allowed" } };
         return json(r.body, r.status);
       }
-      if (p === "/sporty/book" && request.method === "POST" && Number(request.headers.get("Content-Length") || 0) > 65536) return json({ ok: false, error: "body_too_large" }, 413);
       const lr = await legacyRoute(request, env, ctx, BUILD); if (lr) return lr;
       return json({ ok: false, error: "not_found" }, 404);
     } catch (e) { return json({ ok: false, error: "worker_exception", detail: String(e && e.message || e) }, 500); }
   },
   async scheduled(event, env, ctx) {
-    /* Design: Bangbet and Superbet are read (worker/books.js) after everything else of this run */
+    /* Design: Bangbet is read (worker/books.js) after everything else of this run */
     const last = booksLast(ctx); ctx = last.ctx;
     const at = (event && event.scheduledTime) || Date.now();
     const bg = await backgroundAllowed(env);
@@ -77,7 +76,7 @@ export const engine = {
       if (hasStore(env) && _m % 10 === 5) ctx.waitUntil(settleLearn(env, at).then((r) => console.log("learn settle", JSON.stringify(r))).catch((e) => console.log("learn settle failed", String(e && e.message || e))));
       if (hasStore(env) && _m === 45) ctx.waitUntil(leagueTrustPass(env, at).then((r) => console.log("league trust", JSON.stringify(r))).catch((e) => console.log("league trust failed", String(e && e.message || e))));
       if (hasStore(env) && _d.getUTCHours() === 2 && _m === 25) ctx.waitUntil(tuneThresholds(env, at).then((r) => console.log("learn tune", JSON.stringify(r))).catch((e) => console.log("learn tune failed", String(e && e.message || e)))); }
-    ctx.waitUntil(legacyCron(env, at, espnCron, (page) => linesPage(env.TT_BUCKET, page)).then((r) => console.log("cron", JSON.stringify(r).slice(0, 600))).catch((e) => console.log("cron failed", String(e && e.message || e))));
+    ctx.waitUntil(legacyCron(env, at, espnCron, null).then((r) => console.log("cron", JSON.stringify(r).slice(0, 600))).catch((e) => console.log("cron failed", String(e && e.message || e))));
     try { /* the line recorder puts away what they answer */ last.run(env.TT_BUCKET, at, (got) => linesBooks(env.TT_BUCKET, got, at)); } catch (_b) {}
   },
 };

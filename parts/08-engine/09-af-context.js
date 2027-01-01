@@ -22,8 +22,7 @@ const AFBatch5 = (() => {
   function adapters(cfg){ cfg=cfg||{}; return {
     nflverse:{ enabled:true, licence:"CC-BY (FTN CC-BY-SA isolated)", budget:"nightly bulk" },
     nws:{ enabled:true, licence:"free, any purpose", budget:"cached venue forecast" },
-    cfbd:{ enabled:!!cfg.cfbdKey, why:cfg.cfbdKey?"":"no_key", licence:"free 1000/mo bulk, signup needed" },
-    oddsApi:{ enabled:!!cfg.oddsKey, why:cfg.oddsKey?"":"no_key", licence:"free 500 credits/mo sparse closing" } }; }
+    cfbd:{ enabled:!!cfg.cfbdKey, why:cfg.cfbdKey?"":"no_key", licence:"free 1000/mo bulk, signup needed" } }; }
   function guard(o){ o=Object.assign({dailyCap:240,spacingMs:60000,ttlMs:3600000},o||{});
     let calls=0,last=-Infinity,backoffUntil=0,refusals=0;
     return { shouldCall(now,cacheAt){ if(cacheAt&&now-cacheAt<o.ttlMs)return{call:false,why:"cache"};

@@ -32,7 +32,7 @@ function afFixtureFromEvent(ev, lg) {
   const f = { eventId, bookEventId: afSportyBookEventRef(ev, eventId), sourceEventId: eventId, sportyBetIds: afSportyIdCandidates(ev),
     home: p.home, away: p.away, homeId: ids.home, awayId: ids.away, start, lk: lg.key, league: lg.name, leagueName: lg.name,
     espnId: e && /^\d+$/.test(String(e.id)) ? String(e.id) : "", homeEspn: e && /^\d+$/.test(String(e.home)) ? String(e.home) : "", awayEspn: e && /^\d+$/.test(String(e.away)) ? String(e.away) : "",
-    ns: !!(e && e.ns), src: "SportyBet", eligible: true, markets: Array.isArray(ev.markets) ? ev.markets : [], marketCheckedAt: Number(ev.checkedAt || 0) };
+    ns: !!(e && e.ns), src: "Bangbet lines", eligible: true, markets: Array.isArray(ev.markets) ? ev.markets : [], sportyMarkets: Array.isArray(ev.sportyMarkets) ? ev.sportyMarkets : null, catalogueAt: Number(ev.catalogueAt || 0) || null, marketCheckedAt: Number(ev.checkedAt || 0) };
   f.verifiedEvent = afVerifiedEventFromRawListMarkets(f);
   return f;
 }
@@ -59,7 +59,7 @@ function afVerifiedEventFromRawListMarkets(f) {
   if (!raw || !raw.length) return null;
   const eventId = String(f.bookEventId || f.eventId || "").trim(); if (!eventId) return null;
   if (!(Number(f.start) > Date.now())) return null;
-  const ev = { eventId, homeTeamName: String(f.home || ""), awayTeamName: String(f.away || ""), homeTeamId: String(f.homeId || ""), awayTeamId: String(f.awayId || ""), markets: raw };
+  const ev = { eventId, homeTeamName: String(f.home || ""), awayTeamName: String(f.away || ""), homeTeamId: String(f.homeId || ""), awayTeamId: String(f.awayId || ""), markets: raw, sportyMarkets: Array.isArray(f.sportyMarkets) ? f.sportyMarkets : null, catalogueAt: Number(f.catalogueAt || 0) || null };
   const any = AF_ACTIVE_MARKETS.some((mk) => afLineBookable(pickMainLine(raw, mk, eventId, ev)));
   if (!any) return null;
   return { ev, id: String(f.eventId || eventId), bookEventId: eventId, checkedAt: Number(f.marketCheckedAt) || Date.now(), started: false, verifiedFromListSnapshot: true };

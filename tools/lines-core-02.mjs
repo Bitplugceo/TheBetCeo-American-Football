@@ -17,8 +17,7 @@ export function addLines(book, at, m) {
   for (const k of Object.keys(m)) {
     if (!Array.isArray(m[k]) || !m[k].length) continue;
     const x = book.m[k] || (book.m[k] = { o: null, c: null, mv: [] }), v = look(at, m[k]), bet = v[4] === 0;
-    /* the first and the last list of lines: open ones, or lines without a price as long as the market was never open (p) */
-    if (bet || (v[4] === 2 && !x.p)) { if (!x.o || (bet && !x.p)) x.o = [at, m[k]]; x.c = [at, m[k]]; if (bet) x.p = 1; }
+    if (bet) { if (!x.o) x.o = [at, m[k]]; x.c = [at, m[k]]; }
     if (v[4] !== 1 && S.FULL.includes(k)) { book.first = book.first || at; book.last = at; }
     if (moved(x.mv[x.mv.length - 1], v)) x.mv.push(v);
   }
@@ -38,25 +37,25 @@ export function foldPiece(st, piece) {
       used++; continue;
     }
     if (!(g.t > piece.at)) continue;
-    /* every bookmaker names a game by the same number. SportyBet's words for teams and league stay; the start is the one of the newest look */
+    /* Bangbet names a game by the same number; the start is the one of the newest look */
     const src = piece.src, id = String(g.i); if (old(id, src)) continue;
-    const x = gameAt(st, id, g.t); x.t = g.t; for (const k of ["h", "a", "hi", "ai", "l", "li", "c"]) if (g[k] != null && g[k] !== "" && (src === "sb" || x[k] == null || x[k] === "")) x[k] = g[k];
+    const x = gameAt(st, id, g.t); x.t = g.t; for (const k of ["h", "a", "hi", "ai", "l", "li", "c"]) if (g[k] != null && g[k] !== "" && (x[k] == null || x[k] === "")) x[k] = g[k];
     /* one that lists the teams the other way round is turned to the game's own order */
-    if (addLines(x[src] || (x[src] = {}), piece.at, src !== "sb" && crossed({ home: g.h, away: g.a }, { home: x.h, away: x.a }) ? turn(g.m) : g.m)) used++;
+    if (addLines(x[src] || (x[src] = {}), piece.at, crossed({ home: g.h, away: g.a }, { home: x.h, away: x.a }) ? turn(g.m) : g.m)) used++;
   }
   return used;
 }
 
 /* how much of a finished day is really covered */
 export function coverage(games, now) {
-  const over = Object.values(games).filter((g) => g.t < now - 4 * HOUR), all = over.filter((g) => g.sb || g.bb || g.sp), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null);
+  const over = Object.values(games).filter((g) => g.t < now - 4 * HOUR), all = over.filter((g) => g.bb), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null);
   const book = (k) => { const b = all.filter((g) => g[k]), left = b.filter((g) => g[k].last).map((g) => (g.t - g[k].last) / 60e3).sort((x, y) => x - y);
     return { games: b.length, first: pct(b.filter((g) => g[k].first && g.t - g[k].first >= OPEN_BEFORE_MS).length, b.length), last: pct(b.filter((g) => g[k].last && g.t >= g[k].last && g.t - g[k].last <= CLOSE_WITHIN_MS).length, b.length), lastMin: left.length ? Math.round(left[left.length >> 1]) : null }; };
-  return { games: all.length, of: over.length, both: all.filter((g) => [g.sb, g.bb, g.sp].filter(Boolean).length > 1).length, sb: book("sb"), bb: book("bb"), sp: book("sp"), score: pct(over.filter((g) => g.r || g.void).length, over.length) /* of every finished game, with lines or not */ };
+  return { games: all.length, of: over.length, bb: book("bb"), score: pct(over.filter((g) => g.r || g.void).length, over.length) /* of every finished game, with lines or not */ };
 }
 /* what the folded pieces held: a source that answers without lines has to be seen */
-export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), open: 0, bare: 0, shut: 0, mk: {} }); return { sb: c(), bb: c(), sp: c(), sr: c() }; }
+export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), open: 0, shut: 0, mk: {} }); return { bb: c(), sr: c() }; }
 export function countPiece(all, piece) {
   const c = all[piece.src]; if (!c) return; c.pieces++;
-  for (const g of Array.isArray(piece.g) ? piece.g : []) { if (!g || !g.m) continue; c.looks++; c.ids.add(g.i); if (piece.src !== "sr") for (const k of Object.keys(g.m)) c.mk[k] = (c.mk[k] || 0) + 1; if (piece.src !== "sr" && g.m[S.TOTAL]) c[["open", "shut", "bare"][look(0, g.m[S.TOTAL])[4]]]++; }
+  for (const g of Array.isArray(piece.g) ? piece.g : []) { if (!g || !g.m) continue; c.looks++; c.ids.add(g.i); if (piece.src !== "sr") for (const k of Object.keys(g.m)) c.mk[k] = (c.mk[k] || 0) + 1; if (piece.src !== "sr" && g.m[S.TOTAL]) c[["open", "shut"][look(0, g.m[S.TOTAL])[4]]]++; }
 }

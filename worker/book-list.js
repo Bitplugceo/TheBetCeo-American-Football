@@ -1,18 +1,21 @@
-/* Design (owner's orders of 30 Dec 2026: "Let's use those 3 alone", "We should confirm all the lines together"): the app's list of games and the lines of one game, put together from Bangbet, SportyBet and
-   Superbet (book-lines.js says which line counts). The list is Bangbet's list and SportyBet's stored one, each game once: both use the same number for a game. The list carries the lines the timer has kept of
-   the last 90 minutes; a game that is opened is asked for at that moment.
-   The same file stands in American football and baseball. */
-import { booksMeta, booksNow, booksRead } from "./books.js"; import { joinGames, joinLines, sportyCopy } from "./book-lines.js"; import { APP, BLOCKED, SPORT, SPORT_NAME } from "./books-sport.js";
-const num = (v) => (/(\d{1,12})$/.exec(String(v == null ? "" : v)) || [])[1] || "", MANY = 8, price = (o) => (Number(o && o.paid) > 1 ? Number(o.paid) : null);
-/* baseball needs the bookmaker's own chance of each side: both prices of a line, without his margin */
-export function withFair(markets) {
-  return markets.map((m) => { const [a, b] = m.outcomes || [], x = price(a), y = price(b); if (!APP.fair || !x || !y || m.outcomes.length !== 2) return m; const sum = 1 / x + 1 / y; return Object.assign({}, m, { outcomes: m.outcomes.map((o) => Object.assign({}, o, { fair: Math.round(1e4 / o.paid / sum) / 1e4 })) }); });
-}
-/* one game as the page knows it. ev: SportyBet's own copy when it lists the game */
+/* Design (owner, 1 Jan 2027): the app's list of games and the lines of one
+   game. Lines are Bangbet's only; SportyBet's stored copy contributes only
+   the market-level catalogue (which markets it lists, and when that was
+   read) for the check before predicting. The list carries the Bangbet lines
+   the timer has kept of the last 90 minutes; a game that is opened is asked
+   for at Bangbet at that moment. SportyBet itself is never asked here: its
+   catalogue arrives in the worker's cached snapshot pages. */
+import { booksMeta, booksNow, booksRead } from "./books.js"; import { joinGames, joinLines, sportyCatalogue } from "./book-lines.js"; import { BLOCKED, SPORT, SPORT_NAME } from "./books-sport.js";
+const num = (v) => (/(\d{1,12})$/.exec(String(v == null ? "" : v)) || [])[1] || "", MANY = 8;
+/* one game as the page knows it. ev: SportyBet's stored copy when it lists the game (catalogue only) */
 export function eventOf(g, lk, ev, copies, now) {
-  const J = joinLines(copies, { home: g.home, away: g.away }, now, true), id = "sr:match:" + g.id, own = ev || {};
-  return Object.assign({ eventId: id }, own, { estimateStartTime: g.at, status: own.status == null ? 0 : own.status, homeTeamId: own.homeTeamId || (g.hi ? "sr:competitor:" + g.hi : ""), homeTeamName: g.home, awayTeamId: own.awayTeamId || (g.ai ? "sr:competitor:" + g.ai : ""), awayTeamName: g.away,
-    sport: own.sport || { id: "sr:sport:" + SPORT, name: SPORT_NAME, category: { name: g.cn, tournament: { id: g.t ? "sr:tournament:" + g.t : "", name: g.tn } } }, lk, src: "three-books", markets: J ? withFair(J.markets) : [], checkedAt: J ? J.at : null }, J ? { lead: J.leadName, books: J.books, confirm: J.confirm } : {});
+  const catalogue = sportyCatalogue(ev, ev && ev.checkedAt), J = joinLines(copies, { home: g.home, away: g.away }, now, catalogue), id = "sr:match:" + g.id, own = ev || {};
+  const base = Object.assign({}, own); delete base.markets;
+  return Object.assign({ eventId: id }, base, { estimateStartTime: g.at, status: own.status == null ? 0 : own.status, homeTeamId: own.homeTeamId || (g.hi ? "sr:competitor:" + g.hi : ""), homeTeamName: g.home, awayTeamId: own.awayTeamId || (g.ai ? "sr:competitor:" + g.ai : ""), awayTeamName: g.away,
+    sport: own.sport || { id: "sr:sport:" + SPORT, name: SPORT_NAME, category: { name: g.cn, tournament: { id: g.t ? "sr:tournament:" + g.t : "", name: g.tn } } }, lk, src: "bangbet-lines",
+    markets: J ? J.markets : [], checkedAt: J ? J.at : null,
+    sportyMarkets: catalogue ? catalogue.marketIds : null, catalogueAt: catalogue ? catalogue.at : null },
+    J ? { lead: J.leadName, books: J.books, confirm: J.confirm } : {});
 }
 const sportyOf = (sporty) => new Map((sporty || []).map((e) => [num(e.eventId), e]));
 const inList = (e) => { const c = e.sport && e.sport.category || {}, t = c.tournament || {}; return Object.assign({}, e, { __tid: t.id, __tn: t.name, __tcat: c.name }); };
@@ -20,15 +23,16 @@ const inList = (e) => { const c = e.sport && e.sport.category || {}, t = c.tourn
 export async function bookEvents(bucket, sporty, leagueOfName, now) {
   const env = { BRAIN_BUCKET: bucket }, all = await booksMeta(env, now), had = sportyOf(sporty), out = {}, games = [];
   for (const g of joinGames(all, (sporty || []).map(inList), now)) { const ev = had.get(g.id), L = ev ? { key: ev.lk } : leagueOfName(g.cn, g.tn); if (L && !BLOCKED.test(g.cn + " " + g.tn)) games.push([g, L.key, ev]); }
-  /* only what the timer has kept lately is read */
-  const kept = new Map(), left = games.filter(([g]) => ["bangbet", "superbet"].some((n) => { const m = all[n] && all[n].games && all[n].games[g.id]; return m && now - Number(m.k) <= 90 * 6e4; }));
+  const kept = new Map(), left = games.filter(([g]) => { const m = all.bangbet && all.bangbet.games && all.bangbet.games[g.id]; return m && now - Number(m.k) <= 90 * 6e4; });
   await Promise.all(Array.from({ length: MANY }, async () => { while (left.length) { const id = left.shift()[0].id; kept.set(id, await booksRead(env, id, now)); } }));
-  for (const [g, lk, ev] of games) (out[lk] = out[lk] || []).push(eventOf(g, lk, ev, [...(kept.get(g.id) || []), ...(ev ? [sportyCopy(ev, Number(ev.checkedAt))] : [])], now));
+  for (const [g, lk, ev] of games) (out[lk] = out[lk] || []).push(eventOf(g, lk, ev, kept.get(g.id) || [], now));
   return out;
 }
-/* a game that is opened: the bookmakers are asked now, a copy younger than a minute is good enough. ev: the game as the stored list has it; own: SportyBet's stored copy or null */
+/* a game that is opened: Bangbet is asked now, a copy younger than a minute is good enough. ev: the game as the stored list has it; own: SportyBet's stored copy or null (catalogue only) */
 export async function bookEvent(bucket, ev, own, now, fresh, ask = (u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(7000) }, o))) {
-  const id = num(ev.eventId), copies = await booksNow({ BRAIN_BUCKET: bucket }, { fetch: ask }, id, now, fresh ? 15e3 : 6e4); if (own) copies.push(sportyCopy(own, Number(own.checkedAt)));
-  const g = { id, at: Number(ev.estimateStartTime), home: ev.homeTeamName, away: ev.awayTeamName }, base = Object.assign({}, ev); for (const k of ["markets", "checkedAt", "lead", "books", "confirm"]) delete base[k];
-  return eventOf(g, ev.lk, base, copies, Date.now() - now < 6e4 ? Math.max(now, Date.now()) : now);
+  const id = num(ev.eventId), copies = await booksNow({ BRAIN_BUCKET: bucket }, { fetch: ask }, id, now, fresh ? 15e3 : 6e4);
+  const g = { id, at: Number(ev.estimateStartTime), home: ev.homeTeamName, away: ev.awayTeamName }, base = Object.assign({}, ev);
+  for (const k of ["markets", "checkedAt", "lead", "books", "confirm", "sportyMarkets", "catalogueAt"]) delete base[k];
+  const catEv = own || (Array.isArray(ev.sportyMarkets) ? { markets: ev.sportyMarkets.map((mid) => ({ id: mid, status: 0 })), checkedAt: ev.catalogueAt } : null);
+  return eventOf(g, ev.lk, Object.assign(base, catEv ? { markets: catEv.markets, checkedAt: catEv.checkedAt } : {}), copies, Date.now() - now < 6e4 ? Math.max(now, Date.now()) : now);
 }

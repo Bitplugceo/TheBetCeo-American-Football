@@ -9,11 +9,11 @@ import { unpack, packScores, newStore, loadDay, foldPiece, coverage, pieceCount,
 const HOUR = 3600e3, DAY = 864e5, RAW = PREFIX + "raw/", DAYS = PREFIX + "days/", SR = process.env.SR_BASE || "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/";
 /* which days' games are asked: today's and yesterday's every hour, the day before and the four to come every six hours and the first time */
 export const scoreDays = (now, first) => (first || new Date(now).getUTCHours() % 6 === 0 ? [-2, -1, 0, 1, 2, 3, 4] : [-1, 0]).map((d) => dayOf(now + d * DAY));
-/* what is wrong with the recorder, or null. meta: what the reader of Bangbet and Superbet keeps of itself. A time without games is no fault, and one bookmaker that refuses is none either as long as another answers */
+/* what is wrong with the recorder, or null. meta: what the Bangbet reader keeps of itself */
 export function trouble(meta, seen, now) {
   const m = (meta && meta.bangbet) || {}, at = Number(meta && meta.at) || 0, ok = Number(m.okAt) || 0;
   if (!at || now - at > 3 * HOUR) return "the reader of the bookmakers stands still (last run " + (at ? Math.round((now - at) / 60e3) + " min ago" : "never") + ")";
-  if (now - ok > 3 * HOUR && !seen.sb.pieces && !seen.bb.pieces) return "no bookmaker has let a read through for " + (ok ? Math.round((now - ok) / 60e3) + " min" : "a long time") + " (Bangbet: " + (m.err || "no error named") + ")";
+  if (now - ok > 3 * HOUR && !seen.bb.pieces) return "Bangbet has let no read through for " + (ok ? Math.round((now - ok) / 60e3) + " min" : "a long time") + " (Bangbet: " + (m.err || "no error named") + ")";
   return seen.sr.pieces ? null : "no score list was read";
 }
 async function readScores(day) {
@@ -25,7 +25,7 @@ async function main() {
   try { console.log(await sportyHealth(store, now)); } catch (e) { console.log("SportyBet's list could not be looked at: " + ((e && e.message) || e)); }
   try { for (const l of booksHealth(meta, now)) console.log("Bookmaker " + l); } catch (e) { console.log("The bookmakers could not be looked at: " + ((e && e.message) || e)); }
   const waiting = await store.list(RAW), keys = waiting.filter((k) => keyAt(k) && !k.startsWith(RAW + "cb-")).sort((a, b) => keyAt(a) - keyAt(b)), have = (await store.list(DAYS)).map((k) => (/(\d{4}-\d\d-\d\d)\.json\.gz$/.exec(k) || [])[1]).filter(Boolean), kind = (s) => keys.filter((k) => k.startsWith(RAW + s + "-")).length;
-  console.log("Pieces waiting: " + keys.length + " (SportyBet " + kind("sb") + ", Bangbet " + kind("bb") + ", Superbet " + kind("sp") + "); day files: " + have.length);
+  console.log("Pieces waiting: " + keys.length + " (Bangbet " + kind("bb") + "); day files: " + have.length);
   const st = newStore(), from = dayOf((keys.length ? keyAt(keys[0]) : now) - 4 * DAY), done = [], seen = pieceCount(); let bad = 0, stuck = 0, rows = 0;
   for (const day of have.filter((d) => d >= from)) { const f = await store.json(DAYS + day + ".json.gz"); if (!f) throw new Error("day file " + day + " could not be read"); loadDay(st, day, f); }
   /* the games first, so each has its own two teams in their own order before a bookmaker's lines are laid beside them */
@@ -36,10 +36,10 @@ async function main() {
   }
   for (const p of scores) foldPiece(st, p); /* and once more: the score and the start of the results source stand last */
   console.log("Folded " + done.length + " pieces (" + rows + " looks at a game), " + bad + " unreadable.");
-  for (const [src, name] of [["sb", "SportyBet"], ["bb", "Bangbet"], ["sp", "Superbet"], ["sr", "Games and scores"]]) { const c = seen[src]; console.log(name + ": " + c.pieces + " pieces, " + c.ids.size + " games, " + c.looks + " looks" + (src === "sr" ? "" : "; total open " + c.open + ", without a price " + c.bare + ", closed " + c.shut + "; looks by market: " + (Object.entries(c.mk).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + " " + n).join(", ") || "none")) + "."); }
+  for (const [src, name] of [["bb", "Bangbet"], ["sr", "Games and scores"]]) { const c = seen[src]; console.log(name + ": " + c.pieces + " pieces, " + c.ids.size + " games, " + c.looks + " looks" + (src === "sr" ? "" : "; total open " + c.open + ", closed " + c.shut + "; looks by market: " + (Object.entries(c.mk).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + " " + n).join(", ") || "none")) + "."); }
   const changed = [...st.changed].sort(); if (WRITE) for (const day of changed) await store.save(DAYS + day + ".json.gz", { v: 1, day, at: now, games: st.days.get(day) });
   const cov = {}, old = ((await store.json(PREFIX + "coverage.json")) || {}).days || {}; for (const [day, games] of st.days) if (day < dayOf(now) && Object.keys(games).length) cov[day] = coverage(games, now);
-  for (const day of Object.keys(cov).sort()) { const c = cov[day]; if (c.games) console.log(day + ": " + c.games + " of " + c.of + " games with lines, final score " + c.score + "%" + [["SportyBet", c.sb], ["Bangbet", c.bb], ["Superbet", c.sp]].filter((x) => x[1].games).map(([n, x]) => " | " + n + " " + x.games + ": first line " + x.first + "%, last line " + x.last + "% (" + x.lastMin + " min before the start)").join("") + " | more than one " + c.both); }
+  for (const day of Object.keys(cov).sort()) { const c = cov[day]; if (c.games) console.log(day + ": " + c.games + " of " + c.of + " games with lines, final score " + c.score + "%" + [["Bangbet", c.bb]].filter((x) => x[1].games).map(([n, x]) => " | " + n + " " + x.games + ": first line " + x.first + "%, last line " + x.last + "% (" + x.lastMin + " min before the start)").join("") ); }
   console.log((WRITE ? "Stored " : "Would store ") + changed.length + " day files."); const why = trouble(meta, seen, now) || (stuck ? stuck + " pieces can not be read for more than a day; they are kept" : null); if (bad) console.log("::warning::" + bad + " pieces can not be read.");
   if (WRITE) {
     const all = Object.assign(old, cov), days = {}; Object.keys(all).sort().slice(-400).forEach((d) => { days[d] = all[d]; }); await store.save(PREFIX + "coverage.json", { v: 1, at: now, days });

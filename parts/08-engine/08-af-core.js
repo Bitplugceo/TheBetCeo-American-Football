@@ -1,11 +1,9 @@
 /* PART of index.html. */
-/* Batch 4 core (owner approved): de-vigged market prior, trust clamped,
+/* Batch 4 core (owner approved): trust clamped,
    side-market part learned bounded, blend no cliff, unknown-team bridge,
    key-number push, demotion judge (proof governs demotion, not first serving). */
 const AFBatch4 = (() => {
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  function devig(over,under){ const a=1/(Number(over)||2), b=1/(Number(under)||2), s=a+b;
-    return { over:a/s, under:b/s, vig:s-1 }; }
   const clampTrust=(t)=>clamp(Number.isFinite(Number(t))?Number(t):0,0,0.6);
   function partTrust(rows){ if(!rows||!rows.length) return 0;
     let num=0,den=0; rows.forEach(r=>{num+=r.gap*r.result;den+=r.gap*r.gap;});
@@ -23,8 +21,7 @@ const AFBatch4 = (() => {
     return { demote: m>Math.max(2*se,0.002), mean:m, se };
   }
   function apply(rows,o){ (rows||[]).forEach(r=>{ if(!r)return;
-    if(Number.isFinite(r.overPaid)&&Number.isFinite(r.underPaid)) r.marketPrior=devig(r.overPaid,r.underPaid).over;
     r.trustClamped=clampTrust(r.trust);
   }); return rows; }
-  return { devig, clampTrust, partTrust, sideProb, blend, bridge, pushProb, demoteJudge, apply };
+  return { clampTrust, partTrust, sideProb, blend, bridge, pushProb, demoteJudge, apply };
 })();

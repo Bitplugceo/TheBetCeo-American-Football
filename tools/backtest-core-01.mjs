@@ -71,11 +71,18 @@ export function truster(sd = 0.15, luck = 180) {
     all() { const f = (k) => [0, 1].map((w) => Math.round(this.of(k, w) * 1e3) / 1e3); return { t: f("t"), d: f("d"), n: c.t[1][3], early: c.t[0][3] }; },
   };
 }
-/* the honest chance (honest() in the formula): it starts from the line and takes only the part of our difference that is real. [from this chance on it
-   plays, which rules]; cap: no pick where our number stands further from the bookmaker's than so many points; form, met: the rules on past games. The app
-   plays the one with only the cap (Normal) and the last two (Hard and Strong mode, where the meetings decide in totals only) */
+/* the honest chance (honest() in the formula). Research rows: [from this
+   chance on it plays, which rules]; cap: no pick where our number stands
+   further from the bookmaker's than so many points. The app's own rule is the
+   "edge" row (owner, 1 Jan 2027): edge as a percentage of the line (spread:
+   of the league total base), at the thresholds below, which mirror
+   SportyFirst.NEED_PCT in parts/08-engine/04-sportybet-first.js. No odds or
+   price decides any row. */
 export const P0 = F.PLAY, CAP = { cap: P0.cap };
-export const HONEST = [[0.5, NONE], [0.51, NONE], [0.52, NONE], [0.525, NONE], [0.53, NONE], [0.54, NONE], [0.55, NONE], [0.56, NONE], [0.525, { cap: 7 }], [0.525, { cap: 10 }], [0.525, CAP], [0.525, { cap: 20 }], [P0.from, Object.assign({ form: 1, met: 1 }, CAP)], [P0.from, Object.assign({ met: "totals" }, CAP)], [P0.strong, Object.assign({ met: "totals" }, CAP)]];
+export const NEED_PCT = { nfl: { ft: 2.0, h1: 2.7, tth: 2.7, tta: 2.7, hcp: 1.8 }, ncaaf: { ft: 1.8, h1: 2.6, tth: 2.4, tta: 2.4, hcp: 1.8 } };
+export const BASE_TOTAL = { nfl: 44, ncaaf: 55 };
+export const edgePctOf = (lk, mk, edgePts, line) => { const base = mk === "hcp" ? BASE_TOTAL[lk] : Math.abs(line); return base > 0 ? 100 * Math.abs(edgePts) / base : 0; };
+export const HONEST = [[0.5, NONE], [0.51, NONE], [0.52, NONE], [0.525, NONE], [0.53, NONE], [0.54, NONE], [0.55, NONE], [0.56, NONE], ["edge", CAP], ["edge", Object.assign({ form: 1, met: 1 }, CAP)], ["edge", Object.assign({ met: "totals" }, CAP)]];
 /* how far a played line is moved to the safe side, for the chance called against what came true */
 export const MOVED = [0, 1, 3], SIDES = ["tth", "tta"];
 export const WAYS = ["ratings", "last five games", "league average", "last line", "last line and ratings"];

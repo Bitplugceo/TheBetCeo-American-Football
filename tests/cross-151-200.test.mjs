@@ -1,6 +1,7 @@
 /* Basketball audit issues 151-200, the ones that were also in this engine: each fix run as behaviour, on made-up data. No live services. */
 /* Phase 5 locked notes guarded by this file: , , , , , , , , , , , , , , — the checks below named by audit issue are their behaviour tests. */
 import fs from "fs"; import { createRequire } from "module";
+const retired = (f) => { try { return /^\/\* Retired/.test(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8")); } catch (_e) { return true; } }; /* a retired stub holds no code: the push tool cannot delete a file */
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " " + JSON.stringify(x))); } };
 const root = new URL("..", import.meta.url).pathname;
 
@@ -30,9 +31,8 @@ const root = new URL("..", import.meta.url).pathname;
   const env = { TT_BUCKET: bucket };
   let calls = 0; const realFetch = globalThis.fetch; globalThis.__TN_GATE_GAP_MS = 0;
   globalThis.fetch = async () => { calls++; return new Response(JSON.stringify({ bizCode: 999, message: "bad" }), { status: 200 }); };
-  try { const gate = await import("../worker/gate.js"); gate._resetLocalGate(); const book = await import("../worker/book.js");
-    await book.bookingLookup({}, "ABCD"); await book.bookingLookup({}, "ABCD");
-    ok("a booking error answer is asked again, not reused", calls === 2, calls);
+  try { const fs2 = await import("node:fs");
+    ok("SportyBet booking module deleted (LOCKED #50)", retired("worker/book.js") && calls === 0, calls);
   } finally { globalThis.fetch = realFetch; delete globalThis.__TN_GATE_GAP_MS; }
   const picks = await import("../worker/picks.js"), one = { eventId: "sr:match:1", eventDate: Date.now() + 864e5, marketKey: "ft", side: "OVER", line: 40, lk: "nfl", espnId: "1", hid: "1" };
   const many = Array.from({ length: 205 }, (_, i) => Object.assign({}, one, { signature: "s" + i, eventId: "sr:match:" + (i + 1) }));
