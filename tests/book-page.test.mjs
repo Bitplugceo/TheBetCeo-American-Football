@@ -10,10 +10,10 @@ await page.route("**/*", async (r) => { const u = r.request().url(); if (u.start
   const H = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }; if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
   const S = JSON.parse(r.request().postData()).selections; sent.push(S); return S.some(bad) ? r.fulfill({ status: 422, headers: H, contentType: "application/json", body: JSON.stringify({ ok: false, error: "invalid event data, no market there", reason: "selection_not_found", bizCode: 19000 }) }) : r.fulfill({ status: 200, headers: H, contentType: "application/json", body: JSON.stringify({ ok: true, data: { shareCode: "CODE01" } }) }); });
 /* a made-up Bangbet: one game with one line */
-let paused = false, items = []; function bangbet(r) {
+let paused = false, items = [], bangShare = 0, bangOdds = []; function bangbet(r) {
   const u = r.request().url(), H = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }, js = (o) => ({ status: 200, headers: H, contentType: "application/json", body: JSON.stringify(o) }); if (r.request().method() === "OPTIONS") return { status: 204, headers: H };
-  if (u.endsWith("/match/odds")) { const id = JSON.parse(r.request().postData()).matchId; return js({ result: 1, data: { betradarId: id, producer: 3, marketList: [{ markets: [{ id: "225", specifiers: "total=44.5&", active: true, outcomes: [{ id: "12", odds: 1.91, active: true }, { id: "13", odds: 1.83, active: true }] }] }] } }); }
-  if (u.endsWith("/share")) { items = JSON.parse(r.request().postData()).items; return js({ result: 1, info: "success", data: "Mback1" }); } return js({ result: 1, data: { items } }); }
+  if (u.endsWith("/match/odds")) { bangOdds.push(JSON.parse(r.request().postData())); const id = JSON.parse(r.request().postData()).matchId; return js({ result: 1, data: { betradarId: id, producer: 3, marketList: [{ markets: [{ id: "225", specifiers: "total=44.5&", active: true, outcomes: [{ id: "12", odds: 1.91, active: true }, { id: "13", odds: 1.83, active: true }] }] }] } }); }
+  if (u.endsWith("/share")) { bangShare++; items = JSON.parse(r.request().postData()).items; return js({ result: 1, info: "success", data: "Mback1" }); } return js({ result: 1, data: { items } }); }
 await page.goto("file://" + new URL("../index.html", import.meta.url).pathname); await page.waitForTimeout(2500);
 const args = { KO };
 await page.evaluate(({ KO }) => {
@@ -30,7 +30,7 @@ let R = await page.evaluate(() => __run([__G(1, "ft", "OVER", 44.5, 50, "total=4
 const slip = (S) => (S || []).map((s) => [String(s.eventId).replace("sr:match:", ""), s.marketId, s.specifier, s.outcomeId].join(" "));
 ok("one slip went out, and it holds the right match, market, line and side of every leg and nothing else", sent.length === 1 && slip(sent[0]).join(";") === "1 225 total=44.5 12;2 225 total=46.5 12;4 223 hcp=-4.5 1714" && R.legs.length === sent[0].length && R.legs.every((x, i) => slip(sent[0])[i].endsWith(x.split(" ").slice(-2).join(" "))), sent);
 ok("exactly the legs that moved are named as moved, with the old and the new line", R.moved.join(";") === "Home 2 vs Away 2: OVER 44.5 → OVER 46.5;Home 4 vs Away 4: HOME -3.5 → HOME -4.5", R.moved);
-ok("what is left out is named with its own reason", /^Home 3 vs Away 3 \(the line 44\.5 is gone and no other line of this market fits our own number\);Home 5 vs Away 5 \(the line 3\.5 is gone and no other line of this market fits our own number\)$/.test(R.skipped.join(";")), R.skipped);
+ok("what is left out is named with its own reason", /^Home 3 vs Away 3 \(SportyBet main line is 52\.5 now and the pick does not stand on it\);Home 5 vs Away 5 \(SportyBet main line is 9\.5 now and the pick does not stand on it\)$/.test(R.skipped.join(";")), R.skipped);
 ok("the line that stands is booked as it is", R.legs.includes("Home 1 total=44.5 12"), R);
 ok("a total that moved is booked on the main line of now", R.legs.includes("Home 2 total=46.5 12") && R.moved.some((t) => /OVER 44\.5 → OVER 46\.5/.test(t)), R);
 ok("a handicap that moved goes along, with the right sign", R.legs.includes("Home 4 hcp=-4.5 1714") && R.moved.some((t) => /HOME -3\.5 → HOME -4\.5/.test(t)), R);
@@ -40,7 +40,30 @@ R = await page.evaluate(() => __run([__G(1, "ft", "OVER", 44.5, 50, "total=44.5"
 ok("a refused leg is left out and named; no alternate line is tried (main line only)", R.code === "CODE01" && R.legs.join() === "Home 1 total=44.5 12" && R.skipped.some((x) => /Home 6/.test(x)), R);
 ok("the code holds the one good leg only", R.legs.length === 1 && R.moved.length === 0, R);
 ok("the slip that was refused, a search for the leg that is to blame, and one good slip: what stands on the code is what was sent last", sent.length >= 2 && slip(sent[sent.length - 1]).join(";") === "1 225 total=44.5 12", sent.map(slip));
-/* SportyBet pauses (LOCKED #52): no code, and no Bangbet backup code */
-bad = () => false; paused = true; const Z = await page.evaluate(async () => { const T = window.TTAutoParlay._book, out = document.createElement("div"), btn = document.createElement("button"); document.body.appendChild(out); await T.bookSlip([__G(1, "ft", "OVER", 44.5, 50, "total=44.5", "12")], btn, out, T.snapKey()); return { text: out.textContent, codes: (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []) }; });
-ok("SportyBet pauses: plain words, no code saved, no Bangbet backup", Z.codes.length === 0 && /Could not book on SportyBet/.test(Z.text) && !/Bangbet code/.test(Z.text), Z);
+/* LOCKED #53: single tap SportyBet only, double tap Bangbet only.
+   SportyBet pauses on a single tap: no code, and no Bangbet backup code. */
+bad = () => false; paused = true; const sentBefore = sent.length;
+const Z = await page.evaluate(async () => { const T = window.TTAutoParlay._book, out = document.createElement("div"), btn = document.createElement("button"); document.body.appendChild(out); await T.bookSlip([__G(1, "ft", "OVER", 44.5, 50, "total=44.5", "12")], btn, out, T.snapKey(), "sportybet"); return { text: out.textContent, codes: (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []) }; });
+ok("single tap SportyBet only: SportyBet pauses, no code saved, Bangbet never asked", Z.codes.length === 0 && /Could not book on SportyBet/.test(Z.text) && !/Bangbet/.test(Z.text) && bangShare === 0 && bangOdds.length === 0, [Z, bangShare, bangOdds]);
+/* double tap (mode bangbet): Bangbet only, even while SportyBet pauses */
+const Y = await page.evaluate(async () => { const T = window.TTAutoParlay._book, out = document.createElement("div"), btn = document.createElement("button"); document.body.appendChild(out); await T.bookSlip([__G(1, "ft", "OVER", 44.5, 50, "total=44.5", "12")], btn, out, T.snapKey(), "bangbet"); return { text: out.textContent, codes: (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []) }; });
+ok("double tap Bangbet only: Bangbet code saved once, no SportyBet booking call", Y.codes.length === 1 && Y.codes[0].code === "Mback1" && /Bangbet/.test(Y.codes[0].label) && /Booked on Bangbet/.test(Y.text) && sent.length === sentBefore, [Y, sent.length, sentBefore]);
+ok("Bangbet asked as American football sr:sport:16 with its own spelling and price", bangOdds.length === 1 && bangOdds[0].sportId === "sr:sport:16" && items.length === 1 && items[0].sportId === "sr:sport:16" && items[0].specifiers === "total=44.5&" && items[0].odds === 1.91 && items[0].outcomeId === "12", [bangOdds, items]);
+const Y2 = await page.evaluate(async () => { const T = window.TTAutoParlay._book, out = document.createElement("div"), btn = document.createElement("button"); document.body.appendChild(out); await T.bookSlip([__G(1, "ft", "OVER", 44.5, 50, "total=44.5", "12")], btn, out, T.snapKey(), "bangbet"); return (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []); });
+ok("same Bangbet slip again: code stands once, never duplicated", Y2.filter((c) => c.code === "Mback1").length === 1, Y2);
+/* the real button: one click waits 350ms then SportyBet; two quick clicks Bangbet */
+paused = false;
+await page.evaluate(() => { const P = window.TTAutoParlay; P._t.ctx.tableSel = [__G(1, "ft", "OVER", 44.5, 50, "total=44.5", "12")]; P._t.renderBook(); });
+const btnText = await page.evaluate(() => document.getElementById("apBook").textContent);
+const shareBeforeTap = bangShare, sentBeforeTap = sent.length;
+await page.evaluate(() => document.getElementById("apBook").click());
+await page.waitForFunction(() => (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []).some((c) => c.code === "CODE01"), null, { timeout: 8000 });
+await page.waitForTimeout(300);
+let codesNow = await page.evaluate(() => (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []));
+ok("button reads Book on SportyBet; single click books SportyBet only", /Book on SportyBet/.test(btnText) && codesNow.filter((c) => c.code === "CODE01").length === 1 && bangShare === shareBeforeTap && sent.length > sentBeforeTap, [btnText, codesNow, bangShare, sent.length]);
+const sentBeforeDouble = sent.length;
+await page.evaluate(() => { const b = document.getElementById("apBook"); b.click(); b.click(); });
+await page.waitForTimeout(900);
+codesNow = await page.evaluate(() => (JSON.parse(localStorage.getItem("AF_AP_BOOKINGS_V1") || "{}").codes || []));
+ok("double click books Bangbet only: no SportyBet call, no duplicate code", bangShare === shareBeforeTap + 1 && sent.length === sentBeforeDouble && codesNow.filter((c) => c.code === "Mback1").length === 1 && codesNow.filter((c) => c.code === "CODE01").length === 1, [codesNow, bangShare, sent.length, sentBeforeDouble]);
 ok("no page errors", errors.length === 0, errors); await browser.close(); console.log("booking: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

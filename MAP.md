@@ -15,7 +15,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 1 | `parts/ORDER-index.html` | 340 | #time-limit-v1, #phone-room-v1, #af-formula-v1, #af-ratings-v1, #line-watch-v1, #slip-book-v1, #engine-one-rule-v1, #look-css and 29 more | 10, 25, 64, 78, 96, 142, 143, 144, 152, 215 | open |
+| 1 | `parts/ORDER-index.html` | 341 | #time-limit-v1, #phone-room-v1, #af-formula-v1, #af-ratings-v1, #line-watch-v1, #slip-book-v1, #engine-one-rule-v1, #look-css and 29 more | 10, 25, 64, 78, 96, 142, 143, 144, 152, 215 | open |
 | 2 | `parts/01-start/01-addresses.js` | 6 |  | 78, 150 | open |
 | 3 | `parts/01-start/02-boot-errors-02.js` | 24 |  | 4, 36 | open |
 | 4 | `parts/01-start/02-boot-errors.js` | 95 | spawnFatalTerminal, __betceoWatchdogError, __betceoWatchdogRejection, whenLoaded, __BETCEO_WATCHDOG_LOADED, __BETCEO_ENGINE_BOOT_SEEN, __BETCEO_FATAL_SHOWN, fetch | 3, 95, 153, 164 | open |
@@ -143,9 +143,9 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 76 | `parts/14-auto-parlay/10-render-all-games-02.js` | 83 | availableMarketRows, isLocked, row, makeSlipSnapshot | 15, 60, 61, 62, 71, 77, 79, 81, 95, 152 | open |
 | 77 | `parts/14-auto-parlay/10-render-all-games.js` | 80 | lineOf, renderAllGames, _moved, candidates, addCandidate | 12, 13, 60, 62, 65, 71, 74, 76, 78, 95 | open |
 | 78 | `parts/14-auto-parlay/11-render-book-02.js` | 66 | preflightLegs, poolMap, worker, afBookRows, afOwnSide, validateLegs | 1, 15, 23, 60, 71, 79, 81, 82, 85, 86 | open |
-| 79 | `parts/14-auto-parlay/11-render-book.js` | 91 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 6 more | 60, 62, 76, 78, 80, 81, 83, 85, 86, 164 | open |
+| 79 | `parts/14-auto-parlay/11-render-book.js` | 103 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 6 more | 60, 62, 76, 78, 80, 81, 83, 85, 86, 164 | open |
 | 80 | `parts/14-auto-parlay/12-book-slip-now-02.js` | 49 | bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset, openGames and 2 more | 61, 79, 81, 83, 85, 156, 164 | open |
-| 81 | `parts/14-auto-parlay/12-book-slip-now.js` | 112 | postBook, bookSafe, sportyCode, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip and 3 more | 23, 60, 78, 79, 80, 82, 83, 85, 86, 162 | open |
+| 81 | `parts/14-auto-parlay/12-book-slip-now.js` | 128 | postBook, bookSafe, sportyCode, bangCode, bangHtml, sortByKickoff, splitIsCorrect, legLine and 5 more | 23, 60, 78, 79, 80, 82, 83, 85, 86, 162 | open |
 | 82 | `parts/14-auto-parlay/13-run-split-02.js` | 30 | runSplit | 23, 60, 77, 78, 79, 81, 83, 85, 150 | open |
 | 83 | `parts/14-auto-parlay/13-run-split.js` | 85 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 11 more | 61, 76, 77, 78, 79, 80, 81, 82, 85, 164 | open |
 | 84 | `parts/14-auto-parlay/14-run-random-02.js` | 45 | apIntentSet, apIntentClear, apIntentGet, apAutoResume, apAutoResumeSoon, AF_AP_INTENT_MAX_MS, AF_AP_NOTIFY_ASKED_KEY | 13, 54, 60, 64, 65, 66, 73, 85, 86, 87 | open |
@@ -153,7 +153,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 86 | `parts/14-auto-parlay/15-bind-02.js` | 88 | bindLeagueAZ, jump, go, init, TTAutoParlay, TTAP | 59, 62, 65, 71, 75, 79, 81, 84, 85, 87 | open |
 | 87 | `parts/14-auto-parlay/15-bind.js` | 99 | apAskNotifyOnce, apNotifyDone, openPanel, closePanel, clearAll, forgetAll, bind, setLegs and 3 more | 44, 60, 62, 65, 73, 84, 85, 86, 102, 152 | open |
 | 88 | `parts/14-auto-parlay/16-lock-rank-02.js` | 46 | decide, choose, describe, LockRankV1 | 25, 37, 52, 58, 72, 89, 152, 155, 162 | open |
-| 89 | `parts/14-auto-parlay/16-lock-rank.js` | 101 | gradeRank, outcome, prob, newStats, slot, addRow, buildStats, score and 4 more | 30, 64, 88, 143, 147, 148, 152 | open |
+| 89 | `parts/14-auto-parlay/16-lock-rank.js` | 101 | gradeRank, outcome, prob, newStats, slot, addRow, buildStats, score and 4 more | 30, 64, 81, 88, 143, 147, 148, 152 | open |
 
 ## 15. Results by match and reports
 
@@ -250,7 +250,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 158 | `shared/price-rule.js` | 1 |  |  | open |
 | 159 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 78, 99, 152 | open |
 | 160 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 43, 164 | open |
-| 161 | `shared/slip-bangbet.js` | 1 |  |  | open |
+| 161 | `shared/slip-bangbet.js` | 76 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 81, 147, 162, 164 | open |
 | 162 | `shared/slip-book.js` | 153 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 23, 30, 41, 50, 53, 76, 78, 81, 150, 164 | open |
 | 163 | `shared/slip-mix.js` | 53 | num, strength, pick, table, take, said, box, typed and 3 more | 60, 74, 76, 77, 87, 143, 147, 152 | open |
 | 164 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 5, 14, 37, 44, 48, 54, 55, 56, 79, 96 | open |

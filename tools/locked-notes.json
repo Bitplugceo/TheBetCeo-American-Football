@@ -50,12 +50,12 @@
   },
   {
     "n": 5,
-    "title": "Home-screen name is TheBetCeo \ud83c\udfc8",
+    "title": "Home-screen name is TheBetCeo 🏈",
     "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-    "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfc8\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+    "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo 🏈\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
     "file": "index.html",
     "has": [
-      "content=\"TheBetCeo \ud83c\udfc8\""
+      "content=\"TheBetCeo 🏈\""
     ]
   },
   {
@@ -391,7 +391,7 @@
     "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
     "file": "index.html",
     "has": [
-      "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+      "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
       "--k:min(20.5vw,10.2vh,120px)"
     ],
     "test": "tests/look-page.test.mjs"
@@ -425,7 +425,7 @@
     "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
     "file": "index.html",
     "has": [
-      "\u25b6 Predict</button>"
+      "▶ Predict</button>"
     ],
     "test": "tests/look-page.test.mjs"
   },
@@ -639,5 +639,17 @@
       "Bangbet code (at most 50) that she converts"
     ],
     "test": "tests/book.test.mjs"
+  },
+  {
+    "n": 53,
+    "title": "Single tap SportyBet only, double tap Bangbet only (owner, 2 Jan 2027)",
+    "was": "Booking was SportyBet direct only (#52): one tap on the SportyBet code button made a SportyBet code and no Bangbet code was made.",
+    "now": "Owner order 2 Jan 2027, American football only, superseding the no-Bangbet-code part of #52: a single tap on Book on SportyBet books SportyBet only and shows only SportyBet's own code; double-tapping the same button within 350ms cancels the SportyBet booking and books Bangbet only instead (American football sr:sport:16, at most 50 legs, shared/slip-bangbet.js joined in the page). No Bangbet backup is made automatically beside a SportyBet code, including Split and Random, which stay SportyBet; no SportyBet code is made beside a Bangbet one. A booking code stands in Booked codes once, never duplicated. Prediction, main-line/market-only validation and odds-display-only stand as locked #50/#51/#52.",
+    "file": "parts/14-auto-parlay/12-book-slip-now.js",
+    "has": [
+      "single tap SportyBet only, double tap Bangbet only",
+      "sport: 16"
+    ],
+    "test": "tests/book-page.test.mjs"
   }
 ]

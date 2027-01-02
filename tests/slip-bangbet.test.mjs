@@ -1,10 +1,10 @@
-/* LOCKED #52 (owner, 2 Jan 2027): no Bangbet code any more. The SportyBet
-   booking run (shared/slip-book.js): at most 50 legs, catalogue main line
-   only, a refused leg is looked for, tried on the catalogue main line,
-   left out and named, and the others are booked. Odds display only: they
-   are never sent and decide nothing. Filename kept: the workflow names it.
-   Made-up data only. */
-import { createRequire } from "node:module"; const S = createRequire(import.meta.url)("../shared/slip-book.js");
+/* LOCKED #52/#53 (owner, 2 Jan 2027): single tap SportyBet only, double
+   tap Bangbet only. The SportyBet booking run (shared/slip-book.js): at
+   most 50 legs, catalogue main line only, a refused leg is looked for,
+   tried on the catalogue main line, left out and named, and the others
+   are booked. The restored Bangbet module (shared/slip-bangbet.js) makes
+   a code only in double-tap mode. Made-up data only. */
+import { createRequire } from "node:module"; const need = createRequire(import.meta.url), S = need("../shared/slip-book.js"), B = need("../shared/slip-bangbet.js");
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + " — " + JSON.stringify(x)); } };
 const leg = (id, spec, oc, best) => ({ book: { eventId: "sr:match:" + id, marketId: "225", specifier: spec, outcomeId: oc || "12" },
   game: { n: id, best: Object.assign({ marketKey: "ft", side: "OVER", pick: "OVER 44.5", line: 44.5, projection: 52, book: { eventId: "sr:match:" + id, marketId: "225", specifier: spec, outcomeId: oc || "12" } }, best) } });
@@ -35,4 +35,22 @@ await S.run(Array.from({ length: 51 }, (_, i) => leg(i + 1, "total=44.5")), { na
 ok("more than fifty legs are not sent", /at most 50/.test(threw), threw);
 ok("rate limit is no refused game", S.refused({ ok: false, error: "rate_limited", bizCode: 19411 }, 429) === false &&
    S.refused({ ok: false, error: "invalid event data", reason: "selection_not_found", bizCode: 19000 }, 422) === true);
+
+/* restored Bangbet module: American football sport 16, its own spelling/price */
+{
+  const calls = [];
+  const fetch = async (u, init) => {
+    calls.push({ u: String(u), body: init.body });
+    const js = String(u).endsWith("/match/odds")
+      ? { result: 1, data: { betradarId: JSON.parse(init.body).matchId, producer: 3, marketList: [{ markets: [{ id: "225", specifiers: "total=44.5&", active: true, outcomes: [{ id: "12", odds: 1.91, active: true }, { id: "13", odds: 1.83, active: true }] }] }] } }
+      : String(u).endsWith("/share") ? { result: 1, data: "BANG16" }
+      : { result: 1, data: { items: JSON.parse(calls.find((c) => c.u.endsWith("/share")).body).items } };
+    return { status: 200, json: async () => js };
+  };
+  const br = await B.make([leg(7, "total=44.5")], { sport: 16, name, fetch, slip: S });
+  const share = JSON.parse(calls.find((c) => c.u.endsWith("/share")).body);
+  ok("Bangbet code made as sr:sport:16, checked once", br.code === "BANG16" && br.checked === true && br.legs.length === 1 &&
+    JSON.parse(calls[0].body).sportId === "sr:sport:16" && share.items[0].sportId === "sr:sport:16" &&
+    share.items[0].specifiers === "total=44.5&" && share.items[0].odds === 1.91, [br, calls]);
+}
 console.log(`sportybet code: ${pass} passed, ${fail} failed`); if (fail) process.exit(1);

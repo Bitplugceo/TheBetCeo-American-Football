@@ -42,7 +42,7 @@ ctx.f(g);
 ok("apWaitAgain clears shadow identity", g.status === "pending" && g.src === "" && g.pub === undefined && g.svAt === undefined && g.sig === undefined && g.nPlays === undefined && g.best === null);
 
 /* a booking with every leg dropped is an error, not a code */
-ok("SportyBet bookSafe direct; no Bangbet code (LOCKED #52)", /bookSafe/.test(html) && /sporty\/book/.test(html) && /SportyBet code/.test(html) && !/Bangbet code/.test(html));
+ok("SportyBet bookSafe direct; Bangbet only on double tap (LOCKED #53)", /bookSafe/.test(html) && /sporty\/book/.test(html) && /Book on SportyBet/.test(html) && /bangbetOnly/.test(html) && /}, 350\);/.test(html));
 
 /* saved prediction found under any id form */
 ok("saved rows try sr and bare id forms", /ids\.push\("sr:match:" \+ s\)/.test(html) && /ids\.map\(\(id\) => m\[id \+ "\|" \+ mk\]\)/.test(html));

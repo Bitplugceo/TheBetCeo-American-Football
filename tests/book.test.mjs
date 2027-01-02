@@ -49,7 +49,9 @@ const ev = { checkedAt: 1000, markets: [
 const cat = sportyCatalogue(ev, 1000);
 ok("catalogue holds the main row only, listed market only", cat.marketIds.join() === "225,68" && cat.rows.length === 1 && cat.rows[0].specifier === "total=44.5" && cat.rows[0].book === "sportybet", cat);
 ok("catalogue odds kept numeric for display", cat.rows[0].outcomes.map((o) => o.odds).join() === "1.85,1.95", cat.rows[0]);
-ok("no Bangbet code anywhere in the booking path", !/BangBook|bangCode|bet-api\.bangbet/.test(read("parts/14-auto-parlay/12-book-slip-now.js") + read("shared/slip-book.js")) &&
-  /^\/\* Retired/.test(read("shared/slip-bangbet.js")));
-ok("page books SportyBet directly", /\/sporty\/book/.test(read("parts/14-auto-parlay/12-book-slip-now.js")) && /SportyBet code/.test(read("parts/14-auto-parlay/11-render-book.js")));
+ok("Bangbet only in double-tap mode, sport 16, module joined (LOCKED #53)", /bangbetOnly \? await bangCode\(accepted, "Bangbet code", batch\) : await sportyCode/.test(read("parts/14-auto-parlay/12-book-slip-now.js")) &&
+  /BangBook\.make\(legs, \{ sport: 16/.test(read("parts/14-auto-parlay/12-book-slip-now.js")) &&
+  /SLIP-BANGBET BEGIN/.test(read("shared/slip-bangbet.js")) && /@@ shared\/slip-bangbet\.js/.test(read("parts/ORDER-index.html")) &&
+  !/bangCode/.test(read("parts/14-auto-parlay/13-run-split-02.js") + read("parts/14-auto-parlay/14-run-random.js")));
+ok("page books SportyBet directly on single tap, 350ms double tap is Bangbet", /\/sporty\/book/.test(read("parts/14-auto-parlay/12-book-slip-now.js")) && /Book on SportyBet/.test(read("parts/14-auto-parlay/11-render-book.js")) && /\}, 350\);/.test(read("parts/14-auto-parlay/11-render-book.js")));
 console.log(`book: ${pass} passed, ${fail} failed`); if (fail) process.exit(1);

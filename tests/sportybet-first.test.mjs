@@ -73,7 +73,7 @@ ok("slip-book has no worth/paying price gate", !/worth|paying/.test(read("shared
 ok("edge lab has no CLV", !/clv|closing/i.test(read("shared/edge-lab.js")));
 ok("SportyBet booking cap is 50", /LIMIT = 50/.test(read("shared/slip-book.js")) && /MAX_BOOK_SELECTIONS = 50/.test(read("worker/book.js")));
 const book = read("parts/14-auto-parlay/12-book-slip-now.js");
-ok("booking is SportyBet directly, no Bangbet code", /\/sporty\/book/.test(book) && /bookSafe/.test(book) && !/BangBook|bangCode/.test(book + read("parts/14-auto-parlay/11-render-book.js")) && /SportyBet code/.test(read("parts/14-auto-parlay/11-render-book.js")));
+ok("booking: single tap SportyBet only, double tap Bangbet only (LOCKED #53)", /\/sporty\/book/.test(book) && /bookSafe/.test(book) && /bangbetOnly \? await bangCode/.test(book) && /sport: 16/.test(book) && /Book on SportyBet/.test(read("parts/14-auto-parlay/11-render-book.js")) && /"bangbet"\)/.test(read("parts/14-auto-parlay/11-render-book.js")) && /350/.test(read("parts/14-auto-parlay/11-render-book.js")));
 ok("winner never: no winner market active", !/219/.test(read("parts/16-debug/01-engine-debug.js").match(/AF_MARKETS[\s\S]*?AF_ACTIVE_MARKETS[^;]*/)[0]));
 const notes = JSON.parse(read("tools/locked-notes.json"));
 ok("locked note 50 recorded", notes.some((n) => n.n === 50 && /Bangbet/.test(n.title + n.now) && /1 Jan/.test(n.title + n.now)));
