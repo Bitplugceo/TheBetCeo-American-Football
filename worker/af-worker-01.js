@@ -1,8 +1,8 @@
 /* Split part 1 of 2 of worker/af-worker.js (maximum-split pilot; behaviour unchanged). */
 import { createEngineLock } from "./engine-lock.js";
-import { pushRoute, pushRenew, pushRetry, pushSettled } from "./push.js";
+import { pushRoute, pushRenew, pushRetry, pushSettled, pushTrust } from "./push.js";
 import { usageRoute, backgroundAllowed } from "./usage.js";
-import { hasStore, PREFIX } from "./store.js";
+import { hasStore, PREFIX, update } from "./store.js";
 import { learnPost, settleLearn, tuneThresholds, thresholdsGet, savedPredictions, leagueTrustPass, leagueTrustGet } from "./learn.js";
 import { picksGet, picksPost, settlePicks, SETTLE_EVERY_MIN } from "./picks.js";
 import { legacyRoute, legacyCron } from "./legacy.js";
@@ -13,7 +13,7 @@ import { appMirrorRoute } from "./af-worker-02.js";
 import { evidenceRoute } from "./evidence-route.js";
 /* Design: Every engine is locked by its worker. */
 export const TT_LOCK = createEngineLock({ pinVars: ["TT_ENGINE_PIN"], salt: "tt", bucket: (env) => env && env.TT_BUCKET });
-export const TT_PUSH_CFG = { engine: "af", name: "American Football", subject: "https://bitplugceo.github.io/TheBetCeo-American-Football/" };
+export const TT_PUSH_CFG = { engine: "af", name: "🏈 American Football", /* its own name and ball first in every notification, never another sport's */ subject: "https://bitplugceo.github.io/TheBetCeo-American-Football/" };
 export { SbGate as TtGate } from "./gate.js";
 
 export const BUILD = "af-worker-v1.0.0";
@@ -33,6 +33,20 @@ export default {
   async fetch(request, env, ctx) { const res = await engine.fetch(request, env, ctx); return new URL(request.url).pathname.startsWith("/app-mirror/") ? res : ownPagesOnly(request, res); },
   scheduled: (event, env, ctx) => engine.scheduled(event, env, ctx),
 };
+export const CRON_JOBS = { settle: SETTLE_EVERY_MIN * 6e4, learn: 10 * 6e4, trust: 55 * 6e4 };
+export function dueJobs(state, at) {
+  const s = state || {}, due = {};
+  Object.keys(CRON_JOBS).forEach((k) => { due[k] = !(Number(s[k]) > 0) || at - Number(s[k]) >= CRON_JOBS[k]; });
+  const d = new Date(at), tuneDay = d.toISOString().slice(0, 10);
+  due.tune = (d.getUTCHours() > 2 || d.getUTCHours() === 2 && d.getUTCMinutes() >= 25) && s.tuneDay !== tuneDay; /* nightly, caught up the same day if the 02:25 tick was missed */
+  return due;
+}
+export async function claimDueJobs(env, at) {
+  let due = dueJobs(null, at);
+  try { await update(env, "cron/due.json", {}, (doc) => { due = dueJobs(doc, at); Object.keys(CRON_JOBS).forEach((k) => { if (due[k]) doc[k] = at; }); if (due.tune) doc.tuneDay = new Date(at).toISOString().slice(0, 10); return doc; }); }
+  catch (_e) { /* the claim could not be written: run what is due rather than lose settlement for the day */ }
+  return due;
+}
 export const engine = {
   async fetch(request, env, ctx) {
     { const _mu = new URL(request.url); if (_mu.pathname.startsWith("/app-mirror/")) return await appMirrorRoute(request, _mu, "/TheBetCeo-American-Football/", "/American-Football/"); }
@@ -68,14 +82,20 @@ export const engine = {
     /* Design: Bangbet is read (worker/books.js) after everything else of this run */
     const last = booksLast(ctx); ctx = last.ctx;
     const at = (event && event.scheduledTime) || Date.now();
+    /* Settlement, learning and notifications run with the app closed, on this clock alone. They are due by
+       elapsed time, not by landing on one exact minute: a missed or delayed tick is caught up at the next
+       one instead of losing the hour (or the nightly tune). The usage cap rests only the heavy reading
+       below; it never stops picks settling, the learner, or a notification already owed. */
+    if (hasStore(env)) ctx.waitUntil((async () => {
+      const due = await claimDueJobs(env, at);
+      const r = await pushRetry(env, TT_PUSH_CFG).catch((e) => ({ error: String(e && e.message || e) })); if (r) console.log("push again", JSON.stringify(r));
+      if (due.settle) { try { const s = await settlePicks(env, at), items = s.notify || []; delete s.notify; if (items.length) s.push = await pushSettled(env, TT_PUSH_CFG, items); console.log("settle", JSON.stringify(s)); } catch (e) { console.log("settle failed", String(e && e.message || e)); } }
+      if (due.learn) { try { console.log("learn settle", JSON.stringify(await settleLearn(env, at))); } catch (e) { console.log("learn settle failed", String(e && e.message || e)); } }
+      if (due.trust) { try { const t = await leagueTrustPass(env, at); t.push = await pushTrust(env, TT_PUSH_CFG, t.states, at); delete t.states; console.log("league trust", JSON.stringify(t)); } catch (e) { console.log("league trust failed", String(e && e.message || e)); } }
+      if (due.tune) { try { console.log("learn tune", JSON.stringify(await tuneThresholds(env, at))); } catch (e) { console.log("learn tune failed", String(e && e.message || e)); } }
+    })());
     const bg = await backgroundAllowed(env);
-    if (!bg.ok) { console.log("background paused: account used " + bg.used + " of the " + bg.cap + " background share today"); return; }
-    if (hasStore(env)) ctx.waitUntil(pushRetry(env, TT_PUSH_CFG).then((r) => { if (r) console.log("push again", JSON.stringify(r)); }));
-    if (hasStore(env) && new Date(at).getUTCMinutes() % SETTLE_EVERY_MIN === 0) ctx.waitUntil(settlePicks(env, at).then(async (r) => { const items = r.notify || []; delete r.notify; if (items.length) r.push = await pushSettled(env, TT_PUSH_CFG, items); console.log("settle", JSON.stringify(r)); }).catch((e) => console.log("settle failed", String(e && e.message || e))));
-    { const _d = new Date(at), _m = _d.getUTCMinutes();
-      if (hasStore(env) && _m % 10 === 5) ctx.waitUntil(settleLearn(env, at).then((r) => console.log("learn settle", JSON.stringify(r))).catch((e) => console.log("learn settle failed", String(e && e.message || e))));
-      if (hasStore(env) && _m === 45) ctx.waitUntil(leagueTrustPass(env, at).then((r) => console.log("league trust", JSON.stringify(r))).catch((e) => console.log("league trust failed", String(e && e.message || e))));
-      if (hasStore(env) && _d.getUTCHours() === 2 && _m === 25) ctx.waitUntil(tuneThresholds(env, at).then((r) => console.log("learn tune", JSON.stringify(r))).catch((e) => console.log("learn tune failed", String(e && e.message || e)))); }
+    if (!bg.ok) { console.log("background reading paused: account used " + bg.used + " of the " + bg.cap + " background share today (settlement, learning and notifications still ran)"); return; }
     ctx.waitUntil(legacyCron(env, at, espnCron, null).then((r) => console.log("cron", JSON.stringify(r).slice(0, 600))).catch((e) => console.log("cron failed", String(e && e.message || e))));
     try { /* the line recorder puts away what they answer */ last.run(env.TT_BUCKET, at, (got) => linesBooks(env.TT_BUCKET, got, at)); } catch (_b) {}
   },

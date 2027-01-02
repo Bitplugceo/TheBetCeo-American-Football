@@ -17,7 +17,7 @@ export async function pushLoad(env) {
   const text = await o.text(); let j = null; try { j = JSON.parse(text); } catch (_e) {}
   const whole = !!j && typeof j === "object" && !Array.isArray(j) && (j.subs === undefined || Array.isArray(j.subs)); Object.assign(def, whole ? j : j && typeof j === "object" && !Array.isArray(j) ? Object.assign({}, j, { subs: [] }) : {});
   /* only what can be used is taken; the rest is kept aside like a file that can not be read */
-  def.subs = def.subs.filter((s) => s && typeof s === "object" && typeof s.endpoint === "string" && pushKeysOk(s)); ["log", "out", "gone"].forEach((k) => { if (!Array.isArray(def[k])) def[k] = []; }); def.out = def.out.filter((m) => m && m.id && m.msg && Array.isArray(m.had)); def.gone = def.gone.filter((s) => s && s.endpoint && s.auth && Date.now() - s.at < 30 * 864e5);
+  def.subs = def.subs.filter((s) => s && typeof s === "object" && typeof s.endpoint === "string" && pushKeysOk(s)); ["log", "out", "gone", "toldIds"].forEach((k) => { if (!Array.isArray(def[k])) def[k] = []; }); def.toldIds = def.toldIds.filter((x) => x && x.id && Date.now() - x.at < 7 * 864e5); if (!def.trust || typeof def.trust !== "object" || Array.isArray(def.trust)) def.trust = null; def.out = def.out.filter((m) => m && m.id && m.msg && Array.isArray(m.had)); def.gone = def.gone.filter((s) => s && s.endpoint && s.auth && Date.now() - s.at < 30 * 864e5);
   Object.defineProperty(def, "etag", { value: o.etag || "" }); if (!whole) Object.defineProperty(def, "raw", { value: text }); return def;
 }
 export async function pushChange(env, change) {
@@ -84,6 +84,6 @@ export async function pushEncrypt(p256dh, authSecret, plaintext, fixed) {
 export async function pushSendOne(sub, msg, vapid, subject) {
   const body = await pushEncrypt(sub.keys.p256dh, sub.keys.auth, pushTxt(JSON.stringify(msg)));
   const jwt = await pushJwt(sub.endpoint, vapid, subject);
-  const r = await fetch(sub.endpoint, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high", Authorization: "vapid t=" + jwt + ", k=" + vapid.pub }, body: body });
+  const r = await fetch(sub.endpoint, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high", Topic: String(msg.tag || "push").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32), /* a phone offline gets only the newest of a kind, not the whole queue */ Authorization: "vapid t=" + jwt + ", k=" + vapid.pub }, body: body });
   return r.status;
 }

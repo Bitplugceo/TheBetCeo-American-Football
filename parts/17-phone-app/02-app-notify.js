@@ -2,9 +2,9 @@
 /* Design: Notifications also arrive with the app closed; the bell sits before the gold title of the debug page. */
 (function () {
   "use strict";
-  var P = "af", NAME = "American Football", W = "https://thebetceo-tabletennis.dianatiaseca06.workers.dev";
+  var P = "af", NAME = "🏈 American Football", /* its own name and ball in every notification, never another sport's */ W = "https://thebetceo-tabletennis.dianatiaseca06.workers.dev";
   var KEY = P.toUpperCase() + "_NOTIFY_V1", SUBKEY = P.toUpperCase() + "_PUSH_SUB_V2";
-  function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true, ap: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
+  function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true, ap: true, offline: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
   function saveCfg(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_e) {} }
   function txt(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function perm() { return typeof Notification === "undefined" ? "unsupported" : Notification.permission; }
@@ -14,7 +14,7 @@
       if (kind !== "test" && !cfg()[kind]) return false;
       if (perm() !== "granted") return false;
       var reg = await swReg();
-      if (reg && reg.showNotification) try { await reg.showNotification(title, { body: body, tag: tag || kind, icon: "icons/app-192.png" }); return true; } catch (_sw) {}
+      if (reg && reg.showNotification) try { await reg.showNotification(title, { body: body, tag: tag || kind, icon: "icons/app-192.png", badge: "icons/app-192.png", renotify: false }); return true; } catch (_sw) {}
       new Notification(title, { body: body, tag: tag || kind }); return true;
     } catch (_e) { return false; }
   }
@@ -67,25 +67,61 @@
   }
   function keyOf(p) { return String(p.signature || p.id || p.pickId || (p.eventId + "|" + p.marketKey + "|" + p.line + "|" + p.side)); }
   function statusOf(p) { return String(p.resultStatus || p.status || "pending").toLowerCase(); }
-  var seen = null, owed = {};
-  /* a message that could not be shown (not allowed yet) is tried again for an hour */
-  function tell(k, title, body) { owed[k] = { at: Date.now(), title: title, body: body }; pay(k); }
-  function pay(k) { var o = owed[k]; if (!o || o.busy) return; if (Date.now() - o.at > 36e5 || !cfg().settled) { delete owed[k]; return; } o.busy = true; show("settled", o.title, o.body, P + "-settled-" + k).then(function (ok) { o.busy = false; if (ok && owed[k] === o) delete owed[k]; }); }
+  var seen = null, owed = null;
+  /* one message for a whole batch, never one ring per pick; a batch that could not be shown
+     (not allowed yet) is tried again for an hour, merged with any batch that follows it */
+  function tell(lines) {
+    var now = Date.now();
+    if (!owed || now - owed.at > 36e5) owed = { at: now, lines: [] };
+    lines.forEach(function (l) { if (owed.lines.indexOf(l) < 0) owed.lines.push(l); });
+    pay();
+  }
+  function pay() {
+    var o = owed; if (!o || o.busy || !o.lines.length) return;
+    if (Date.now() - o.at > 36e5 || !cfg().settled) { owed = null; return; }
+    var lines = o.lines.slice(), counts = { win: 0, loss: 0, push: 0 };
+    lines.forEach(function (l) { if (l.indexOf("✅") >= 0) counts.win++; else if (l.indexOf("❌") >= 0) counts.loss++; else counts.push++; });
+    var title = lines.length === 1 ? NAME + " · " + lines[0].split("\n")[0]
+      : NAME + " · " + lines.length + " settled: " + [counts.win ? counts.win + " ✅" : "", counts.loss ? counts.loss + " ❌" : "", counts.push ? counts.push + " ➖" : ""].filter(Boolean).join(" ");
+    var body = lines.length === 1 ? (lines[0].split("\n")[1] || "") : lines.slice(0, 5).map(function (l) { return l.replace("\n", " · "); }).join("\n") + (lines.length > 5 ? "\n… and " + (lines.length - 5) + " more in Tracked Picks" : "");
+    o.busy = true;
+    show("settled", title, body, P + "-settled-" + new Date().toISOString().slice(0, 10)).then(function (ok) {
+      o.busy = false;
+      if (ok && owed === o) { o.lines = o.lines.filter(function (l) { return lines.indexOf(l) < 0; }); if (!o.lines.length) owed = null; }
+    });
+  }
   function settledWatch() {
     try {
-      if (push.on) { seen = null; owed = {}; return; }
-      Object.keys(owed).forEach(pay);
-      var cur = {}, first = seen === null;
+      if (push.on) { seen = null; owed = null; return; }
+      pay();
+      var cur = {}, first = seen === null, lines = [];
       picks().forEach(function (p) {
         if (!p || p.lean) return;
         var k = keyOf(p), st = statusOf(p); cur[k] = st;
-        if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) tell(k, (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p));
-        else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st && !/manual|^$/i.test(String(p.settledBy || p.settlementSource || ""))) tell(k, "Corrected: " + (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p) + " · the final score changed an early result");
+        if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) lines.push((st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p) + "\n" + matchLabel(p));
+        else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st && !/manual|^$/i.test(String(p.settledBy || p.settlementSource || ""))) lines.push("Corrected: " + (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p) + "\n" + matchLabel(p) + " · the final score changed an early result");
       });
       seen = cur;
+      if (lines.length) tell(lines);
     } catch (_e) {}
   }
   setInterval(settledWatch, 30000); setTimeout(function () { settledWatch(); }, 4000);
+  /* offline is said once, under one tag that the back-online message replaces; flapping connection
+     inside half an hour rings nobody again. Settlement and learning keep running on the server. */
+  var offAt = 0, offShown = false;
+  function netWatch() {
+    try {
+      if (navigator.onLine === false) {
+        if (offShown || Date.now() - offAt < 18e5) return;
+        offAt = Date.now();
+        show("offline", NAME + " · offline", "No connection. The saved copy is shown; settlement and learning continue on the server, and notifications arrive when you are back online.", P + "-offline").then(function (ok) { offShown = !!ok; });
+      } else if (offShown) {
+        offShown = false;
+        show("offline", NAME + " · back online", "Connection is back. Anything settled while you were offline is in Tracked Picks.", P + "-offline");
+      }
+    } catch (_e) {}
+  }
+  if (window.addEventListener) { window.addEventListener("offline", netWatch); window.addEventListener("online", netWatch); }
   window[P + "ApDone"] = function (body) { show("ap", NAME + " Auto Parlay finished", String(body || "Run finished"), P + "-ap-done"); };
   setTimeout(function () { if (perm() === "granted") ensurePush(false); }, 6000);
   /* a sign-up that did not work is tried again each minute, and one that did is told to the server again twice a day */

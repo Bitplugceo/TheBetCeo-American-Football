@@ -23,34 +23,86 @@ export function pushSettledMessage(cfg, items) {
   const line = (x) => (PUSH_ICON[x.st] || "") + " " + (x.pk || "pick") + (x.mt ? " · " + x.mt : "") + (x.sc ? " (" + x.sc + ")" : "");
   if (items.length === 1) {
     const x = items[0], word = { win: "WIN", loss: "LOSS", push: "PUSH", void: "VOID", final: "FINAL", off: "NOT PLAYED" }[x.st] || "";
-    return { title: (PUSH_ICON[x.st] || "") + " " + word + " · " + (x.pk || cfg.name), body: (x.mt || "") + (x.sc ? " · " + x.sc : ""), tag: cfg.engine + "-settled-" + Date.now() };
+    return { title: cfg.name + " · " + (PUSH_ICON[x.st] || "") + " " + word + " · " + (x.pk || ""), body: (x.mt || "") + (x.sc ? " · " + x.sc : ""), tag: cfg.engine + "-settled-" + new Date().toISOString().slice(0, 10) }; /* own sport name first: under another sport's app the phone still shows whose pick this is; one tag a day, so a new batch replaces the old instead of stacking */
   }
   const c = (k) => items.filter((x) => x.st === k).length;
   const parts = [["win", "✅"], ["loss", "❌"], ["push", "➖"], ["void", "⚪"], ["final", "🏁"], ["off", "⏸"]].filter(([k]) => c(k)).map(([k, ic]) => c(k) + " " + ic);
   const shown = items.slice(0, 5).map(line); if (items.length > 5) shown.push("… and " + (items.length - 5) + " more in Tracked Picks");
-  return { title: cfg.name + " · " + items.length + " settled: " + parts.join(" "), body: shown.join("\n"), tag: cfg.engine + "-settled-" + Date.now() };
+  return { title: cfg.name + " · " + items.length + " settled: " + parts.join(" "), body: shown.join("\n"), tag: cfg.engine + "-settled-" + new Date().toISOString().slice(0, 10) };
 }
 /* Design (as in the owner's VCF app): a message is written down before it goes out, and it stays there until every phone has it: tried again after 1, 4, 16 and 64 minutes and then every two hours, for twelve hours.
    Each phone gets it once. A message that found no phone waits for one in the same time */
-export const PUSH_KEEP_MS = 12 * 36e5, PUSH_OUT_MAX = 20;
+export const PUSH_KEEP_MS = 12 * 36e5, PUSH_OUT_MAX = 20, PUSH_BATCH_MS = 10 * 6e4;
+/* Batch, do not flood: the first settled batch goes at once; more picks settling inside ten minutes join one
+   queued message instead of ringing again and again. A pick already told (same id) is never told twice. */
 export async function pushSettled(env, cfg, items) {
   try {
-    const msg = pushSettledMessage(cfg, items); if (!msg) return null; const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8);
-    await pushChange(env, (x) => { x.out = x.out.concat({ id, at: now, next: now + 6e4, n: 0, had: [], msg }).slice(-PUSH_OUT_MAX); }); return await pushOut(env, cfg, id);
+    items = (items || []).filter(Boolean); if (!items.length) return null; const now = Date.now();
+    let plan = null;
+    await pushChange(env, (x) => {
+      const told = new Set((x.toldIds || []).map((t) => t.id)), fresh = [], seen = new Set();
+      items.forEach((it) => { if (it.id && (told.has(it.id) || seen.has(it.id))) return; if (it.id) seen.add(it.id); fresh.push(it); });
+      if (!fresh.length) { plan = { deduped: items.length }; return; }
+      x.toldIds = (x.toldIds || []).concat(fresh.filter((it) => it.id).map((it) => ({ id: it.id, at: now }))).slice(-400);
+      const queued = x.out.find((m) => m.kind === "settled" && m.wait && !m.had.length);
+      if (queued) { queued.items = (queued.items || []).concat(fresh); queued.msg = pushSettledMessage(cfg, queued.items); plan = queued.next <= now ? { send: queued.id, items: fresh.length } : { queued: queued.id, items: fresh.length }; return; }
+      const last = Number(x.settledAt) || 0, wait = last && now - last < PUSH_BATCH_MS ? last + PUSH_BATCH_MS : 0;
+      const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+      x.out = x.out.concat({ id, kind: "settled", wait: !!wait, items: fresh, at: now, next: wait || now + 6e4, n: 0, had: [], msg: pushSettledMessage(cfg, fresh) }).slice(-PUSH_OUT_MAX);
+      if (!wait) x.settledAt = now;
+      plan = wait ? { queued: id, items: fresh.length, at: wait } : { send: id, items: fresh.length };
+    });
+    if (plan && plan.send) return Object.assign(await pushOut(env, cfg, plan.send) || {}, plan);
+    return plan;
+  } catch (e) { return { error: String(e && e.message || e) }; }
+}
+/* League pause/reopen, with hysteresis: a change is only announced after it is still true at a later pass
+   at least two hours on, so a league flapping paused/reopened rings nobody; what survives is told once,
+   all leagues of a pass in one message, and at most one such message in six hours. The pause itself is
+   unchanged: this only governs the telling. First sight is a silent baseline, never a flood. */
+export const PUSH_TRUST_CONFIRM_MS = 2 * 36e5, PUSH_TRUST_GAP_MS = 6 * 36e5;
+export function pushTrustMessage(cfg, rows) {
+  const paused = rows.filter((r) => r.to === "paused"), open = rows.filter((r) => r.to !== "paused");
+  const line = (r) => (r.to === "paused" ? "⏸ Paused: " : "▶️ Reopened: ") + r.lg;
+  const title = cfg.name + " · " + [paused.length ? paused.length + " league" + (paused.length > 1 ? "s" : "") + " paused" : "", open.length ? open.length + " reopened" : ""].filter(Boolean).join(", ");
+  return { title, body: rows.slice(0, 6).map(line).join("\n") + (rows.length > 6 ? "\n… and " + (rows.length - 6) + " more in League trust" : ""), tag: cfg.engine + "-league-trust" };
+}
+export async function pushTrust(env, cfg, states, now) {
+  try {
+    now = now || Date.now(); states = states || {}; let plan = null;
+    await pushChange(env, (x) => {
+      if (!x.trust) { x.trust = { told: Object.assign({}, states), pending: {}, lastAt: 0 }; plan = { baseline: Object.keys(states).length }; return; }
+      const t = x.trust; t.told = t.told || {}; t.pending = t.pending || {};
+      Object.keys(states).forEach((lg) => {
+        const to = states[lg] === "paused" ? "paused" : "open", was = t.told[lg] === "paused" ? "paused" : "open";
+        if (to === was) { delete t.pending[lg]; return; }
+        if (!t.pending[lg] || t.pending[lg].to !== to) t.pending[lg] = { to, since: now };
+      });
+      Object.keys(t.pending).forEach((lg) => { if (!(lg in states)) delete t.pending[lg]; });
+      const ready = Object.keys(t.pending).filter((lg) => now - t.pending[lg].since >= PUSH_TRUST_CONFIRM_MS).sort().map((lg) => ({ lg, to: t.pending[lg].to }));
+      if (!ready.length) { plan = { pending: Object.keys(t.pending).length }; return; }
+      if (t.lastAt && now - t.lastAt < PUSH_TRUST_GAP_MS) { plan = { waiting: ready.length }; return; }
+      ready.forEach((r) => { t.told[r.lg] = r.to; delete t.pending[r.lg]; }); t.lastAt = now;
+      const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+      x.out = x.out.concat({ id, kind: "trust", at: now, next: now + 6e4, n: 0, had: [], msg: pushTrustMessage(cfg, ready) }).slice(-PUSH_OUT_MAX);
+      plan = { send: id, told: ready.length };
+    });
+    if (plan && plan.send) return Object.assign(await pushOut(env, cfg, plan.send) || {}, plan);
+    return plan;
   } catch (e) { return { error: String(e && e.message || e) }; }
 }
 export async function pushOut(env, cfg, id) {
   const st = await pushLoad(env), m = st.out.find((x) => x.id === id); if (!m) return null;
   const left = st.subs.filter((s) => !s.off && m.had.indexOf(s.endpoint) < 0), r = left.length ? await pushSendAll(env, st, cfg, m.msg, true, new Set(m.had)) : null, code = (s) => (r && r.by ? r.by.get(s.endpoint) : 0), got = left.filter((s) => code(s) >= 200 && code(s) < 300).map((s) => s.endpoint), gone = left.filter((s) => [404, 410, -2].includes(code(s))).length;
   const done = st.subs.length > 0 && got.length + gone === left.length && (!left.length || m.had.length + got.length > 0);
-  await pushChange(env, (x) => { const o = x.out.find((y) => y.id === id); if (!o) return; if (done) { x.out = x.out.filter((y) => y.id !== id); return; } o.had = o.had.concat(got); o.n += 1; o.next = Date.now() + Math.min(72e5, 6e4 * Math.pow(4, o.n - 1)); });
+  await pushChange(env, (x) => { const o = x.out.find((y) => y.id === id); if (!o) return; if (o.kind === "settled" && got.length) x.settledAt = Date.now(); if (done) { x.out = x.out.filter((y) => y.id !== id); return; } o.had = o.had.concat(got); o.n += 1; o.next = Date.now() + Math.min(72e5, 6e4 * Math.pow(4, o.n - 1)); });
   const said = { sent: got.length, subs: st.subs.length }; if (r) said.codes = r.codes; return said;
 }
 /* at every tick of the clock: what is still owed */
 export async function pushRetry(env, cfg) {
   try {
     if (!pushBucket(env)) return null; const now = Date.now(), st = await pushLoad(env); if (!st.out.some((m) => m.next <= now || now - m.at > PUSH_KEEP_MS)) return null;
-    let mine = []; await pushChange(env, (x) => { mine = []; x.out = x.out.filter((m) => now - m.at <= PUSH_KEEP_MS); x.out.forEach((m) => { if (m.next <= now) { m.next = now + 10 * 6e4; mine.push(m.id); } }); });
+    let mine = []; await pushChange(env, (x) => { mine = []; x.out = x.out.filter((m) => now - m.at <= PUSH_KEEP_MS); x.out.forEach((m) => { if (m.next <= now) { m.next = now + 10 * 6e4; delete m.wait; mine.push(m.id); } }); });
     const all = []; for (const id of mine) all.push(await pushOut(env, cfg, id)); return { tried: mine.length, sent: all.reduce((n, r) => n + (r && r.sent || 0), 0) };
   } catch (e) { return { error: String(e && e.message || e) }; }
 }

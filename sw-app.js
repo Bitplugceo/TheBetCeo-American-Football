@@ -72,7 +72,11 @@ async function openFile(e, u) {
 }
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil((async () => { const u = new URL(SCOPE_PATH, self.location.href); if (!await savedCopy(u)) await newest(u, null); })().catch(() => undefined));
+  e.waitUntil((async () => {
+    const u = new URL(SCOPE_PATH, self.location.href); if (!await savedCopy(u)) await newest(u, null);
+    /* the manifest and icons are kept too, so the app and its notifications open offline from the first install */
+    for (const rel of ["manifest.json", "icons/app-192.png", "icons/app-512.png"]) { try { const f = new URL(SCOPE_PATH + rel, self.location.href); if (!await savedCopy(f)) await newest(f, null); } catch (_e) {} }
+  })().catch(() => undefined));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
@@ -88,7 +92,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request; if (req.method !== "GET") return;
   const u = new URL(req.url);
   if (u.origin !== self.location.origin) return;
-  if (!mine(u)) { if (req.mode === "navigate" && u.pathname.indexOf(SCOPE_PATH) === 0) e.respondWith(fetch(req).catch(() => sorry("<p>No connection, and this sport was not opened on this phone yet.</p><p><a href='/'>Back to basketball</a></p>"))); return; }
+  if (!mine(u)) { if (req.mode === "navigate" && u.pathname.indexOf(SCOPE_PATH) === 0) e.respondWith(fetch(req).catch(() => sorry("<p>No connection, and this sport was not opened on this phone yet.</p><p><a href='/'>Back to American Football 🏈</a></p>"))); return; }
   e.respondWith((async () => {
     try { return await openFile(e, u); }
     catch (err) {
@@ -112,8 +116,8 @@ self.addEventListener("message", (e) => {
   }
 });
 self.addEventListener("push", (e) => {
-  let d = {}; try { d = e.data ? e.data.json() : {}; if (!d || typeof d !== "object") d = { body: d == null ? "" : String(d) }; } catch (_e) { d = { title: "American Football", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(String(d.title || "American Football"), { body: String(d.body || ""), tag: String(d.tag || "push"), icon: "icons/app-192.png" }) /* some phones refuse the extra parts: a plain message always appears */ .catch(() => self.registration.showNotification(String(d.title || "TheBetCeo"), { body: String(d.body || "") })));
+  let d = {}; try { d = e.data ? e.data.json() : {}; if (!d || typeof d !== "object") d = { body: d == null ? "" : String(d) }; } catch (_e) { d = { title: "🏈 American Football", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(String(d.title || "🏈 American Football"), { body: String(d.body || ""), tag: String(d.tag || "push"), icon: "icons/app-192.png", badge: "icons/app-192.png", renotify: false }) /* some phones refuse the extra parts: a plain message always appears */ .catch(() => self.registration.showNotification(String(d.title || "🏈 American Football"), { body: String(d.body || "") })));
 });
 /* Design (as in the owner's VCF app): the iPhone gave the app a new address for its messages, or took the old one away. The server is told at once, with the app closed: the old address and its secret show that it is the same phone. No PIN is kept here */
 async function renewPush(e) {

@@ -28,7 +28,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), 
 const visible = await page.evaluate(() => document.body.innerText);
 ok("no visible text names the old engine", !/table\s*tennis|ping\s*pong/i.test(visible));
 ok("no old names left in the page code", !new RegExp("\\b" + OLD + "|\\b" + old + "[A-Z]|\\bg_" + old).test(html.replace(/thebetceo-tabletennis\.dianatiaseca06/g, "")));
-ok("notifications say American Football", /"American Football"/.test(sw) && !/table tennis/i.test(sw));
+ok("notifications say American Football 🏈", /"🏈 American Football"/.test(sw) && !/table tennis/i.test(sw));
 ok("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log("american football names page tests: " + pass + " passed, " + fail + " failed");

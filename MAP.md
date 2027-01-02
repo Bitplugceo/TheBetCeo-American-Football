@@ -177,8 +177,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 97 | `parts/17-phone-app/01-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 153, 156, 164 | open |
-| 98 | `parts/17-phone-app/02-app-notify-02.js` | 31 | appNotifyPanel | 96, 99, 147, 152, 164 | open |
-| 99 | `parts/17-phone-app/02-app-notify.js` | 101 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 13 more | 37, 62, 78, 98, 150, 159, 162, 164 | open |
+| 98 | `parts/17-phone-app/02-app-notify-02.js` | 32 | appNotifyPanel | 96, 99, 147, 152, 164 | open |
+| 99 | `parts/17-phone-app/02-app-notify.js` | 137 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 14 more | 37, 62, 78, 98, 150, 159, 162, 164 | open |
 | 100 | `parts/17-phone-app/03-app-fullbleed.js` | 32 | solid, bgOf, overlayAt, check, soon, start | 153 | open |
 | 101 | `parts/17-phone-app/04-refresh-on-open-02.js` | 15 | __refreshOnOpen | 102 | open |
 | 102 | `parts/17-phone-app/04-refresh-on-open.js` | 101 | touched, busy, held, offer, typing, reloadOnce, askWorker, check | 60, 87, 101, 150, 152, 156, 215 | open |
@@ -259,7 +259,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 165 | `worker/af-worker-01.js` | 97 | ownPagesOnly, ratingsRoute, TT_LOCK, TT_PUSH_CFG, BUILD, CORS, json, OWN_PAGE and 3 more | 166, 167, 176, 181, 182, 183, 185, 190, 191, 193 | open |
+| 165 | `worker/af-worker-01.js` | 117 | ownPagesOnly, dueJobs, claimDueJobs, ratingsRoute, TT_LOCK, TT_PUSH_CFG, BUILD, CORS and 6 more | 166, 167, 176, 181, 182, 183, 185, 190, 191, 193 | open |
 | 166 | `worker/af-worker-02.js` | 24 | appMirrorRoute | 165, 167 | open |
 | 167 | `worker/af-worker.js` | 5 |  | 165, 166 | open |
 | 168 | `worker/book-lines.js` | 89 | sportyCatalogue, market, joinLines, joinGames, NTH, boxOf, group | 169, 175, 176 | open |
@@ -292,7 +292,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 195 | `worker/picks-02.js` | 62 | picksGet, settlePicks, goneNow, newerPick, newestOf | 194, 196, 200, 202, 203 | open |
 | 196 | `worker/picks.js` | 4 |  | 165, 194, 195 | open |
 | 197 | `worker/push-01.js` | 89 | pushBucket, pushB64u, pushUnb64u, pushCat, pushHmac, pushLoad, pushChange, pushKeysOk and 11 more | 198, 200 | open |
-| 198 | `worker/push-02.js` | 100 | pushSendAll, pushSettledMessage, pushSettled, pushOut, pushRetry, pushCleanSub, pushRenew, pushRoute and 2 more | 197, 200 | open |
+| 198 | `worker/push-02.js` | 152 | pushSendAll, pushSettledMessage, pushSettled, pushTrustMessage, pushTrust, pushOut, pushRetry, pushCleanSub and 5 more | 197, 200 | open |
 | 199 | `worker/push-03.js` | 8 | pushItemOf | 200 | open |
 | 200 | `worker/push.js` | 5 |  | 165, 195, 197, 198, 199 | open |
 | 201 | `worker/registry.js` | 7 | identity, RETENTION, TOURNAMENTS, tournament |  | open |
@@ -304,7 +304,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 205 | `sw-app.js` | 143 | mine, relPath, keyOf, timed, savedCopy, isHome, sameBytes, roomLeft and 15 more |  | open |
+| 205 | `sw-app.js` | 147 | mine, relPath, keyOf, timed, savedCopy, isHome, sameBytes, roomLeft and 15 more |  | open |
 
 ## 23. Jobs and tools that run on GitHub
 
@@ -369,7 +369,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 257 | `.github/workflows/deploy-af-worker.yml` | 134 |  | 212 | open |
 | 258 | `.github/workflows/locked-inputs.yml` | 19 |  | 212 | open |
 | 259 | `.github/workflows/shadow-run.yml` | 93 |  | 212, 214, 217, 251, 252 | open |
-| 260 | `.github/workflows/tests.yml` | 205 |  | 212 | open |
+| 260 | `.github/workflows/tests.yml` | 206 |  | 212 | open |
 
 ## The paths between the files
 
