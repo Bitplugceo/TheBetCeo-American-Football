@@ -3,7 +3,7 @@ import { createEngineLock } from "./engine-lock.js";
 import { pushRoute, pushRenew, pushRetry, pushSettled, pushTrust } from "./push.js";
 import { usageRoute, backgroundAllowed } from "./usage.js";
 import { hasStore, PREFIX, update } from "./store.js";
-import { learnPost, settleLearn, tuneThresholds, thresholdsGet, savedPredictions, leagueTrustPass, leagueTrustGet } from "./learn.js";
+import { learnPost, settleLearn, tuneThresholds, thresholdsGet, savedPredictions, leagueTrustPass, leagueTrustGet, leagueRelease } from "./learn.js";
 import { picksGet, picksPost, settlePicks, SETTLE_EVERY_MIN } from "./picks.js";
 import { legacyRoute, legacyCron } from "./legacy.js";
 import { booksLast } from "./books.js";
@@ -61,6 +61,12 @@ export const engine = {
       if (p === "/health") return json({ ok: true, build: BUILD, sport: "American Football", store: hasStore(env), see: "/af/health" });
       { const _pu = new URL(request.url); const pr = await pushRoute(request, _pu, env, TT_PUSH_CFG); if (pr) return pr; }
       if (p === "/af/ratings") return ratingsRoute(request, env);
+      if (p === "/af/league-release") {
+        if (!hasStore(env)) return json({ ok: false, error: "no_r2_binding" }, 503);
+        if (request.method !== "POST") return json({ ok: false, error: "post_required" }, 405);
+        const b = await request.json().catch(() => null);
+        const r = await leagueRelease(env, b && b.league, Date.now()); return json(r.body, r.status);
+      }
       if (p === "/af/learn" || p === "/af/thresholds" || p === "/af/league-trust" || p === "/af/predictions") {
         if (!hasStore(env)) return json({ ok: false, error: "no_r2_binding" }, 503);
         if (p === "/af/thresholds") return json(await thresholdsGet(env));

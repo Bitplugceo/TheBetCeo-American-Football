@@ -57,3 +57,41 @@ function trackerCorrelationBlock(lg, A, B) {
 }
 /* Design: one pick per game and market, the same on every screen. It moves with the bookmaker's line, or becomes NO PLAY; the background run's newest prediction and the bookmaker's list bring the line of now.
    A handicap is stored as the home side's margin (OVER = home, UNDER = away); here it becomes the home side's line, like the bookmaker writes it. */
+/* LOCKED NOTE #54: old saved predictions are corrected to the rules of
+   1-2 Jan 2027 (odds/price decide nothing, percentage edge
+   thresholds, winner never, NO PLAY grade NaN and hidden from Tracked
+   Picks). A settled pick keeps its result, score and settled time exactly;
+   only the corrected verdict stands beside them. A pending pick that no
+   longer plays becomes NO PLAY. Price fields are stripped. Unknown edge:
+   kept, never guessed. */
+const AF_REGRADE_VERSION = "af-regrade-2027-01-02-v1";
+function afRegradeSavedPicks() {
+  let changed = 0;
+  (g_tracker.picks || []).forEach((p) => {
+    if (!p || typeof p !== "object") return;
+    ["paid", "price", "priceReceipt", "shadowPrice", "closingPrice", "clv", "evPerUnit"].forEach((k) => { if (k in p) { delete p[k]; changed++; } });
+    if (p.regradeVersion === AF_REGRADE_VERSION) return;
+    const mk = String(p.marketKey || "").toLowerCase(), lk = leagueKeyOf(p.leagueKey || p.lk || p.league || "") || "nfl";
+    const settled = /^(win|loss|push|void)$/.test(String(p.resultStatus || "").toLowerCase());
+    const wasPlay = String(p.pick || "").trim().toUpperCase() !== "NO PLAY" && p.nowOff !== true;
+    let verdict = wasPlay ? "PLAY" : "NO PLAY", reason = "";
+    if (mk === "win" || mk === "winner") { verdict = "NO PLAY"; reason = "Winner market is never played"; }
+    else if (wasPlay && AF_ACTIVE_MARKETS.includes(mk)) {
+      const pct = AF_SPORTY_FIRST.edgePct(mk, p.edge, p.line, AF_SPORTY_FIRST.baseTotal(lk));
+      const need = AF_SPORTY_FIRST.needPct(lk, mk);
+      if (Number.isFinite(pct) && pct + 1e-9 < need) { verdict = "NO PLAY"; reason = "Edge " + pct.toFixed(2) + "% below the percentage threshold " + need.toFixed(2) + "% for " + mk; }
+      else reason = Number.isFinite(pct) ? "Clears the percentage edge threshold; odds no longer decide" : "Kept: no stored edge to re-judge under the percentage thresholds";
+    }
+    if (verdict === "NO PLAY") {
+      p.grade = "NaN";
+      if (!settled && wasPlay) { p.blockedPick = p.blockedPick || p.pick; p.pick = "NO PLAY"; p.nowOff = true; p.regradeNowOff = true; p.isLock = false; }
+    }
+    p.regradeVersion = AF_REGRADE_VERSION; p.regradedAt = Date.now();
+    p.regradedPlayStatus = verdict; p.regradeReason = reason;
+    p.regradeChanged = verdict !== (wasPlay ? "PLAY" : "NO PLAY");
+    p.regradeSettledPreserved = settled;
+    changed++;
+  });
+  if (changed) trackerSave();
+  return changed;
+}

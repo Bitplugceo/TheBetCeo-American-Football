@@ -20,6 +20,7 @@ function afResolveRenderedPick(idx) {
   return sig ? (g_tracker.picks.find((x) => x && x.signature === sig) || null) : null;
 }
 function renderTracker() {
+  try { afRegradeSavedPicks(); } catch (_rg) {}
   try { afOnePick.changed(); afOnePick.fresh(); } catch (_op) {}
   const body = document.getElementById("trackedPicksBody"), empty = document.getElementById("trackerEmpty"), panel = document.getElementById("trackerAnalyticsPanel"), sumEl = document.getElementById("trackerSummary");
   if (!body) return;
@@ -53,7 +54,7 @@ function renderTracker() {
     sumEl.appendChild(bar); if (kept) bar.querySelector('[data-auto-filter="' + kept + '"]').focus({ preventScroll: true }); /* the keyboard keeps its place */
   } catch (_afE) {}
   /* Design (owner's order of 23 Dec 2026): a pick that turned to NO PLAY leaves the table at once. It stays saved until its game starts, so it is back when its line is playable again. */
-  const shownPicks = activePicks.filter((p) => p.nowOff !== true && (_af === "all" || (_af === "auto") === _isAuto(p)));
+  const shownPicks = activePicks.filter((p) => p.nowOff !== true && String(p.pick || "").trim().toUpperCase() !== "NO PLAY" && (_af === "all" || (_af === "auto") === _isAuto(p))); /* LOCKED NOTE #54: NO PLAY never stands in Tracked Picks */
   empty.style.display = shownPicks.length ? "none" : "block"; empty.textContent = TableView.empty(all.length, _af);
   /* Design: pending, then live, then settled; newest game first; one game's picks stay together. */
   const _part = (p) => String(p.resultStatus || "pending").toLowerCase() !== "pending" ? 2 : g_liveGameStatus.has(String(p.eventId)) ? 1 : 0;

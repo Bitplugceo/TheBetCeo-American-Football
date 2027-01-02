@@ -89,11 +89,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 38 | `parts/10-tracked-picks/01-page-tracker-analytics-panel.html` | 100 | #trackedPicksWrap, #trackerAnalyticsPanel, #trackerEmpty, #trackedPicksTable, #trackedPicksBody, #trackerDeleteConfirm, #trackerDeleteConfirmText, #trackerDeleteCancelBtn and 21 more | 153, 164, 215 | open |
 | 39 | `parts/10-tracked-picks/02-one-pick-02.js` | 47 | afOnePick | 22, 37, 40, 41, 44, 51, 52, 54, 95, 150 | open |
-| 40 | `parts/10-tracked-picks/02-one-pick.js` | 59 | afMainLineOnly, trackerParse, trackerJoinUnread, trackerLoad, afEventTimeMs, archiveOldTrackedPicks, trackerSave, watDayKey and 4 more | 5, 35, 41, 42, 43, 44, 45, 69, 90, 95 | open |
+| 40 | `parts/10-tracked-picks/02-one-pick.js` | 97 | afMainLineOnly, trackerParse, trackerJoinUnread, trackerLoad, afEventTimeMs, archiveOldTrackedPicks, trackerSave, watDayKey and 6 more | 5, 35, 41, 42, 43, 44, 45, 69, 90, 95 | open |
 | 41 | `parts/10-tracked-picks/03-track-picks.js` | 53 | trackPicks, afPickFingerprint, afAckSyncedPicks, afDelOut, afSendDeleted, afNoteDeleted, afSyncRetrySoon, syncPicksToWorker and 5 more | 5, 10, 35, 37, 39, 40, 42, 43, 44, 95 | open |
 | 42 | `parts/10-tracked-picks/04-pull-worker-picks-02.js` | 31 | pullWorkerPicks, __afPullFailed | 5, 10, 35, 37, 40, 41, 43, 44, 49, 95 | open |
 | 43 | `parts/10-tracked-picks/04-pull-worker-picks.js` | 87 | scheduleLiveClockPoll, pollLiveGameClocks, afLivePull, afLiveRow, afLiveBlockHtml, raidLog, afReconcileBuckets, afPurgeZombieKeys and 1 more | 5, 10, 37, 40, 41, 42, 44, 49, 95, 156 | open |
-| 44 | `parts/10-tracked-picks/05-render-tracker.js` | 86 | afRestorePicks, afResolveRenderedPick, renderTracker, g_trackerRendered, __afAutoFilter, __trackerRenderLimit | 5, 40, 41, 42, 43, 56, 95, 96, 147, 164 | open |
+| 44 | `parts/10-tracked-picks/05-render-tracker.js` | 87 | afRestorePicks, afResolveRenderedPick, renderTracker, g_trackerRendered, __afAutoFilter, __trackerRenderLimit | 5, 40, 41, 42, 43, 56, 95, 96, 147, 164 | open |
 | 45 | `parts/10-tracked-picks/06-tracker-text.js` | 34 | trackerText, copyText, saveTrackerTextFile, openTrackerExportChooser, g_scrollLockY | 5, 37, 40, 50, 85, 95 | open |
 | 46 | `parts/10-tracked-picks/07-tracker-fullscreen-02.js` | 48 | check, consider, queue, install, __v4Fullscreen | 47, 152, 153 | open |
 | 47 | `parts/10-tracked-picks/07-tracker-fullscreen.js` | 101 | cs, alphaOf, isOpenStyle, stillOpen, sheetOf, opaque, isFullOverlay, lockedY and 11 more | 46, 152, 215 | open |
@@ -113,7 +113,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 51 | `parts/12-learner/01-take-thresholds.js` | 47 | noPlay, readTeam, computeModel, afShutWhy, afSoon, afTakeThresholds, loadWorkerThresholds, AF_MODEL_VERSION and 6 more | 5, 21, 22, 36, 37, 52, 54, 55, 56, 95 | open |
 | 52 | `parts/12-learner/02-learn-record.js` | 64 | afEdgeBase, afLearnLoad, afLearnRecord, afSavedMap, afNewestSaved, afDqOf, afSavedPut, pullSavedPredictions and 4 more | 5, 8, 10, 22, 39, 51, 54, 63, 95, 148 | open |
 | 53 | `parts/12-learner/03-league-trust-html-02.js` | 15 | afLearnFlush | 10, 22, 51, 52, 54, 162 | open |
-| 54 | `parts/12-learner/03-league-trust-html.js` | 97 | afIdsOf, afSavedRowsFor, afFinalOf, loadLeagueTrust, afTrustReady, afHoldOver, afTrustCame, afLeaguePausedWhy and 9 more | 5, 10, 20, 21, 23, 51, 52, 56, 95, 164 | open |
+| 54 | `parts/12-learner/03-league-trust-html.js` | 111 | afIdsOf, afSavedRowsFor, afFinalOf, loadLeagueTrust, afTrustReady, afHoldOver, afTrustCame, afLeaguePausedWhy and 10 more | 5, 20, 21, 23, 44, 51, 52, 56, 95, 164 | open |
 | 55 | `parts/12-learner/04-change-log-html.js` | 26 | configText, changeLogHtml, brainHtml, ownGamesHtml, AF_MK_NAME | 5, 19, 22, 51, 56, 90, 95, 96, 144, 164 | open |
 | 56 | `parts/12-learner/05-config-page-html.js` | 82 | debugHtml, healthHtml, afLearnRefresh, configPageHtml, g_afLearn | 6, 44, 51, 54, 55, 95, 96, 143, 147, 164 | open |
 
@@ -140,19 +140,19 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 73 | `parts/14-auto-parlay/09-render-02.js` | 57 | runLoop, pauseRun, counts | 52, 60, 61, 64, 66, 71, 75, 84, 86, 87 | open |
 | 74 | `parts/14-auto-parlay/09-render-03.js` | 80 | render, markSeg | 60, 61, 77, 79, 150, 163 | open |
 | 75 | `parts/14-auto-parlay/09-render.js` | 73 | acquireWake, releaseWake, sigOfData, sigChanged, recheckSaved, lane, _wakeGen, AP_RECHECK_MS | 60, 66, 69, 71, 73, 86, 95, 150 | open |
-| 76 | `parts/14-auto-parlay/10-render-all-games-02.js` | 83 | availableMarketRows, isLocked, row, makeSlipSnapshot | 15, 60, 61, 62, 71, 77, 79, 81, 95, 152 | open |
+| 76 | `parts/14-auto-parlay/10-render-all-games-02.js` | 83 | availableMarketRows, isLocked, row, makeSlipSnapshot | 15, 23, 60, 61, 62, 71, 77, 79, 95, 152 | open |
 | 77 | `parts/14-auto-parlay/10-render-all-games.js` | 80 | lineOf, renderAllGames, _moved, candidates, addCandidate | 12, 13, 60, 62, 65, 71, 74, 76, 78, 95 | open |
 | 78 | `parts/14-auto-parlay/11-render-book-02.js` | 66 | preflightLegs, poolMap, worker, afBookRows, afOwnSide, validateLegs | 1, 15, 23, 60, 71, 79, 81, 82, 85, 86 | open |
-| 79 | `parts/14-auto-parlay/11-render-book.js` | 103 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 6 more | 60, 62, 76, 78, 80, 81, 83, 85, 86, 164 | open |
-| 80 | `parts/14-auto-parlay/12-book-slip-now-02.js` | 49 | bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset, openGames and 2 more | 61, 79, 81, 83, 85, 156, 164 | open |
+| 79 | `parts/14-auto-parlay/11-render-book.js` | 105 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 6 more | 60, 62, 76, 78, 80, 81, 83, 85, 86, 164 | open |
+| 80 | `parts/14-auto-parlay/12-book-slip-now-02.js` | 50 | bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset, openGames and 2 more | 61, 79, 81, 83, 85, 87, 156, 164 | open |
 | 81 | `parts/14-auto-parlay/12-book-slip-now.js` | 128 | postBook, bookSafe, sportyCode, bangCode, bangHtml, sortByKickoff, splitIsCorrect, legLine and 5 more | 23, 60, 78, 79, 80, 82, 83, 85, 86, 162 | open |
 | 82 | `parts/14-auto-parlay/13-run-split-02.js` | 30 | runSplit | 23, 60, 77, 78, 79, 81, 83, 85, 150 | open |
 | 83 | `parts/14-auto-parlay/13-run-split.js` | 85 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 11 more | 61, 76, 77, 78, 79, 80, 81, 82, 85, 164 | open |
 | 84 | `parts/14-auto-parlay/14-run-random-02.js` | 45 | apIntentSet, apIntentClear, apIntentGet, apAutoResume, apAutoResumeSoon, AF_AP_INTENT_MAX_MS, AF_AP_NOTIFY_ASKED_KEY | 13, 54, 60, 64, 65, 66, 73, 85, 86, 87 | open |
 | 85 | `parts/14-auto-parlay/14-run-random.js` | 102 | runRandom, bindMulti, copyText, fallback, availableMap, openLeagues, closeLeagues, drawLeagues and 2 more | 10, 23, 45, 62, 78, 79, 80, 81, 83, 86 | open |
 | 86 | `parts/14-auto-parlay/15-bind-02.js` | 88 | bindLeagueAZ, jump, go, init, TTAutoParlay, TTAP | 59, 62, 65, 71, 75, 79, 81, 84, 85, 87 | open |
-| 87 | `parts/14-auto-parlay/15-bind.js` | 99 | apAskNotifyOnce, apNotifyDone, openPanel, closePanel, clearAll, forgetAll, bind, setLegs and 3 more | 44, 60, 62, 65, 73, 84, 85, 86, 102, 152 | open |
-| 88 | `parts/14-auto-parlay/16-lock-rank-02.js` | 46 | decide, choose, describe, LockRankV1 | 25, 37, 52, 58, 72, 89, 152, 155, 162 | open |
+| 87 | `parts/14-auto-parlay/15-bind.js` | 102 | apAskNotifyOnce, apNotifyDone, openPanel, closePanel, clearAll, forgetAll, bind, setLegs and 3 more | 44, 60, 62, 65, 73, 80, 83, 84, 85, 86 | open |
+| 88 | `parts/14-auto-parlay/16-lock-rank-02.js` | 46 | decide, choose, describe, LockRankV1 | 25, 37, 40, 52, 58, 72, 89, 152, 155, 162 | open |
 | 89 | `parts/14-auto-parlay/16-lock-rank.js` | 101 | gradeRank, outcome, prob, newStats, slot, addRow, buildStats, score and 4 more | 30, 64, 81, 88, 143, 147, 148, 152 | open |
 
 ## 15. Results by match and reports
@@ -259,7 +259,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 165 | `worker/af-worker-01.js` | 117 | ownPagesOnly, dueJobs, claimDueJobs, ratingsRoute, TT_LOCK, TT_PUSH_CFG, BUILD, CORS and 6 more | 166, 167, 176, 181, 182, 183, 185, 190, 191, 193 | open |
+| 165 | `worker/af-worker-01.js` | 123 | ownPagesOnly, dueJobs, claimDueJobs, ratingsRoute, TT_LOCK, TT_PUSH_CFG, BUILD, CORS and 6 more | 166, 167, 176, 181, 182, 183, 185, 190, 191, 193 | open |
 | 166 | `worker/af-worker-02.js` | 24 | appMirrorRoute | 165, 167 | open |
 | 167 | `worker/af-worker.js` | 5 |  | 165, 166 | open |
 | 168 | `worker/book-lines.js` | 89 | sportyCatalogue, market, joinLines, joinGames, NTH, boxOf, group | 169, 175, 176 | open |
@@ -283,7 +283,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 186 | `worker/league-trust.js` | 72 | wilson, tally, leagueStats, evaluateLeagues, leaguePaused, LEAGUE_TRUST_RULES, R, r3 | 189 | open |
 | 187 | `worker/learn-01.js` | 93 | cleanDq, cleanFinal, cleanLearnRow, learnPost, savedPredictions, playedLine, settleLearn, DAY and 5 more | 188, 189, 190, 202, 203 | open |
 | 188 | `worker/learn-02.js` | 104 | scoreAt, pairedGain, erfc, tuneOne, oneEach, playingVersion, tuneThresholds, thresholdsGet and 5 more | 187, 189, 190, 202, 203 | open |
-| 189 | `worker/learn-03.js` | 27 | labRows, leagueTrustPass, leagueTrustGet | 178, 186, 187, 188, 190, 203 | open |
+| 189 | `worker/learn-03.js` | 49 | labRows, leagueTrustPass, leagueRelease, leagueTrustGet | 178, 186, 187, 188, 190, 203 | open |
 | 190 | `worker/learn.js` | 5 |  | 165, 187, 188, 189, 194 | open |
 | 191 | `worker/legacy.js` 🔒 | 279 | leagueOfName, leagueOf, linesOnly, compactUpcoming, getText, putText, pageSizeFor, learnPageSize and 35 more | 165, 169, 171, 176, 182, 185, 203 | open |
 | 192 | `worker/lines-sport.js` | 16 | PREFIX, BLOCKED, SPORTY, SIDED, ENDED, OLD | 193, 220, 221, 223 | open |
@@ -369,7 +369,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 257 | `.github/workflows/deploy-af-worker.yml` | 134 |  | 212 | open |
 | 258 | `.github/workflows/locked-inputs.yml` | 19 |  | 212 | open |
 | 259 | `.github/workflows/shadow-run.yml` | 93 |  | 212, 214, 217, 251, 252 | open |
-| 260 | `.github/workflows/tests.yml` | 206 |  | 212 | open |
+| 260 | `.github/workflows/tests.yml` | 207 |  | 212 | open |
 
 ## The paths between the files
 

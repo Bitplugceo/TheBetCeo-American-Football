@@ -6,7 +6,7 @@ function rndLoad() {
     if (o && typeof o === "object") {
       RND.used = (o.used && typeof o.used === "object" && !Array.isArray(o.used)) ? o.used : {};
       var nowMs = Date.now(); Object.keys(RND.used).forEach(function (k) { var v = RND.used[k]; if (!(typeof v === "number" && isFinite(v) && v <= nowMs + 36e5 && nowMs - v <= 4 * 86400000)) delete RND.used[k]; });
-      RND.codes = Array.isArray(o.codes) ? o.codes.filter(function (c) { return c && typeof c === "object" && typeof c.code === "string" && c.code; }).slice(-BK_MAX).map(bkClean) : [];
+      RND.codes = Array.isArray(o.codes) ? o.codes.filter(function (c, i, a) { return c && typeof c === "object" && typeof c.code === "string" && c.code && a.findIndex(function (x) { return x && x.code === c.code; }) === i; }).slice(-BK_MAX).map(bkClean) : [];
       RND.splitN = Math.max(1, Math.min(50, parseInt(o.splitN, 10) || 8));
       RND.randN = Math.max(1, Math.min(50, parseInt(o.randN, 10) || 8));
     }

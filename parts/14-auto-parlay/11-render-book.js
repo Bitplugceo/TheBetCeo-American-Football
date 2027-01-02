@@ -29,7 +29,9 @@ function renderBook() {
       tg.onclick = function () { ctx.fullView = ctx.fullView !== true; render(); };
     }
     if (!sel.length) { if (sum) sum.textContent = ""; return; }
-    if (sum) sum.textContent = "Slip · " + snapshot.length + " leg" + (snapshot.length === 1 ? "" : "s");
+    /* LOCKED NOTE #54: header exact 'Slip · 3 Legs · Odds 5.29'; odds (product of legs' display odds) show before booking, display only; a leg without odds means no Odds shown, never invented. */
+    var slipOdds = snapshot.length && snapshot.every(function (g) { return Number(g.best && g.best.displayOdds) > 1; }) ? snapshot.reduce(function (a, g) { return a * Number(g.best.displayOdds); }, 1) : null;
+    if (sum) sum.textContent = "Slip · " + snapshot.length + " Leg" + (snapshot.length === 1 ? "" : "s") + (slipOdds ? " · Odds " + slipOdds.toFixed(2) : "");
     var bk = $("apBook");
     if (bk && ctx.bookBusy && !bk.disabled) { bk.disabled = true; bk.textContent = "Checking the legs…"; } /* made anew while a booking runs */
     if (bk) bk.onclick = function () {
