@@ -1,14 +1,14 @@
 /* PART of index.html. */
 /* LOCKED NOTE #50: chosen by the owner, see LOCKED-NOTES.md.
    Main line only, SportyBet market only (owner, 1 Jan 2027, LOCKED #51). */
-/* Owner decisions 1 Jan 2027: lines are Bangbet's only and booking is a
-   Bangbet code (at most 50) that she converts to SportyBet. SportyBet is a
-   market-level catalogue check before predicting, nothing more: the cached
-   catalogue says which markets SportyBet lists for this game. A market not
-   listed, or a stale/absent catalogue, is NO PLAY for that market only, not
-   the game. The Bangbet line itself need not match a SportyBet line. No
-   odds or price enters any decision. Minimal SportyBet calls: the catalogue
-   is the worker's cached snapshot (30-minute pages, gate budget/backoff). */
+/* Owner decisions 2 Jan 2027 (LOCKED #52): prediction lines are Bangbet's
+   main lines; Diana books on SportyBet directly. SportyBet's cached
+   catalogue is a market-level catalogue check before predicting (a market not
+   listed, or a stale/absent catalogue, is NO PLAY for that market only),
+   and its main line row per listed market (catalogue IDs + specifier) is
+   what a booking leg must match, or move to when the pick still stands.
+   Odds are display only: shown beside the line/pick, never in a decision,
+   gate or ranking. Minimal SportyBet calls: cached snapshot catalogue. */
 const AF_SPORTY_FIRST = (() => {
   const MAX_AGE_MS = 90 * 60000;
   /* marketIds: SportyBet market numbers listed for the game, or null when no
@@ -78,5 +78,20 @@ const AF_SPORTY_FIRST = (() => {
       recordOk() { refusals = 0; backoffUntil = 0; },
       state: () => ({ calls: calls.length, backoffUntil, refusals }) };
   }
-  return { catalogue, marketState, filterRows, guard, MAX_AGE_MS, NEED_PCT, needPct, baseTotal, edgeBasePts, edgePct };
+  /* the catalogue main row of one market, or null. rows: ev.sportyCatalogue */
+  function mainRow(rows, mk) {
+    const id = AF_MARKETS[mk] && String(AF_MARKETS[mk].id);
+    return (Array.isArray(rows) ? rows : []).find((r) => r && String(r.id) === id) || null;
+  }
+  /* display-only odds of the picked side on the catalogue main line, when
+     that main line is exactly the pick's line; else null (never guessed) */
+  function displayOdds(rows, mk, side, line) {
+    const r = mainRow(rows, mk); if (!r) return null;
+    const specLine = typeof afSpecLine === "function" ? afSpecLine(mk, r.specifier) : NaN;
+    if (!Number.isFinite(specLine) || Math.abs(specLine - Number(line)) > 1e-9) return null;
+    const want = mk === "hcp" ? (side === "OVER" ? "1714" : "1715") : (side === "OVER" ? "12" : "13");
+    const o = (r.outcomes || []).find((x) => String(x.id) === want), n = Number(o && o.odds);
+    return n > 1 && n < 1000 ? n : null;
+  }
+  return { catalogue, marketState, filterRows, guard, mainRow, displayOdds, MAX_AGE_MS, NEED_PCT, needPct, baseTotal, edgeBasePts, edgePct };
 })();

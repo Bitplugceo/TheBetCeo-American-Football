@@ -50,12 +50,12 @@
   },
   {
     "n": 5,
-    "title": "Home-screen name is TheBetCeo 🏈",
+    "title": "Home-screen name is TheBetCeo \ud83c\udfc8",
     "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-    "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo 🏈\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+    "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfc8\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
     "file": "index.html",
     "has": [
-      "content=\"TheBetCeo 🏈\""
+      "content=\"TheBetCeo \ud83c\udfc8\""
     ]
   },
   {
@@ -391,7 +391,7 @@
     "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
     "file": "index.html",
     "has": [
-      "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+      "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
       "--k:min(20.5vw,10.2vh,120px)"
     ],
     "test": "tests/look-page.test.mjs"
@@ -425,7 +425,7 @@
     "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
     "file": "index.html",
     "has": [
-      "▶ Predict</button>"
+      "\u25b6 Predict</button>"
     ],
     "test": "tests/look-page.test.mjs"
   },
@@ -624,5 +624,20 @@
       "Main line only, SportyBet market only (owner, 1 Jan 2027, LOCKED #51)"
     ],
     "test": "tests/sportybet-first.test.mjs"
+  },
+  {
+    "n": 52,
+    "title": "Book on SportyBet directly: catalogue IDs, main line/market only, odds display only (owner, 2 Jan 2027)",
+    "was": "Booking was a Bangbet code of at most 50 legs that the owner converted to SportyBet herself; SportyBet was only a market-level catalogue check and its odds were never shown.",
+    "now": "Owner order 2 Jan 2027, American football only: Diana books on SportyBet directly. The booking code is made from SportyBet catalogue IDs only (event/market/outcome numbers and specifier exactly as SportyBet lists them), main line and listed market only (the five markets, winner never), at most 50 legs in one code, through the worker gate's booking lane. A leg whose line has moved goes to SportyBet's catalogue main line of now only when the pick still stands on it (an integer catalogue main line keeps the locked half point in the pick's favour), else it is left out and named; no alternate line is tried and no Bangbet code is made. Odds are display only: SportyBet catalogue odds are shown beside the line/pick when the catalogue main line is exactly the pick's line, and never enter any decision, gate or ranking. Prediction lines remain Bangbet main lines, SportyBet market-level NO PLAY, percentage edges and last-5 stand as locked #50/#51.",
+    "file": "parts/08-engine/04-sportybet-first.js",
+    "has": [
+      "LOCKED #52",
+      "displayOdds"
+    ],
+    "gone": [
+      "Bangbet code (at most 50) that she converts"
+    ],
+    "test": "tests/book.test.mjs"
   }
 ]

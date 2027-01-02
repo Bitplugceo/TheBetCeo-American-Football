@@ -43,8 +43,8 @@ const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + 
 /* one wording for a booking that stops; no answer in time. */
 {
   const S = req("../shared/slip-book.js");
-  ok("no SportyBet booking words machinery (LOCKED #50)", S.say === undefined && S.run === undefined && S.LIMIT === 50);
-  ok("no SportyBet no-answer wording either", S.noAnswer === undefined);
+  ok("SportyBet booking words machinery stands (LOCKED #52)", typeof S.say === "function" && typeof S.run === "function" && S.LIMIT === 50);
+  ok("SportyBet no-answer wording stands", typeof S.noAnswer === "function");
 }
 
 /* whole-number lines in the learners. */

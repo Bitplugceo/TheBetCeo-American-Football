@@ -37,15 +37,15 @@ function candKey(c) {
       [b.eventId, b.marketId, b.specifier, b.outcomeId].map(function (x) { return String(x == null ? "" : x).trim(); }).join("|");
   }
 function pickLabel(b, g) {
-    var t = String(b && b.pick || "").trim(), ln = b && b.line;
+    var t = String(b && b.pick || "").trim(), ln = b && b.line, od = Number(b && b.displayOdds) > 1 ? " @" + Number(b.displayOdds).toFixed(2) : ""; /* odds display only */
     if (g) t = t.replace(/\bTEAM A\b/gi, String(g.home || "Team A")).replace(/\bTEAM B\b/gi, String(g.away || "Team B"));
-    if (ln == null || !isFinite(Number(ln))) return t;
+    if (ln == null || !isFinite(Number(ln))) return t + od;
     /* a handicap holds the line of the picked side already; the stored one may stand from the other side */
     var nums = t.match(/-?\d+(?:\.\d+)?/g) || [];
-    if (nums.some(function (x) { return Math.abs(Math.abs(Number(x)) - Math.abs(Number(ln))) < 1e-9; })) return t;
+    if (nums.some(function (x) { return Math.abs(Math.abs(Number(x)) - Math.abs(Number(ln))) < 1e-9; })) return t + od;
 var trail = t.match(/\s-?\d+(?:\.\d+)?$/);
-if (trail) return t.slice(0, trail.index) + " " + ln;
-return (t + " " + ln).trim();
+if (trail) return t.slice(0, trail.index) + " " + ln + od;
+return (t + " " + ln).trim() + od;
 }
 function marketLabel(b, g) { return String(b && b.market || (AF_MARKETS[String(b && b.marketKey || "").toLowerCase()] || {}).label || ""); }
 function fmtPct(x) { return (x * 100 < 10 ? (x * 100).toFixed(1) : String(Math.round(x * 100))) + "%"; }

@@ -4,7 +4,7 @@ async function runSplit() {
   var n = multiN(), skipped = [];
   try {
     var pf = preflightLegs(m.snapshot); skipped = pf.skipped;
-    m.out.innerHTML = '<div class="apMuted">Checking ' + pf.candidates.length + ' game' + (pf.candidates.length === 1 ? "" : "s") + ' (Bangbet lines, SportyBet markets)…</div>';
+    m.out.innerHTML = '<div class="apMuted">Checking ' + pf.candidates.length + ' game' + (pf.candidates.length === 1 ? "" : "s") + ' (SportyBet catalogue main lines)…</div>';
     var accepted = await validateLegs(pf.candidates, skipped);
     if (slipChanged(m)) { m.out.innerHTML = '<div class="apNote">The displayed slip changed while validation was running. Review it and tap again; nothing was submitted.</div>'; return; }
     if (!accepted.length) { m.out.innerHTML = '<div class="apNote">Nothing booked: no displayed game passed the live check.</div>' + skipHtmlOf(skipped); return; }
@@ -17,8 +17,7 @@ async function runSplit() {
       if (m.btn) m.btn.textContent = "Booking code " + (c + 1) + "/" + chunks.length + "…";
       var ch = chunks[c], times = function (l) { return l.length ? fmtTime(l[0].game) + (l.length > 1 ? " – " + fmtTime(l[l.length - 1].game) : "") : ""; }, range = times(ch);
       try {
-        var booked = await bangCode(ch, "Bangbet split code " + (c + 1) + " of " + chunks.length, batchId);
-        if (!booked.code) throw new Error(booked.text.replace(/^No Bangbet code: /, ""));
+        var booked = await sportyCode(ch, "SportyBet split code " + (c + 1) + " of " + chunks.length, batchId);
         gone += ch.length - booked.legs.length; ch = booked.legs; range = times(ch); okCodes++; told = skipped.length;
       } catch (e) {
         failed++; told = skipped.length; /* its games belong to this code, not to the next */ cards.push('<div class="apNote" style="color:#d92d2a">Code ' + (c + 1) + " of " + chunks.length + " (" + ch.length + " games, " + esc(range) + ") could not be booked: " + esc(e && e.message ? e.message : e) + "</div>");

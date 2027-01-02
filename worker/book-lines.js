@@ -1,19 +1,45 @@
-/* Design (owner, 1 Jan 2027): one game's lines are Bangbet's only. SportyBet
-   contributes no line and no odds: only which markets it lists for the game
-   (the catalogue), checked before predicting, market by market. Nothing
-   older than 90 minutes counts; a market Bangbet shows only closed keeps its
-   line, marked shut. No odds are stored or sent to the page. */
+/* Design (owner, 2 Jan 2027, LOCKED #52): one game's prediction lines are
+   Bangbet's main lines; Diana books on SportyBet directly, so SportyBet's
+   catalogue also carries, per listed market, its main line row exactly as
+   listed (event/market/outcome IDs and specifier) for the booking code,
+   with its odds for display only. Nothing older than 90 minutes counts;
+   a market Bangbet shows only closed keeps its line, marked shut. Odds
+   decide nothing. */
 import { MARKETS, NAMES, PART_WORD } from "./books-sport.js"; import { MAX_AGE_MS, crossed } from "./books.js";
 const NTH = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th" };
 const boxOf = (key) => key.split("|")[0], lineOf = (key) => { const s = key.split("|")[1]; return s === "" ? null : s.includes(",") ? s : Number(s); };
 const group = (o, ok = () => true) => { const out = {}; for (const k of Object.keys(o || {})) if (ok(k)) (out[boxOf(k)] = out[boxOf(k)] || []).push(k); return out; };
 
-/* SportyBet's catalogue for one game: which of our markets it lists open, and
-   when that was read. Market presence only; its lines/odds are not used. */
+/* SportyBet's catalogue for one game: which of our markets it lists open,
+   when that was read, and the main line row of each listed market exactly
+   as SportyBet lists it (catalogue IDs + specifier; odds display only).
+   Main line/market only: one row per market, the favourite-marked line,
+   else the most balanced, else the middle. A row whose two outcomes are
+   not both open is not bookable (no row), though the market still counts
+   as listed for the market-level check. */
 export function sportyCatalogue(ev, at) {
   if (!ev || !Array.isArray(ev.markets)) return null;
+  const byId = {};
+  for (const m of ev.markets) {
+    const id = String(m && m.id);
+    if (!m || !NAMES[id] || m.suspended === true || !(m.status == null || String(m.status) === "0")) continue;
+    const spec = String(m.specifier || ""), want = id === "223" ? /^hcp=[+-]?\d+(?:\.\d+)?$/ : /^total=\d+(?:\.\d+)?$/;
+    if (!want.test(spec)) continue;
+    const outs = (Array.isArray(m.outcomes) ? m.outcomes : []).filter((o) => o && o.id != null && !(o.isActive === false || String(o.isActive) === "0"));
+    const ids = MARKETS[id][0];
+    if (outs.length !== 2 || !ids.every((x) => outs.some((o) => String(o.id) === x))) continue;
+    const odds = ids.map((x) => { const o = outs.find((y) => String(y.id) === x), n = Number(o && o.odds); return n > 1 && n < 1000 ? n : null; });
+    const row = { id, name: NAMES[id], specifier: spec, status: 0, favourite: 1, book: "sportybet",
+      outcomes: ids.map((x, i) => { const o = outs.find((y) => String(y.id) === x); return Object.assign({ id: x, desc: String(o.desc || o.name || ""), isActive: 1 }, odds[i] ? { odds: odds[i] } : {}); }) };
+    const gap = odds[0] && odds[1] ? Math.abs(1 / odds[0] - 1 / odds[1]) : Infinity;
+    (byId[id] = byId[id] || []).push({ row, fav: Number(m.favourite) === 1, gap });
+  }
+  const rows = Object.keys(byId).sort((a, b) => Number(a) - Number(b)).map((id) => {
+    const list = byId[id];
+    return (list.find((x) => x.fav) || list.slice().sort((a, b) => a.gap - b.gap)[0] || list[Math.floor((list.length - 1) / 2)]).row;
+  });
   const ids = [...new Set(ev.markets.filter((m) => m && NAMES[String(m.id)] && m.suspended !== true && (m.status == null || String(m.status) === "0")).map((m) => String(m.id)))];
-  return { marketIds: ids, at: Number(at) || Number(ev.checkedAt) || null };
+  return { marketIds: ids, rows, at: Number(at) || Number(ev.checkedAt) || null };
 }
 function market(copy, key, open, main, names, table, catalogue) {
   const [id, part] = boxOf(key).split(":"), [ids, ln, pn, set, words] = MARKETS[id], l = lineOf(key), two = ids[0] === "12" ? ["Over", "Under"] : ids[0] === "74" ? ["Yes", "No"] : [names.home, names.away];

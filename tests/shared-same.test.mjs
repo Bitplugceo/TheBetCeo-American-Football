@@ -1,7 +1,8 @@
 /* LOCKED NOTE #46 (LOCKED #46): fixed for good, see LOCKED-NOTES.md. */
-/* LOCKED #50 (owner, 1 Jan 2027): this engine stands alone. Its shared/
-   files were changed for American football only (no odds/price, Bangbet
-   code) and deliberately NOT mirrored to the other engines. This list is
+/* LOCKED #52 (owner, 2 Jan 2027): this engine stands alone. Its shared/
+   files were changed for American football only (SportyBet booking code,
+   odds display only) and deliberately NOT mirrored to the other engines.
+   This list is
    this engine's own fingerprints. node tests/shared-same.test.mjs --show
    prints the new list. */
 import fs from "node:fs"; import { createHash } from "node:crypto";
@@ -22,18 +23,17 @@ const SAME = {
   "phone-room.js": "dc040d4a6b09e1bc",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
-  "slip-bangbet.js": "ea388c584c7003c0",
-  "slip-book.js": "e2aeafec9d4c8126",
+  "slip-book.js": "72efb182c7b3b906",
   "slip-mix.js": "70a34352b36c8335",
   "table-view.js": "7b47a3bc29ece8cc",
 };
 const dir = new URL("../shared/", import.meta.url), print = (f) => createHash("sha256").update(fs.readFileSync(new URL(f, dir))).digest("hex").slice(0, 16), here = fs.readdirSync(dir).filter((f) => f in SAME); let bad = 0;
 /* the shared files this engine has: one that is gone, or a new one, is told */
-const EXPECTED = ["absences.js", "brain-watch.js", "data-quality.js", "decided.js", "edge-lab.js", "games-used.js", "learner-honest.js", "line-watch.js", "look.css", "look.js", "match-list.js", "match-open.js", "one-rule.js", "phone-room.js", "push-all.js", "raid.js", "slip-bangbet.js", "slip-book.js", "slip-mix.js", "table-view.js"];
+const EXPECTED = ["absences.js", "brain-watch.js", "data-quality.js", "decided.js", "edge-lab.js", "games-used.js", "learner-honest.js", "line-watch.js", "look.css", "look.js", "match-list.js", "match-open.js", "one-rule.js", "phone-room.js", "push-all.js", "raid.js", "slip-book.js", "slip-mix.js", "table-view.js"];
 if (JSON.stringify(here.slice().sort()) !== JSON.stringify(EXPECTED)) { bad++; console.error("FAIL the shared files are not the expected ones: " + EXPECTED.filter((f) => !here.includes(f)).concat(here.filter((f) => !EXPECTED.includes(f)))); }
 if (process.argv.includes("--show")) { here.forEach((f) => console.log(`  "${f}": "${print(f)}",`)); process.exit(0); }
 for (const f of here) if (print(f) !== SAME[f]) { bad++; console.error(`FAIL shared/${f} changed without updating this engine's fingerprint list`); }
 const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); for (const f of here) if (!page.includes(fs.readFileSync(new URL(f, dir), "utf8").trim())) { bad++; console.error(`FAIL the page does not hold shared/${f} word for word`); }
 /* the tools that join, map and check are the same text too */
-{ const TOOLS = { "tools/build.mjs": "9798982358b7384e", "tools/audit.mjs": "8c0fa12e9b56448d", "tests/parts.test.mjs": "7779e68493adac6d", "tools/locked-notes.mjs": "77dc666a3e3543ae" }; for (const [f, p] of Object.entries(TOOLS)) if (createHash("sha256").update(fs.readFileSync(new URL("../" + f, import.meta.url))).digest("hex").slice(0, 16) !== p) { bad++; console.error(`FAIL ${f} is not the text the other engines have: change it in all six, then this line in all six`); } }
+{ const TOOLS = { "tools/build.mjs": "a596333100ffea37", "tools/audit.mjs": "8c0fa12e9b56448d", "tests/parts.test.mjs": "7779e68493adac6d", "tools/locked-notes.mjs": "77dc666a3e3543ae" }; for (const [f, p] of Object.entries(TOOLS)) if (createHash("sha256").update(fs.readFileSync(new URL("../" + f, import.meta.url))).digest("hex").slice(0, 16) !== p) { bad++; console.error(`FAIL ${f} is not the text the other engines have: change it in all six, then this line in all six`); } }
 console.log(`shared files: ${here.length} checked, ${bad} failed`); process.exit(bad ? 1 : 0);

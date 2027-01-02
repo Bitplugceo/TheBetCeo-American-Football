@@ -16,7 +16,7 @@ async function getLines(f, fresh, verifiedEvent) {
   const ev = result.ev, eventRef = result.bookEventId, markets = Array.isArray(ev.markets) ? ev.markets : [];
   const ids = AF_ACTIVE_MARKETS.map((mk) => Number(AF_MARKETS[mk].id));
   const _wanted = markets.filter((m) => ids.includes(Number(m.id))), _open = _wanted.filter((m) => String(m.status == null ? 0 : m.status) === "0");
-  const lines = Object.assign(afLinesFromMarkets(markets, eventRef, ev), { sportyMarkets: Array.isArray(ev.sportyMarkets) ? ev.sportyMarkets : null, catalogueAt: Number(ev.catalogueAt || 0) || null, marketsPresent: _wanted.length, marketsOpen: _open.length,
+  const lines = Object.assign(afLinesFromMarkets(markets, eventRef, ev), { sportyMarkets: Array.isArray(ev.sportyMarkets) ? ev.sportyMarkets : null, sportyCatalogue: Array.isArray(ev.sportyCatalogue) ? ev.sportyCatalogue : null, catalogueAt: Number(ev.catalogueAt || 0) || null, marketsPresent: _wanted.length, marketsOpen: _open.length,
     openIds: _open.map((m) => Number(m.id) + (String(m.specifier || "") ? "[" + String(m.specifier).slice(0, 40) + "]" : "")).slice(0, 6).join(", "), lookupId: result.id, bookEventId: eventRef });
   const parseIssues = afExpectedOpenTotalMarketIssues(markets, lines);
   if (parseIssues.length && !AF_ACTIVE_MARKETS.some((mk) => lines[mk])) return { err: "SportyBet has open market(s) that could not be parsed exactly: " + parseIssues.join(", ") + ". Retry; no selection was generated from incomplete market data.", transient: true, stage: "sportybet-market-parse" };

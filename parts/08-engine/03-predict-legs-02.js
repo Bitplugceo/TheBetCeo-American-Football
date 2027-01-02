@@ -43,6 +43,9 @@ function afPredictLegs(o) {
     if (p.pick !== "NO PLAY") {
       p.book = (p.side === "OVER" ? oo.overBook : oo.underBook) || null;
       p.pAdj = Number(p.pSide);
+      /* odds display only (LOCKED #52): SportyBet catalogue odds when its
+         main line is exactly this pick's line; decides nothing */
+      p.displayOdds = AF_SPORTY_FIRST.displayOdds(o.odds && o.odds.sportyCatalogue, mk, p.side, p.line);
     }
     if (o.learn && !o.manual && !q.manual) afLearnRecord(o.fixture, L, null, mk, main.gated ? Object.assign({}, main.p, { pick: "NO PLAY" }) : main.p, { play: !main.gated && main.p.pick !== "NO PLAY", blocked: !!block, src: o.src || "app", fin: afFinalOf(p) });
     rows.push(p);

@@ -60,7 +60,7 @@ function afHalfLine(line, side) { var n = Number(line); return Number.isInteger(
 function afHalfLeg(x, line, rows) {
   var same = (rows || []).find(function (r) { return Math.abs(Number(r.line) - line) < 1e-6; }); if (same) return { line: line, overBook: same.overBook, underBook: same.underBook, open: same.open, from: same.from };
   var bk = function (b) { return b ? Object.assign({}, b, { specifier: String(b.specifier || "").replace(/(total\s*=\s*)[+-]?[\d.]+/, "$1" + line).replace(/(hcp\s*=\s*)[+-]?[\d.]+/, "$1" + (0 - line)) }) : b; };
-  return { line: line, overBook: bk(x.overBook), underBook: bk(x.underBook), open: x.open, from: x.from }; /* the market-level SportyBet check still applies; Bangbet booking moves to its line of now if this half line is not there */
+  return { line: line, overBook: bk(x.overBook), underBook: bk(x.underBook), open: x.open, from: x.from }; /* the SportyBet catalogue check still applies; booking keeps this exact half line against an integer catalogue main line (LOCKED #52) */
 }
 /* Design: every pick stands on the bookmaker's main line (the owner's order of 22 Dec 2026: no buffer, no forced picks). Only a main line that is a whole number becomes the .5 line in
    the pick's favour, judged again by the model there; when nothing plays at the .5 line nothing is played, never the whole number. */

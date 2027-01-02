@@ -1,5 +1,5 @@
-/* LOCKED #1 superseded by LOCKED #50: Bangbet lines only, SportyBet
-   market-level catalogue only, no other bookmaker, no odds handed out.
+/* LOCKED #1 superseded by LOCKED #52: Bangbet prediction lines only, SportyBet catalogue main
+   rows for booking directly, odds display only in the catalogue.
    Made-up answers only. Run: node tests/three-books.test.mjs */
 import fs from "node:fs"; import * as K from "../worker/books.js"; import * as L from "../worker/book-lines.js"; import * as N from "../worker/books-sport.js";
 import { readSplit } from "../tools/split-text.mjs";
@@ -39,14 +39,14 @@ const snap = R.mergeUpcoming(null, { data: { totalNum: 2, tournaments: [{ id: "s
 store.set(PRE + "sb/snapshot.json", JSON.stringify(snap)); await K.booksTick({ BRAIN_BUCKET: B }, { fetch: (u, i) => fetch(u, i) }, T); const wrote = await R.writeLists(env, snap);
 { const l = await get("/sporty/af/list?league=nfl"), e = l.j.data.tournaments[0].events, g = e.find((x) => x.eventId === "sr:match:73700001"), of = (id, m = g.markets) => m.filter((x) => String(x.id) === id);
   ok("the list holds Bangbet's games and SportyBet's, each once, only this engine's leagues; lines only where Bangbet has them", l.s === 200 && e.map((x) => x.eventId.slice(-1)).sort().join() === "1,2,9" && wrote.nfl.withLines === 2, [wrote, e.map((x) => x.eventId)]);
-  ok("Bangbet lines only, no odds/paid; SportyBet catalogue attached", of(A).map((x) => x.specifier + x.book).join() === "total=45.5bangbet" && !of(E).length && !/"odds"|"paid"/.test(JSON.stringify(l.j)) && JSON.stringify(g.sportyMarkets) === JSON.stringify([A, E]) && g.catalogueAt === T - 30 * M, g);
+  ok("Bangbet lines only, no odds on them; SportyBet catalogue main rows attached, odds display only", of(A).map((x) => x.specifier + x.book).join() === "total=45.5bangbet" && !of(E).length && !/"odds"|"paid"/.test(JSON.stringify(g.markets)) && JSON.stringify(g.sportyMarkets) === JSON.stringify([A, E]) && g.sportyCatalogue.length === 2 && g.sportyCatalogue[0].specifier === "total=44.5" && g.sportyCatalogue[0].outcomes[0].odds === 1.95 && g.catalogueAt === T - 30 * M, g);
   ok("game identity stays; checkedAt is Bangbet's read", g.lk === "nfl" && g.homeTeamName === "Kansas City Chiefs" && g.estimateStartTime === start && g.checkedAt === T, g);
   const nine = e.find((x) => /9$/.test(x.eventId)); ok("a game only SportyBet lists has catalogue but no lines (NO PLAY until Bangbet has it)", nine.markets.length === 0 && nine.checkedAt === null && JSON.stringify(nine.sportyMarkets) === JSON.stringify([A, E]), nine);
   ok("the page is not given the winner market", !of("219").length); }
 { const n = ev(); line = 47.5; const a = await get("/sporty/af/event?id=sr:match:73700001"), of = (id) => a.j.data.markets.filter((x) => String(x.id) === id); ok("a copy of this minute is not asked again", ev() === n && a.s === 200 && of(A)[0].specifier === "total=45.5", ev() - n);
   for (const k of [...store.keys()]) if (/books\/bangbet\/73700001/.test(k)) { const o = JSON.parse(store.get(k)); o.at = T - 5 * M; store.set(k, JSON.stringify(o)); }
   const b = await get("/sporty/af/event?id=73700001"); ok("a game that is opened is asked for at that moment, and the new line counts", ev() === n + 1 && b.j.data.markets.filter((x) => String(x.id) === A).map((x) => x.specifier).join() === "total=47.5" && b.j.source === "bangbet-lines" && Date.now() - b.j.checkedAt < 9e3, b.j);
-  ok("catalogue goes along, no SportyBet line", JSON.stringify(b.j.data.sportyMarkets) === JSON.stringify([A, E]) && !b.j.data.markets.some((x) => x.book === "sportybet"), b.j.data);
+  ok("catalogue main rows go along for booking; prediction lines stay Bangbet", JSON.stringify(b.j.data.sportyMarkets) === JSON.stringify([A, E]) && b.j.data.sportyCatalogue.every((x) => x.book === "sportybet") && !b.j.data.markets.some((x) => x.book === "sportybet"), b.j.data);
   answer = 429; for (const k of [...store.keys()]) if (/books\/bangbet\/73700001/.test(k)) { const o = JSON.parse(store.get(k)); o.at = T - 9 * M; store.set(k, JSON.stringify(o)); }
   const c1 = await get("/sporty/af/event?id=73700001"); ok("refused: the kept copy counts, with its true age", c1.s === 200 && c1.j.data.markets.some((x) => x.specifier === "total=47.5") && c1.j.checkedAt === T - 9 * M, c1.j); answer = 200;
   const no = await get("/sporty/af/event?id=999"); ok("a game nobody knows has no lines", no.s === 404 && no.j.ok === false); }

@@ -82,6 +82,6 @@ function afManualOdds() {
     const same = !!(fetched && fetched[mk] && Number(fetched[mk].line) === line);
     out[mk] = same ? Object.assign({}, fetched[mk], { manual: true }) : { line, manual: true }; /* a typed line still needs its market listed on SportyBet (locked #50) */ any = true;
   });
-  if (any && fetched) { out.sportyMarkets = fetched.sportyMarkets; out.catalogueAt = fetched.catalogueAt; }
+  if (any && fetched) { out.sportyMarkets = fetched.sportyMarkets; out.sportyCatalogue = fetched.sportyCatalogue; out.catalogueAt = fetched.catalogueAt; }
   return any ? out : null;
 }

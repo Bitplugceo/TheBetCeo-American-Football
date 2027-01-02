@@ -27,7 +27,7 @@ await group("LOCKED #19 LOCKED #20 LOCKED #21 superseded: no price anywhere", as
   same("price modules deleted", [retired("shared/price-rule.js"), retired("tools/money-core.mjs")], [true, true]);
   same("a recorder look keeps no prices", L.look(7, [[44.5, null, 1]]), [7, 44.5, null, null, 0]);
   const out = W.linesOnly([{ id: 225, status: 0, outcomes: [{ id: "12", isActive: 1, odds: "1.85" }, { id: "13", isActive: 0, odds: "1.95", paid: 1.95 }] }])[0].outcomes;
-  same("the server drops odds and paid from the catalogue copy", out, [{ id: "12", isActive: 1 }, { id: "13", isActive: 0 }]);
+  same("the server keeps catalogue odds for display only, drops paid", out, [{ id: "12", isActive: 1, odds: 1.85 }, { id: "13", isActive: 0, odds: 1.95 }]);
   same("the page has no price rule", [/PriceRule/.test(page), /afPaidAt/.test(page), /overPaid/.test(page)], [false, false, false]);
   same("the saved prediction carries no price", ["paid" in F.cleanFinal({ line: 44.5, paid: 1.85 })], [false]);
 });

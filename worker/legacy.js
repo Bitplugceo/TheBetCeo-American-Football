@@ -4,6 +4,7 @@
 import { sbJson, gateStatus, gateMode, GAP_MS } from "./gate.js";
 import { getJson, putJson, hasStore, PREFIX } from "./store.js";
 import { bookEvents, bookEvent } from "./book-list.js";
+import { cleanSelections, bookSelections, bookingLookup } from "./book.js";
 import { booksHealth, booksMeta } from "./books.js";
 import { AF_LEAGUES, LEAGUE_BY_KEY, loadFinals, loadSched, matchGame, lastGames, leagueNumbers, headToHead, espnState, validFinal } from "./espn.js";
 
@@ -28,10 +29,11 @@ export function leagueOf(t, ev) {
   return c ? leagueOfName(c.name, c.tournament && c.tournament.name) : null;
 }
 
-/* Design (owner, 1 Jan 2027): SportyBet's stored copy is only the market
-   catalogue. Its odds are read once, here, transiently to mark the most
-   balanced line of each market as the main one (favourite 1), then dropped:
-   no odds or price is stored, sent or used in any decision. */
+/* Design (owner, 2 Jan 2027, LOCKED #52): SportyBet's stored copy is the
+   catalogue Diana books from directly. Its odds mark the most balanced
+   line of each market as the main one (favourite 1) and are kept for
+   display only: shown beside the line/pick, never used in any decision,
+   gate or ranking. Probability/paid are dropped. */
 export function linesOnly(markets) {
   const best = {}, own = {}, P = (o) => Number(o && o.odds);
   /* SportyBet marks its main line itself: that mark stays. Only a market without one gets it from the two prices. */
@@ -42,7 +44,7 @@ export function linesOnly(markets) {
   });
   return markets.map((m, i) => {
     const k = String(m && m.id), o = Object.assign({}, m); if (best[k] && !own[k]) o.favourite = best[k].i === i ? 1 : 0;
-    if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.odds; delete y.probability; delete y.paid; return y; });
+    if (Array.isArray(m && m.outcomes)) o.outcomes = m.outcomes.map((x) => { const y = Object.assign({}, x); delete y.probability; delete y.paid; if (P(x) > 1 && P(x) < 1000) y.odds = P(x); else delete y.odds; return y; }); /* odds: display only (LOCKED #52) */
     return o;
   });
 }
@@ -257,6 +259,16 @@ async function healthRoute(env, build) {
 export async function legacyRoute(request, env, ctx, build) {
   const url = new URL(request.url), p = url.pathname;
   if (p === "/af/health") return healthRoute(env, build);
+  if (p === "/sporty/book" || p === "/sporty/booking") {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: Object.assign({ "Access-Control-Max-Age": "86400" }, CORS) });
+    if (p === "/sporty/booking") { if (request.method !== "GET") return jres({ ok: false, error: "method_not_allowed" }, 405); const r = await bookingLookup(env, url.searchParams.get("code")); const st = r.status; delete r.status; return jres(r, st); }
+    if (request.method !== "POST") return jres({ ok: false, error: "method_not_allowed" }, 405);
+    if (Number(request.headers.get("Content-Length") || 0) > 65536) return jres({ ok: false, error: "body_too_large" }, 413);
+    let body = null; try { body = await request.json(); } catch (_e) {}
+    if (!body || typeof body !== "object" || Array.isArray(body)) return jres({ ok: false, error: "body_must_be_object" }, 400);
+    const c = cleanSelections(body.selections); if (c.error) return jres({ ok: false, error: c.error }, 400);
+    const r = await bookSelections(env, c.selections); const st = r.status; delete r.status; return jres(r, st);
+  }
   if (!["/sporty/af/list", "/sporty/af/event", "/af/history", "/af/h2h", "/af/finals"].includes(p)) return null;
   if (!hasStore(env)) return jres({ ok: false, error: "no_r2_binding" }, 503);
   if (p === "/sporty/af/list") return listRoute(url, env);

@@ -15,7 +15,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 1 | `parts/ORDER-index.html` | 341 | #time-limit-v1, #phone-room-v1, #af-formula-v1, #af-ratings-v1, #line-watch-v1, #slip-book-v1, #engine-one-rule-v1, #look-css and 29 more | 10, 25, 64, 78, 96, 142, 143, 144, 152, 215 | open |
+| 1 | `parts/ORDER-index.html` | 340 | #time-limit-v1, #phone-room-v1, #af-formula-v1, #af-ratings-v1, #line-watch-v1, #slip-book-v1, #engine-one-rule-v1, #look-css and 29 more | 10, 25, 64, 78, 96, 142, 143, 144, 152, 215 | open |
 | 2 | `parts/01-start/01-addresses.js` | 6 |  | 78, 150 | open |
 | 3 | `parts/01-start/02-boot-errors-02.js` | 24 |  | 4, 36 | open |
 | 4 | `parts/01-start/02-boot-errors.js` | 95 | spawnFatalTerminal, __betceoWatchdogError, __betceoWatchdogRejection, whenLoaded, __BETCEO_WATCHDOG_LOADED, __BETCEO_ENGINE_BOOT_SEEN, __BETCEO_FATAL_SHOWN, fetch | 3, 95, 153, 164 | open |
@@ -44,8 +44,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 12 | `parts/05-games-and-lines/03-fetch-verified-prematch-event-02.js` 🔒 | 80 | afFixtureFromEvent, afSportyListRows, afVerifiedEventFromRawListMarkets, afVerifiedEventFromFixtureSnapshot, afLineBookable, afBucket, AF_HIST_TTL_MS | 9, 10, 13, 14, 15, 17, 35, 68, 70, 77 | open |
 | 13 | `parts/05-games-and-lines/03-fetch-verified-prematch-event.js` 🔒 | 101 | afSportyParticipants, afSportyParticipantIds, afFetchVerifiedPrematchEvent | 9, 10, 12, 16, 25, 68, 69, 72, 77, 84 | open |
 | 14 | `parts/05-games-and-lines/04-load-fixtures.js` 🔒 | 95 | afFreshRestore, afHistoryEdited, clearInputs, onLeagueChange, watDayBounds, loadFixtures, onFixtureSelect, AF_LINE_IDS and 4 more | 5, 8, 10, 12, 16, 20, 35, 95, 152, 164 | open |
-| 15 | `parts/05-games-and-lines/05-pick-main-line.js` 🔒 | 71 | afOutcomeActive, afIsQuarterLine, afOutcomeSide, afSpecLine, pickMainLine, afLinesFromMarkets, afLineBoxValue, afFillLineBoxes and 3 more | 12, 14, 16, 21, 35, 36, 40, 54, 62, 95 | open |
-| 16 | `parts/05-games-and-lines/06-fetch-lines.js` 🔒 | 39 | afListYoung, fetchLines, afShowLines, AF_LIST_YOUNG_MS | 5, 13, 14, 15, 22, 35, 68, 95, 150 | open |
+| 15 | `parts/05-games-and-lines/05-pick-main-line.js` 🔒 | 71 | afOutcomeActive, afIsQuarterLine, afOutcomeSide, afSpecLine, pickMainLine, afLinesFromMarkets, afLineBoxValue, afFillLineBoxes and 3 more | 12, 14, 16, 21, 23, 35, 36, 40, 78, 95 | open |
+| 16 | `parts/05-games-and-lines/06-fetch-lines.js` 🔒 | 40 | afListYoung, fetchLines, afShowLines, AF_LIST_YOUNG_MS | 5, 13, 14, 15, 22, 23, 35, 68, 95, 150 | open |
 
 ## 06. Last matches (form) and head to head
 
@@ -60,16 +60,16 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 19 | `parts/08-engine/01-ratings.js` | 62 | afRatingsInstall, pull, ready, later, take, fresh, row, find and 4 more | 10, 17, 21, 36, 51, 52, 55, 71, 96, 142 | open |
 | 20 | `parts/08-engine/02-request-run.js` | 61 | afHomeEligible, afOnlyShown, afShowPredicted, afRunPressed, afRequestRun, relabel, afBoundNames, afInvalidateMatchup and 6 more | 5, 8, 14, 35, 36, 37, 40, 54, 95, 152 | open |
-| 21 | `parts/08-engine/03-predict-legs-02.js` | 53 | afPredictLegs | 15, 19, 23, 24, 25, 26, 30, 51, 54, 95 | open |
+| 21 | `parts/08-engine/03-predict-legs-02.js` | 56 | afPredictLegs | 15, 19, 23, 24, 25, 26, 30, 51, 54, 95 | open |
 | 22 | `parts/08-engine/03-predict-legs.js` 🔒 | 87 | effectiveEdge, afEdgeText, afProjText, afGradeOf, evaluate, afExpectedOpenTotalMarketIssues, afRunBlockReason, afRefreshLinesBeside and 4 more | 14, 16, 23, 26, 36, 39, 51, 52, 95, 143 | open |
-| 23 | `parts/08-engine/04-sportybet-first.js` | 82 | catalogue, marketState, filterRows, guard, AF_SPORTY_FIRST | 21, 22, 24, 54, 65, 66, 78, 95, 143, 152 | open |
+| 23 | `parts/08-engine/04-sportybet-first.js` | 97 | catalogue, marketState, filterRows, guard, mainRow, displayOdds, AF_SPORTY_FIRST | 15, 16, 21, 22, 24, 37, 54, 78, 95, 162 | open |
 | 24 | `parts/08-engine/05-af-batch1.js` | 43 | verifiedGate, apply, AFBatch1 | 21, 23, 26, 147 | open |
 | 25 | `parts/08-engine/06-af-evidence.js` | 26 | identity, record, send, AFEvidence | 1, 9, 10, 13, 21, 29, 64, 88, 90, 147 | open |
 | 26 | `parts/08-engine/07-af-intervals.js` | 25 | interval, apply, AFBatch3 | 21, 22, 24, 28, 152 | open |
 | 27 | `parts/08-engine/08-af-core.js` | 27 | partTrust, demoteJudge, apply, AFBatch4 | 21, 164 | open |
 | 28 | `parts/08-engine/09-af-context.js` | 41 | terms, adapters, guard, apply, AFBatch5 | 21, 26, 30 | open |
 | 29 | `parts/08-engine/10-af-learning.js` | 38 | fitCalibration, leagueMonitor, joint, drift, apply, AFBatch6 | 21, 25, 143, 147 | open |
-| 30 | `parts/08-engine/11-af-supply.js` | 114 | guard, contextFrom, applyContext, epaFromCsv, fetchEpa, windFromNws, fetchWind, kick and 4 more | 21, 28, 89, 143, 147, 148 | open |
+| 30 | `parts/08-engine/11-af-supply.js` | 114 | guard, contextFrom, applyContext, epaFromCsv, fetchEpa, windFromNws, fetchWind, kick and 4 more | 21, 28, 89, 143, 147, 148, 162 | open |
 
 ## 09. Predict page: from the numbers to the pick
 
@@ -81,7 +81,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 34 | `parts/09-predict/02-page-h2h-1-h-section.html` | 67 | #useFTH2HLabel, #aFTH2H, #useFTH2HAllowedLabel, #bFTH2H, #h2h1HSection, #use1HH2HLabel, #a1HH2H, #use1HH2HAllowedLabel and 5 more | 152, 156, 164 | open |
 | 35 | `parts/09-predict/03-make-sections-collapsible.js` | 57 | normName, afTok, afFoldTok, statsSig, wilson, setVal, setTag, fmtDT and 15 more | 5, 8, 14, 15, 16, 20, 36, 40, 41, 95 | open |
 | 36 | `parts/09-predict/04-run-engine.js` | 67 | runEngine, afH2HFromInputs, __afLastModel, __afHeld, afRatingsCame | 3, 5, 8, 15, 19, 20, 22, 35, 51, 95 | open |
-| 37 | `parts/09-predict/05-render-rows.js` | 65 | explainDetails, afLockHistory, afLockOldChoose, afLockRankChoose, renderRows, g_tracker | 5, 20, 21, 22, 35, 41, 51, 88, 95, 164 | open |
+| 37 | `parts/09-predict/05-render-rows.js` | 65 | explainDetails, afLockHistory, afLockOldChoose, afLockRankChoose, renderRows, g_tracker | 5, 20, 21, 22, 23, 41, 51, 88, 95, 164 | open |
 
 ## 10. Tracked Picks page
 
@@ -112,7 +112,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 51 | `parts/12-learner/01-take-thresholds.js` | 47 | noPlay, readTeam, computeModel, afShutWhy, afSoon, afTakeThresholds, loadWorkerThresholds, AF_MODEL_VERSION and 6 more | 5, 21, 22, 36, 37, 52, 54, 55, 56, 95 | open |
 | 52 | `parts/12-learner/02-learn-record.js` | 64 | afEdgeBase, afLearnLoad, afLearnRecord, afSavedMap, afNewestSaved, afDqOf, afSavedPut, pullSavedPredictions and 4 more | 5, 8, 10, 22, 39, 51, 54, 63, 95, 148 | open |
-| 53 | `parts/12-learner/03-league-trust-html-02.js` | 15 | afLearnFlush | 10, 22, 51, 52, 54 | open |
+| 53 | `parts/12-learner/03-league-trust-html-02.js` | 15 | afLearnFlush | 10, 22, 51, 52, 54, 162 | open |
 | 54 | `parts/12-learner/03-league-trust-html.js` | 97 | afIdsOf, afSavedRowsFor, afFinalOf, loadLeagueTrust, afTrustReady, afHoldOver, afTrustCame, afLeaguePausedWhy and 9 more | 5, 10, 20, 21, 23, 51, 52, 56, 95, 164 | open |
 | 55 | `parts/12-learner/04-change-log-html.js` | 26 | configText, changeLogHtml, brainHtml, ownGamesHtml, AF_MK_NAME | 5, 19, 22, 51, 56, 90, 95, 96, 144, 164 | open |
 | 56 | `parts/12-learner/05-config-page-html.js` | 82 | debugHtml, healthHtml, afLearnRefresh, configPageHtml, g_afLearn | 6, 44, 51, 54, 55, 95, 96, 143, 147, 164 | open |
@@ -122,7 +122,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 57 | `parts/14-auto-parlay/01-page-ap-modal-02.html` | 51 | #apMultiPanel, #apMultiTitle, #apMultiX, #apMultiLbl, #apMultiMinus, #apMultiN, #apMultiPlus, #apMultiGo and 23 more | 61 | open |
-| 58 | `parts/14-auto-parlay/01-page-ap-modal.html` | 85 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 21 more |  | open |
+| 58 | `parts/14-auto-parlay/01-page-ap-modal.html` | 85 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 21 more | 23, 88 | open |
 | 59 | `parts/14-auto-parlay/02-load-02.js` | 63 | idbPut, idbGet, idbFlush, save, hydrateFromIdb, gradeRank, abGrade, autoBookOk and 4 more | 60, 62, 63, 64, 65, 68, 71, 78, 86, 95 | open |
 | 60 | `parts/14-auto-parlay/02-load.js` | 92 | $, sleep, esc, fin, clampInt, withTimeout, dayKeyOf, keyToOffset and 11 more | 59, 66, 68, 75, 76, 78, 79, 81, 84, 87 | open |
 | 61 | `parts/14-auto-parlay/03-draw-leagues-all-02.js` | 79 | drawLeaguesAll, leagueLabel, discoveryCoverageWarning, apToDay, byName, letter | 10, 43, 57, 60, 62, 64, 65, 66, 70, 93 | open |
@@ -142,17 +142,17 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 75 | `parts/14-auto-parlay/09-render.js` | 73 | acquireWake, releaseWake, sigOfData, sigChanged, recheckSaved, lane, _wakeGen, AP_RECHECK_MS | 60, 66, 69, 71, 73, 86, 95, 150 | open |
 | 76 | `parts/14-auto-parlay/10-render-all-games-02.js` | 83 | availableMarketRows, isLocked, row, makeSlipSnapshot | 15, 60, 61, 62, 71, 77, 79, 81, 95, 152 | open |
 | 77 | `parts/14-auto-parlay/10-render-all-games.js` | 80 | lineOf, renderAllGames, _moved, candidates, addCandidate | 12, 13, 60, 62, 65, 71, 74, 76, 78, 95 | open |
-| 78 | `parts/14-auto-parlay/11-render-book-02.js` | 51 | preflightLegs, poolMap, worker, afBookRows, afOwnSide, validateLegs | 1, 2, 23, 60, 71, 79, 81, 82, 85, 86 | open |
+| 78 | `parts/14-auto-parlay/11-render-book-02.js` | 66 | preflightLegs, poolMap, worker, afBookRows, afOwnSide, validateLegs | 1, 15, 23, 60, 71, 79, 81, 82, 85, 86 | open |
 | 79 | `parts/14-auto-parlay/11-render-book.js` | 91 | slipSnapshotKey, slipSel, renderBook, afParlayGroupCounts, slipStats, parlayText, bookBaseUrl, legName and 6 more | 60, 62, 76, 78, 80, 81, 83, 85, 86, 164 | open |
 | 80 | `parts/14-auto-parlay/12-book-slip-now-02.js` | 49 | bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset, openGames and 2 more | 61, 79, 81, 83, 85, 156, 164 | open |
-| 81 | `parts/14-auto-parlay/12-book-slip-now.js` | 86 | bangCode, bangHtml, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow and 2 more | 60, 62, 76, 78, 79, 80, 82, 83, 85, 86 | open |
-| 82 | `parts/14-auto-parlay/13-run-split-02.js` | 31 | runSplit | 60, 77, 78, 79, 81, 83, 85, 150 | open |
+| 81 | `parts/14-auto-parlay/12-book-slip-now.js` | 112 | postBook, bookSafe, sportyCode, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip and 3 more | 23, 60, 78, 79, 80, 82, 83, 85, 86, 162 | open |
+| 82 | `parts/14-auto-parlay/13-run-split-02.js` | 30 | runSplit | 23, 60, 77, 78, 79, 81, 83, 85, 150 | open |
 | 83 | `parts/14-auto-parlay/13-run-split.js` | 85 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 11 more | 61, 76, 77, 78, 79, 80, 81, 82, 85, 164 | open |
 | 84 | `parts/14-auto-parlay/14-run-random-02.js` | 45 | apIntentSet, apIntentClear, apIntentGet, apAutoResume, apAutoResumeSoon, AF_AP_INTENT_MAX_MS, AF_AP_NOTIFY_ASKED_KEY | 13, 54, 60, 64, 65, 66, 73, 85, 86, 87 | open |
-| 85 | `parts/14-auto-parlay/14-run-random.js` | 103 | runRandom, bindMulti, copyText, fallback, availableMap, openLeagues, closeLeagues, drawLeagues and 2 more | 10, 45, 52, 62, 78, 79, 80, 81, 83, 86 | open |
-| 86 | `parts/14-auto-parlay/15-bind-02.js` | 88 | bindLeagueAZ, jump, go, init, TTAutoParlay, TTAP | 59, 62, 65, 71, 73, 75, 79, 84, 85, 87 | open |
+| 85 | `parts/14-auto-parlay/14-run-random.js` | 102 | runRandom, bindMulti, copyText, fallback, availableMap, openLeagues, closeLeagues, drawLeagues and 2 more | 10, 23, 45, 62, 78, 79, 80, 81, 83, 86 | open |
+| 86 | `parts/14-auto-parlay/15-bind-02.js` | 88 | bindLeagueAZ, jump, go, init, TTAutoParlay, TTAP | 59, 62, 65, 71, 75, 79, 81, 84, 85, 87 | open |
 | 87 | `parts/14-auto-parlay/15-bind.js` | 99 | apAskNotifyOnce, apNotifyDone, openPanel, closePanel, clearAll, forgetAll, bind, setLegs and 3 more | 44, 60, 62, 65, 73, 84, 85, 86, 102, 152 | open |
-| 88 | `parts/14-auto-parlay/16-lock-rank-02.js` | 46 | decide, choose, describe, LockRankV1 | 25, 37, 52, 72, 89, 152, 155, 161 | open |
+| 88 | `parts/14-auto-parlay/16-lock-rank-02.js` | 46 | decide, choose, describe, LockRankV1 | 25, 37, 52, 58, 72, 89, 152, 155, 162 | open |
 | 89 | `parts/14-auto-parlay/16-lock-rank.js` | 101 | gradeRank, outcome, prob, newStats, slot, addRow, buildStats, score and 4 more | 30, 64, 88, 143, 147, 148, 152 | open |
 
 ## 15. Results by match and reports
@@ -178,7 +178,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 97 | `parts/17-phone-app/01-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 153, 156, 164 | open |
 | 98 | `parts/17-phone-app/02-app-notify-02.js` | 31 | appNotifyPanel | 96, 99, 147, 152, 164 | open |
-| 99 | `parts/17-phone-app/02-app-notify.js` | 101 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 13 more | 37, 62, 78, 98, 150, 159, 164 | open |
+| 99 | `parts/17-phone-app/02-app-notify.js` | 101 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 13 more | 37, 62, 78, 98, 150, 159, 162, 164 | open |
 | 100 | `parts/17-phone-app/03-app-fullbleed.js` | 32 | solid, bgOf, overlayAt, check, soon, start | 153 | open |
 | 101 | `parts/17-phone-app/04-refresh-on-open-02.js` | 15 | __refreshOnOpen | 102 | open |
 | 102 | `parts/17-phone-app/04-refresh-on-open.js` | 101 | touched, busy, held, offer, typing, reloadOnce, askWorker, check | 60, 87, 101, 150, 152, 156, 215 | open |
@@ -235,7 +235,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 143 | `shared/af-formula.js` | 120 | fin, mean, sd, weights, spread, scores, part, halfOf and 16 more | 22, 30, 40, 51, 56, 207, 210, 228, 238, 240 | open |
 | 144 | `shared/brain-watch.js` | 36 | pull, rows, BRAIN_WATCH_CFG, engineBrain | 1, 55, 56, 143, 149, 150 | open |
 | 145 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 21, 44, 62, 76, 147, 148 | open |
-| 146 | `shared/decided.js` | 65 | num, grade, sure, forget, again, wait, game, Decided | 43, 49, 96, 143, 147 | open |
+| 146 | `shared/decided.js` | 65 | num, grade, sure, forget, again, wait, game, Decided | 43, 49, 96, 143, 147, 162 | open |
 | 147 | `shared/edge-lab.js` | 143 | num, miss, pct, sgn, time, played, tally, moveOf and 30 more | 15, 22, 24, 44, 56, 143, 148, 150, 152, 164 | open |
 | 148 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 17, 18, 19, 30, 31, 52, 66, 89, 90, 147 | open |
 | 149 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 56, 143, 144, 164 | open |
@@ -250,8 +250,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 158 | `shared/price-rule.js` | 1 |  |  | open |
 | 159 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 78, 99, 152 | open |
 | 160 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 43, 164 | open |
-| 161 | `shared/slip-bangbet.js` | 78 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 81, 88, 162, 164 | open |
-| 162 | `shared/slip-book.js` | 72 | lineIn, bare, on, lines, turnedOf, normal, chanceOn, shift and 3 more | 76, 78, 113, 119, 122, 125, 126, 127, 130, 150 | open |
+| 161 | `shared/slip-bangbet.js` | 1 |  |  | open |
+| 162 | `shared/slip-book.js` | 153 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 23, 30, 41, 50, 53, 76, 78, 81, 150, 164 | open |
 | 163 | `shared/slip-mix.js` | 53 | num, strength, pick, table, take, said, box, typed and 3 more | 60, 74, 76, 77, 87, 143, 147, 152 | open |
 | 164 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 5, 14, 37, 44, 48, 54, 55, 56, 79, 96 | open |
 
@@ -262,10 +262,10 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 165 | `worker/af-worker-01.js` | 97 | ownPagesOnly, ratingsRoute, TT_LOCK, TT_PUSH_CFG, BUILD, CORS, json, OWN_PAGE and 3 more | 166, 167, 176, 181, 182, 183, 185, 190, 191, 193 | open |
 | 166 | `worker/af-worker-02.js` | 24 | appMirrorRoute | 165, 167 | open |
 | 167 | `worker/af-worker.js` | 5 |  | 165, 166 | open |
-| 168 | `worker/book-lines.js` | 63 | sportyCatalogue, market, joinLines, joinGames, NTH, boxOf, group | 169, 175, 176 | open |
-| 169 | `worker/book-list.js` | 38 | eventOf, bookEvents, bookEvent, num, sportyOf, inList | 168, 175, 176, 191 | open |
+| 168 | `worker/book-lines.js` | 89 | sportyCatalogue, market, joinLines, joinGames, NTH, boxOf, group | 169, 175, 176 | open |
+| 169 | `worker/book-list.js` | 39 | eventOf, bookEvents, bookEvent, num, sportyOf, inList | 168, 175, 176, 191 | open |
 | 170 | `worker/book-log.js` | 1 |  |  | open |
-| 171 | `worker/book.js` | 1 |  |  | open |
+| 171 | `worker/book.js` | 66 | cleanSelections, bookReason, bookSelections, bookingLookup, MAX_BOOK_SELECTIONS, BOOK_MARKETS, gateRefusal | 185, 191 | open |
 | 172 | `worker/books-01.js` | 85 | bangbetLines, linesOfKept, bangbetGames, ask, nextGames, MIN, BOOKS, BOOKS_PREFIX and 10 more | 173, 175, 176 | open |
 | 173 | `worker/books-02.js` | 104 | round, store, booksMeta, booksNow, booksTick, booksLast, booksRead, booksHealth and 4 more | 172, 175, 176 | open |
 | 174 | `worker/books-03.js` | 4 |  | 176 | open |
@@ -279,13 +279,13 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 182 | `worker/espn.js` 🔒 | 221 | normTeam, teamNames, rowsOf, validFinal, espnJson, fetchDay, fetchWeek, mergeRows and 35 more | 165, 191, 202, 203, 224, 240, 245 | open |
 | 183 | `worker/evidence-route.js` | 22 | evidenceRoute | 165, 184 | open |
 | 184 | `worker/evidence.js` | 16 | validateRecord, appendOnly, compareAndSwap | 183 | open |
-| 185 | `worker/gate.js` 🔒 | 175 | ownerOf, turnHolder, limitedAnswer, cleanState, gatePlace, gateStub, gateMode, sbGate and 20 more | 165, 191 | open |
+| 185 | `worker/gate.js` 🔒 | 175 | ownerOf, turnHolder, limitedAnswer, cleanState, gatePlace, gateStub, gateMode, sbGate and 20 more | 165, 171, 191 | open |
 | 186 | `worker/league-trust.js` | 72 | wilson, tally, leagueStats, evaluateLeagues, leaguePaused, LEAGUE_TRUST_RULES, R, r3 | 189 | open |
 | 187 | `worker/learn-01.js` | 93 | cleanDq, cleanFinal, cleanLearnRow, learnPost, savedPredictions, playedLine, settleLearn, DAY and 5 more | 188, 189, 190, 202, 203 | open |
 | 188 | `worker/learn-02.js` | 104 | scoreAt, pairedGain, erfc, tuneOne, oneEach, playingVersion, tuneThresholds, thresholdsGet and 5 more | 187, 189, 190, 202, 203 | open |
 | 189 | `worker/learn-03.js` | 27 | labRows, leagueTrustPass, leagueTrustGet | 178, 186, 187, 188, 190, 203 | open |
 | 190 | `worker/learn.js` | 5 |  | 165, 187, 188, 189, 194 | open |
-| 191 | `worker/legacy.js` 🔒 | 267 | leagueOfName, leagueOf, linesOnly, compactUpcoming, getText, putText, pageSizeFor, learnPageSize and 35 more | 165, 169, 176, 182, 185, 203 | open |
+| 191 | `worker/legacy.js` 🔒 | 279 | leagueOfName, leagueOf, linesOnly, compactUpcoming, getText, putText, pageSizeFor, learnPageSize and 35 more | 165, 169, 171, 176, 182, 185, 203 | open |
 | 192 | `worker/lines-sport.js` | 16 | PREFIX, BLOCKED, SPORTY, SIDED, ENDED, OLD | 193, 220, 221, 223 | open |
 | 193 | `worker/lines.js` | 16 | linesBooks, JSON_TYPE, piece, BOOK_SRC | 165, 192 | open |
 | 194 | `worker/picks-01.js` | 98 | userOf, sbIdOf, cleanPick, movedOf, picksDelete, byHand, picksPost, DAY and 4 more | 190, 195, 196, 202, 203 | open |

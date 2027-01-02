@@ -3,7 +3,7 @@
    not; odds in a row only identify an open line. Made-up data only. */
 import { createRequire } from "node:module"; const S = createRequire(import.meta.url)("../shared/slip-book.js");
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + " — " + JSON.stringify(x)); } };
-ok("no SportyBet booking run / worth / paying gate", S.run===undefined && S.worth===undefined && S.paying===undefined && S.say===undefined);
+ok("SportyBet booking run stands, no worth/paying odds gate (odds display only)", typeof S.run==="function" && S.worth===undefined && S.paying===undefined && typeof S.why==="function");
 ok("cap 50", S.LIMIT===50);
 const near=(a,b,d)=>Math.abs(a-b)<d;
 ok("chance on a harder line, out of our own number", near(S.chanceOn(0.6914625,10,5),0.59871,2e-4) && S.chanceOn(0.6,4,4)===0.6 && Number.isNaN(S.chanceOn(0.45,4,2)));
@@ -21,6 +21,6 @@ ok("a line beyond the engine's own number is no pick any more", sh({ projection:
 const hc = (x, line, from) => sh(Object.assign({ marketKey: "handicap", projection: null }, x), line, from);
 ok("handicaps: both sides, and written from the other team's side", hc({ pick: "TEAM A -3.5", line: -3.5, providerLine: -3.5 }, -4.5, -3.5) === "TEAM A -4.5|-4.5|TEAM A -3.5" && hc({ pick: "TEAM B +3.5", line: -3.5, providerLine: -3.5 }, -4.5, -3.5) === "TEAM B +4.5|-4.5|TEAM B +3.5" && hc({ pick: "TEAM A -3.5", line: -3.5, providerLine: 3.5 }, 4.5, 3.5) === "TEAM A -4.5|-4.5|TEAM A -3.5" && hc({ pick: "HOME +1.5", line: 1.5 }, 2.5, 1.5) === "HOME +2.5|2.5|HOME +1.5" && hc({ pick: "HOME -3.5", line: -3.5 }, 4.5, 3.5) === "HOME -4.5|-4.5|HOME -3.5", [hc({ pick: "TEAM B +3.5", line: -3.5, providerLine: -3.5 }, -4.5, -3.5), hc({ pick: "HOME -3.5", line: -3.5 }, 4.5, 3.5)]);
 { const b = S.shift(game({ line: 163, pick: "OVER 163", push: 0.2, pushProbability: 0.2, pPush: 0.2 }), { line: 163.5, from: 163, book: bk(163.5) }).best; ok("on a half line no push can come back", JSON.stringify([b.push, b.pushProbability, b.pPush, b.back]) === "[0,0,0,false]", b); }
-{ const got = S.lines({ book: bk(160.5), markets: M }); ok("the main line comes with its own numbers for the booking", JSON.stringify(got[0]) === JSON.stringify({ line: 163.5, from: 160.5, book: bk(163.5) }), got); }
+{ const got = S.lines({ book: bk(160.5), markets: M }); ok("the main line comes with its catalogue numbers and display odds for the booking", JSON.stringify(got[0]) === JSON.stringify({ line: 163.5, from: 160.5, book: Object.assign(bk(163.5), { odds: 1.9 }) }), got); }
 ok("a derived or not-open market is no line", !ln({ markets: [row("225", 163.5, 1.9, 1.9, { derived: true }), row("225", 164.5, 1.9, 1.9, { status: 1 })] }).length);
 console.log("slip-book moved lines: " + pass + " passed, " + fail + " failed"); if (fail) process.exit(1);

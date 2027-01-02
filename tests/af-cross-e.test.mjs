@@ -89,12 +89,12 @@ ok("score callback", /score: \(p\) => \(afScoreOk\(p\.score\) \? p\.score : ""\)
   const req = () => new Request("https://x/af/picks", { method: "POST", body: "null" });
   ok("null body 400", (await picksMod.picksPost(req(), {})).status === 400 && (await learn.learnPost(req(), {})).status === 400);
 }
-/* LOCKED #50: no SportyBet booking route at all */
+/* LOCKED #52: SportyBet booking route stands, bad body refused */
 {
   const W = (await import("../worker/af-worker.js")).default;
   const r = await W.fetch(new Request("https://x/sporty/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }), {}, { waitUntil() {} });
-  ok("SportyBet booking route is gone (404)", r.status === 404, r.status);
-  ok("worker/book.js deleted", retired("worker/book.js"));
+  ok("SportyBet booking route refuses a body without selections (400)", r.status === 400, r.status);
+  ok("worker/book.js stands", !retired("worker/book.js"));
 }
 console.log((fail ? "FAIL" : "PASS") + " af-cross-e: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
